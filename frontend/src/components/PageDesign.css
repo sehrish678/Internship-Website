@@ -515,13 +515,8 @@
   .home-page .tile:nth-child(1), .home-page .tile:nth-child(6) { grid-column: auto; }
 }
 @media (max-width: 640px) {
-  .home-page .trust-shell { overflow: hidden; }
-  .home-page .trust-track { display: flex; width: max-content; }
-  .home-page .trust-row { display: flex; width: max-content; grid-template-columns: none; gap: 10px; padding-right: 10px; }
-  .home-page .trust-row li { flex: 0 0 190px; }
-  .home-page .trust-row-copy { display: flex; }
-  .home-page .trust-track { animation: trust-marquee 32s linear infinite; }
-  .home-page .trust:hover .trust-track { animation-play-state: paused; }
+  .home-page .trust-track { width: 100%; }
+  .home-page .trust-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .home-page .tiles { grid-template-columns: 1fr; }
   .home-page .tile:nth-child(1), .home-page .tile:nth-child(6) { grid-column: auto; }
   .home-page .sb-bg i { filter: blur(28px); }
@@ -529,8 +524,6 @@
   .home-page .cta-inner::before { width: 280px; height: 280px; right: -12%; opacity: .7; }
   .home-page .pg-ribbon { top: 14px; right: -36px; }
 }
-@keyframes trust-marquee { to { transform: translateX(-50%); } }
-
 @media (prefers-reduced-motion: reduce) {
   .home-page main > section:not(.hero) *,
   .home-page main > section:not(.hero) *::before,

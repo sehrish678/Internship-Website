@@ -14,32 +14,32 @@
 .cta-ring-one { left: 44%; top: 26%; }
 .cta-ring-two { left: 8%; top: 78%; }
 .cta-orb {
-  position: absolute; right: 9%; top: 50%; translate: 0 -50%; width: clamp(190px, 24vw, 330px); aspect-ratio: 1; border-radius: 50%;
+  position: absolute; z-index: 2; right: 56px; top: 50%; translate: 0 -50%; width: clamp(170px, 20vw, 250px); aspect-ratio: 1; border-radius: 50%;
   isolation: isolate; overflow: visible;
-  background: radial-gradient(circle at 34% 29%, #501b12 0%, #21100f 38%, #09090c 72%);
-  box-shadow: inset -18px -12px 34px rgba(0, 0, 0, 0.88), inset 8px 3px 22px rgba(255, 106, 0, 0.24), 0 0 50px 12px rgba(255, 106, 0, 0.22), 0 0 140px 38px rgba(255, 77, 109, 0.12);
+  background: radial-gradient(circle at 34% 29%, #3b254d 0%, #171323 42%, #09090c 76%);
+  box-shadow: inset -18px -12px 34px rgba(0, 0, 0, 0.88), inset 8px 3px 22px rgba(167, 139, 250, 0.24), 0 0 50px 12px rgba(255, 106, 0, 0.2), 0 0 140px 38px rgba(167, 139, 250, 0.15);
   animation: cta-breathe 8s ease-in-out infinite;
 }
 .cta-orb::before, .cta-orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-.cta-orb::before { border: 1px solid rgba(255, 120, 64, 0.34); box-shadow: inset 0 0 16px rgba(255, 106, 0, 0.15); }
-.cta-orb::after { background: radial-gradient(ellipse at 28% 32%, rgba(255, 106, 0, 0.2), transparent 45%); mix-blend-mode: screen; }
+.cta-orb::before { border: 1px solid rgba(167, 139, 250, 0.42); box-shadow: inset 0 0 16px rgba(167, 139, 250, 0.2); }
+.cta-orb::after { background: radial-gradient(ellipse at 28% 32%, rgba(45, 212, 191, 0.22), transparent 45%); mix-blend-mode: screen; }
 .cta-globe-surface, .cta-globe-grid { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
 .cta-globe-surface {
   background:
-    radial-gradient(circle, rgba(255, 140, 56, 0.9) 0 0.8px, transparent 1.3px) 0 0 / 8px 8px,
-    radial-gradient(circle, rgba(255, 65, 43, 0.72) 0 0.7px, transparent 1.25px) 4px 4px / 11px 11px,
-    radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(255, 95, 45, 0.16) 31%, transparent 32%, transparent 47%, rgba(255, 95, 45, 0.1) 48%, transparent 49%),
-    radial-gradient(circle at 32% 24%, rgba(255, 83, 36, 0.24), transparent 48%);
+    radial-gradient(circle, rgba(196, 154, 255, 0.88) 0 0.8px, transparent 1.3px) 0 0 / 8px 8px,
+    radial-gradient(circle, rgba(45, 212, 191, 0.72) 0 0.7px, transparent 1.25px) 4px 4px / 11px 11px,
+    radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(167, 139, 250, 0.18) 31%, transparent 32%, transparent 47%, rgba(45, 212, 191, 0.1) 48%, transparent 49%),
+    radial-gradient(circle at 32% 24%, rgba(255, 138, 50, 0.2), transparent 48%);
   opacity: 0.84;
 }
 .cta-globe-grid {
   background:
-    repeating-linear-gradient(90deg, transparent 0 31px, rgba(255, 106, 0, 0.14) 32px, transparent 33px 62px),
-    repeating-radial-gradient(ellipse at 50% 50%, transparent 0 18px, rgba(255, 106, 0, 0.17) 19px, transparent 20px 35px);
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(167, 139, 250, 0.17) 32px, transparent 33px 62px),
+    repeating-radial-gradient(ellipse at 50% 50%, transparent 0 18px, rgba(45, 212, 191, 0.15) 19px, transparent 20px 35px);
   mask-image: radial-gradient(ellipse, #000 28%, rgba(0, 0, 0, 0.7) 60%, transparent 78%);
   opacity: 0.62;
 }
-.cta-continent { position: absolute; z-index: 1; background: radial-gradient(circle, rgba(255, 164, 65, 0.54) 0 0.8px, transparent 1.2px) 0 0 / 6px 6px, linear-gradient(135deg, rgba(255, 106, 0, 0.42), rgba(255, 77, 109, 0.05)); filter: drop-shadow(0 0 8px rgba(255, 77, 44, 0.52)); }
+.cta-continent { position: absolute; z-index: 1; background: radial-gradient(circle, rgba(196, 154, 255, 0.62) 0 0.8px, transparent 1.2px) 0 0 / 6px 6px, linear-gradient(135deg, rgba(167, 139, 250, 0.38), rgba(45, 212, 191, 0.08)); filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.48)); }
 .cta-continent-one { left: 20%; top: 24%; width: 37%; height: 28%; clip-path: polygon(5% 25%, 25% 6%, 38% 15%, 54% 2%, 73% 22%, 97% 28%, 78% 43%, 71% 64%, 54% 57%, 40% 93%, 26% 68%, 6% 62%); }
 .cta-continent-two { left: 44%; top: 55%; width: 34%; height: 27%; clip-path: polygon(12% 3%, 50% 12%, 68% 0, 93% 25%, 79% 51%, 69% 92%, 46% 78%, 39% 55%, 21% 47%, 3% 27%); opacity: 0.7; }
 .cta-orbit { position: absolute; z-index: 2; left: -16%; top: 34%; width: 132%; height: 35%; border: 1px solid rgba(255, 94, 49, 0.55); border-radius: 50%; transform: rotate(-18deg); box-shadow: 0 0 10px rgba(255, 76, 38, 0.25); animation: cta-orbit-a 18s linear infinite; }
@@ -51,10 +51,12 @@
 .cta-flare, .cta-flare::after { position: absolute; z-index: 4; width: 70px; height: 1px; right: 12%; bottom: 23%; background: linear-gradient(90deg, transparent, rgba(255, 220, 190, 0.9), transparent); }
 .cta-flare { transform: rotate(-38deg); filter: drop-shadow(0 0 5px rgba(255, 106, 0, 0.9)); }
 .cta-flare::after { content: ""; right: 0; bottom: 0; transform: rotate(76deg); }
-@keyframes cta-breathe { 50% { transform: scale(1.035); box-shadow: inset -18px -12px 34px rgba(0, 0, 0, 0.88), inset 8px 3px 22px rgba(255, 106, 0, 0.30), 0 0 68px 18px rgba(255, 106, 0, 0.32), 0 0 155px 48px rgba(255, 77, 109, 0.16); } }
+@keyframes cta-breathe { 50% { transform: scale(1.035); box-shadow: inset -18px -12px 34px rgba(0, 0, 0, 0.88), inset 8px 3px 22px rgba(167, 139, 250, 0.3), 0 0 68px 18px rgba(45, 212, 191, 0.24), 0 0 155px 48px rgba(167, 139, 250, 0.2); } }
 @keyframes cta-orbit-a { from { transform: rotate(-18deg); } to { transform: rotate(342deg); } }
 @keyframes cta-orbit-b { from { transform: rotate(22deg); } to { transform: rotate(382deg); } }
 .cta-inner { position: relative; z-index: 1; width: min(100% - 48px, 1240px); margin: 0 auto; }
+.cta-inner { overflow: hidden; }
+.cta-inner > :not(.cta-orb) { position: relative; z-index: 3; }
 .cta-kicker { display: block; margin-bottom: 26px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: 0.36em; text-transform: uppercase; color: #aaa5b2; }
 .cta h2 { max-width: 640px; font-family: "Inter", sans-serif; font-weight: 300; font-size: clamp(34px, 4.6vw, 64px); line-height: 1.06; letter-spacing: -0.04em; color: #f5f8fc; }
 .cta h2 em { font-style: normal; background: linear-gradient(95deg, #ff6a00, #ff4d6d); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -66,7 +68,7 @@
 @media (max-width: 900px) {
   .cta { min-height: 500px; padding: 72px 0; }
   .cta-inner { width: calc(100% - 40px); }
-  .cta-orb { right: -14%; top: 22%; width: 240px; opacity: 0.55; }
+  .cta-orb { right: 24px; top: 50%; width: 190px; opacity: 0.35; }
   .cta-haze { width: 130%; right: -40%; }
 }
 @media (max-width: 520px) {
