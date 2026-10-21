@@ -1,0 +1,79 @@
+/* Solid dark bar, fixed to the top. Nothing here changes on scroll. */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: #071426;                           /* same navy as the hero, readable over every section */
+  color: #f3f7fc;
+  border-bottom: 1px solid rgba(156, 184, 208, 0.16);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+}
+
+.nav-inner {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 76px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nav-logo { font-family: var(--font-display); font-weight: 800; font-size: 26px; letter-spacing: -0.02em; }
+.nav-logo span { color: var(--accent); }
+
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  padding: 9px 15px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 15px;
+  color: rgba(243, 247, 252, 0.8);
+  transition: background 0.2s, color 0.2s;
+}
+.nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.nav-links a.active { color: var(--accent); background: rgba(88, 207, 228, 0.12); }
+
+/* Login button: fully rounded, no coloured glow */
+.nav-cta { border-radius: 999px; padding: 10px 22px; font-size: 15px; box-shadow: none; }
+.nav-cta:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+
+.nav-burger { display: none; background: none; border: none; color: inherit; cursor: pointer; }
+
+/* ---------- Mobile: menu drops down under the bar ---------- */
+@media (max-width: 900px) {
+  .nav-cta { display: none; }
+  .nav-burger { display: block; }
+  .nav-links {
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: #0d2038;
+    border-bottom: 1px solid #29435d;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height 0.35s ease, visibility 0.35s;
+  }
+  .nav-links.open { max-height: 420px; visibility: visible; }
+  .nav-links a { padding: 16px 24px; border-radius: 0; border-top: 1px solid rgba(156, 184, 208, 0.14); }
+}
+.nav-logo { display: flex; align-items: center; }
+.nav-logo img { height: 36px; width: auto; display: block; transition: height 0.35s ease; }
+.nav.scrolled .nav-logo img { height: 32px; } /* slightly smaller inside the floating pill */
+/* Near-black bar, monospace uppercase links, outlined orange button */
+.nav { background: #08090d; border-bottom: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
+
+.nav-logo { display: flex; align-items: center; gap: 12px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 17px; letter-spacing: -0.01em; color: #f5f8fc; }
+.nav-orb { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffb36b, #ff4d6d 55%, #8b5cf6); }
+
+.nav-links a { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #aaa5b2; background: none; }
+.nav-links a:hover,
+.nav-links a.active { color: #fff; background: none; }
+
+.nav .nav-cta { background: transparent; border: 1px solid #ff6a00; color: #ff8a3d; font-size: 12.5px; padding: 9px 22px; box-shadow: none; }
+.nav .nav-cta:hover { background: rgba(255, 106, 0, 0.14); color: #fff; transform: none; }

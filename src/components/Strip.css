@@ -1,0 +1,118 @@
+/* ================= trust strip ================= */
+.trust {
+  position: relative;
+  padding: 34px 0;
+  color: #f5f8fc;
+  background:
+    radial-gradient(520px 160px at 12% 0%, rgba(255, 106, 0, 0.14), transparent 70%),
+    radial-gradient(520px 160px at 88% 100%, rgba(34, 211, 238, 0.1), transparent 70%),
+    linear-gradient(180deg, #0d0e15, #0a0b10);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+/* thin multi-colour line on top of the strip */
+.trust::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff6a00, #ff4d6d, #a78bfa, #22d3ee, transparent);
+  opacity: 0.85;
+}
+
+.trust-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; padding-top: 0; padding-bottom: 0; }
+
+/* each item = glass card; --c is its own accent colour */
+.trust-row li {
+  --c: #ff7a1a;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #e9e6f0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s, background 0.3s, color 0.3s;
+}
+.trust-row li:nth-child(1) { --c: #ff7a1a; }
+.trust-row li:nth-child(2) { --c: #22d3ee; }
+.trust-row li:nth-child(3) { --c: #a78bfa; }
+.trust-row li:nth-child(4) { --c: #ff4d6d; }
+.trust-row li:nth-child(5) { --c: #fbbf24; }
+.trust-row li:nth-child(6) { --c: #2dd4bf; }
+
+.trust-row li:hover {
+  transform: translateY(-5px);
+  color: #fff;
+  border-color: color-mix(in srgb, var(--c) 65%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 13%, transparent), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+/* icon bubble glows in the item's colour */
+.trust-ic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--c) 60%, transparent);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.trust-row li:hover .trust-ic { transform: scale(1.1) rotate(-6deg); box-shadow: 0 0 26px -2px var(--c); }
+
+/* ================= pills under the strip ================= */
+.marquee { padding: 30px 24px 36px; background: #08090d; }
+.marquee-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1100px; margin: 0 auto; list-style: none; }
+
+.marquee li {
+  --c: #ff7a1a;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  padding: 10px 18px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #cfcad8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.25s ease, color 0.25s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+/* small glowing dot before each pill, colours cycle through the palette */
+.marquee li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.marquee li:nth-child(4n + 2) { --c: #22d3ee; }
+.marquee li:nth-child(4n + 3) { --c: #a78bfa; }
+.marquee li:nth-child(4n + 4) { --c: #ff4d6d; }
+.marquee li:hover {
+  transform: translateY(-3px);
+  color: #fff;
+  border-color: color-mix(in srgb, var(--c) 70%, transparent);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  box-shadow: 0 10px 26px -12px var(--c);
+}
+
+/* ================= responsive ================= */
+@media (max-width: 1100px) { .trust-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .trust { padding: 24px 0; }
+  .trust-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .trust-row li { padding: 12px; font-size: 13px; gap: 10px; }
+  .trust-ic { width: 36px; height: 36px; font-size: 17px; }
+}
+@media (max-width: 380px) { .trust-row { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-row li, .trust-ic, .marquee li { transition: none; }
+  .trust-row li:hover, .marquee li:hover { transform: none; }
+}

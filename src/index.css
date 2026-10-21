@@ -1,0 +1,104 @@
+/* ===== Design tokens: change the whole look from here ===== */
+:root {
+  --ink: #18181b;
+  --muted: #62626b;
+  --bg: #f7f7f6;
+  --card: #ffffff;
+  --line: #e7e7e5;
+  --night: #0b0b0c;
+  --primary: #18181b;
+  --primary-dark: #000000;
+  --soft: #f0f0ee;
+  --accent: #a1a1aa;
+  --rose: #71717a;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --c-science: #27272a;
+  --c-tech: #3f3f46;
+  --c-eng: #52525b;
+  --c-arts: #71717a;
+  --c-maths: #d4d4d8;
+  --font-display: "Sora", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --r: 20px;
+  --shadow: 0 1px 2px rgba(20, 16, 31, 0.04), 0 10px 30px rgba(20, 16, 31, 0.07);
+}
+
+.home-page {
+  --ink: #f3f7fc;
+  --muted: #aab8ca;
+  --bg: #071426;
+  --card: #0d2038;
+  --line: #233750;
+  --night: #071426;
+  --primary: #36c5df;
+  --primary-dark: #21a9c3;
+  --soft: #122944;
+  --accent: #58cfe4;
+  --rose: #58cfe4;
+  --c-science: #122944;
+  --c-tech: #173450;
+  --c-eng: #1a3a55;
+  --c-arts: #1e405b;
+  --c-maths: #23445d;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--bg);
+}
+.home-page .reveal { opacity: 1; transform: none; transition: none; }
+.home-page .grad { background: none; color: var(--accent); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { font-family: var(--font-body); color: var(--ink); background: var(--bg); line-height: 1.5; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font-family: inherit; }
+img, svg { max-width: 100%; }
+
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 8px; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 110px 0; position: relative; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ----- Section headings ----- */
+.section-head { text-align: center; max-width: 680px; margin: 0 auto 60px; }
+.eyebrow {
+  display: inline-block; padding: 6px 14px; margin-bottom: 16px; border-radius: 50px;
+  background: var(--soft); color: var(--primary); font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+}
+.section-head h2 {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em;
+  font-size: clamp(30px, 4.4vw, 46px); line-height: 1.12; margin-bottom: 14px;
+}
+.section-head p { color: var(--muted); font-size: 18px; }
+.grad { background: linear-gradient(90deg, var(--primary), var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ----- Buttons ----- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 26px;
+  border-radius: 14px; font-size: 16px; font-weight: 600; border: 1px solid transparent; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 22px rgba(24, 24, 27, 0.25); }
+.btn-primary:hover { background: var(--primary-dark); box-shadow: 0 12px 28px rgba(24, 24, 27, 0.32); }
+.btn-glass { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.3); backdrop-filter: blur(8px); }
+.btn-glass:hover { background: rgba(255, 255, 255, 0.2); }
+.btn-ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
+.home-page .btn-primary { color: #061426; box-shadow: none; }
+.home-page .btn-primary:hover { box-shadow: none; }
+
+/* ----- Scroll reveal (class "in" is added by IntersectionObserver in Home.jsx) ----- */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+@media (max-width: 700px) { .section { padding: 80px 0; } }

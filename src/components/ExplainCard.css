@@ -1,0 +1,58 @@
+.xc { position: relative; max-width: 440px; width: 100%; justify-self: center; }
+
+.xc-card {
+  padding: 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+}
+
+.xc-top { display: flex; align-items: center; gap: 7px; margin-bottom: 18px; font-size: 13px; color: rgba(255,255,255,0.6); }
+.xc-top i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.28); }
+.xc-top span { margin-left: 8px; }
+
+.xc-q { padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.08); margin-bottom: 16px; }
+.xc-q small { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #7dd3fc; }
+.xc-q p { margin-top: 4px; font-size: 17px; font-weight: 600; }
+
+.xc-steps { list-style: none; display: grid; gap: 12px; }
+.xc-steps li {
+  display: flex; gap: 12px; align-items: center;
+  opacity: 0; transform: translateY(10px);
+  animation: xc-in 0.6s ease forwards;
+}
+.xc-steps b {
+  width: 28px; height: 28px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%; background: #4f46e5; font-size: 13px;
+}
+.xc-steps span { display: block; font-size: 14px; color: rgba(255,255,255,0.8); }
+.xc-steps code { font-family: "Inter", monospace; font-size: 16px; font-weight: 600; color: #a5b4fc; }
+
+.xc-answer {
+  margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.4);
+  color: #67e8f9; font-weight: 700;
+  opacity: 0; animation: xc-in 0.6s ease forwards;
+}
+@keyframes xc-in { to { opacity: 1; transform: translateY(0); } }
+
+/* Floating subject chips */
+.xc-chip {
+  position: absolute; z-index: 3;
+  padding: 8px 16px; border-radius: 50px;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px); font-size: 13px; font-weight: 600;
+  animation: xc-float 5s ease-in-out infinite;
+}
+.xc-chip-1 { top: -18px; left: -22px; }
+.xc-chip-2 { top: 40%; right: -26px; animation-delay: 1.2s; }
+.xc-chip-3 { bottom: -16px; left: 14%; animation-delay: 2.4s; }
+@keyframes xc-float { 50% { transform: translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xc-steps li, .xc-answer { opacity: 1; transform: none; animation: none; }
+  .xc-chip { animation: none; }
+}

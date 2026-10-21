@@ -1,0 +1,110 @@
+/* ========== glow.css: black + orange theme with glowing panels ========== */
+:root {
+  --bg: #08090d;
+  --bg-2: #0c0d13;
+  --text: #f5f8fc;
+  --muted: #a9a4b3;
+  --line: rgba(255, 255, 255, 0.09);
+
+  --orange: #ff6a00;   /* brand */
+  --amber: #ffb020;
+  --pink: #ff4d6d;
+  /* contrast colours: use ONE per panel */
+  --cyan: #22d3ee;
+  --violet: #a78bfa;
+  --green: #34d399;
+  --blue: #3b82f6;
+}
+
+/* ---------- Sections: black, faint grid, coloured haze (set --haze per section) ---------- */
+.glow-section { position: relative; padding: 96px 0; background: var(--bg); color: var(--text); overflow: hidden; }
+.glow-section.alt { background: var(--bg-2); }
+.glow-section::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 78%);
+}
+.glow-section::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--haze, var(--orange)) 15%, transparent), transparent 55%);
+}
+.glow-section > .container { position: relative; z-index: 1; }
+
+/* ---------- Section heading ---------- */
+.section-head { max-width: 720px; margin: 0 auto 56px; text-align: center; }
+.section-head h2 {
+  font-family: var(--font-display, "Inter", sans-serif); font-weight: 700;
+  font-size: clamp(30px, 4vw, 48px); line-height: 1.1; letter-spacing: -0.03em; color: var(--text);
+}
+.section-head p { margin-top: 16px; font-size: 17px; line-height: 1.7; color: var(--muted); }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 7px 16px; border-radius: 50px;
+  font: 500 11px/1 var(--font-mono, monospace); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--amber); background: rgba(255, 106, 0, 0.1); border: 1px solid rgba(255, 106, 0, 0.4);
+}
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+.grad { background-image: linear-gradient(90deg, #ff6a00, #ff4d6d, #ff6a00); }
+
+/* ---------- THE GLOWING PANEL ---------- */
+.panel {
+  --glow: var(--orange);                      /* override per panel with a .glow-* class */
+  position: relative; padding: 28px; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--glow) 38%, transparent);
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--glow) 7%, #0d0e14), #0a0b10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 50px -14px color-mix(in srgb, var(--glow) 38%, transparent);   /* glow under the card */
+  /* the last two keep your .reveal fade-in working */
+  transition: translate 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease,
+              opacity 0.7s ease var(--d, 0s), transform 0.7s ease var(--d, 0s);
+}
+.panel:hover {
+  translate: 0 -5px;
+  border-color: color-mix(in srgb, var(--glow) 75%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px -10px color-mix(in srgb, var(--glow) 55%, transparent);
+}
+.panel h3 { margin: 18px 0 8px; font-family: var(--font-display, "Inter", sans-serif); font-size: 20px; color: var(--text); }
+.panel p { font-size: 15px; line-height: 1.7; color: var(--muted); }
+.panel-ic {
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; font-size: 22px; color: var(--glow);
+  background: color-mix(in srgb, var(--glow) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--glow) 40%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--glow) 35%, transparent);
+}
+
+/* Big hero-style panel: extra halo underneath, like the NCAI hero card */
+.panel-xl { isolation: isolate; padding: 36px; border-radius: 28px; }
+.panel-xl::after {
+  content: ""; position: absolute; z-index: -1; left: 8%; right: 8%; bottom: -34px; height: 70px;
+  border-radius: 50%; background: var(--glow); filter: blur(46px); opacity: 0.35;
+}
+
+/* Pick the contrast colour */
+.glow-orange { --glow: var(--orange); } .glow-amber { --glow: var(--amber); } .glow-pink { --glow: var(--pink); }
+.glow-cyan { --glow: var(--cyan); }     .glow-violet { --glow: var(--violet); }
+.glow-green { --glow: var(--green); }   .glow-blue { --glow: var(--blue); }
+
+/* Layout helpers */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+@media (max-width: 1000px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .grid-2, .grid-3 { grid-template-columns: 1fr; } .glow-section { padding: 64px 0; } }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: linear-gradient(95deg, #ff6a00, #ffb020); color: #160a00; border: 0;
+  box-shadow: 0 10px 30px -8px rgba(255, 106, 0, 0.55);
+}
+.btn-primary:hover { box-shadow: 0 14px 38px -6px rgba(255, 106, 0, 0.75); }
+.btn-glass, .btn-outline { background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.2); }
+.btn-glass:hover, .btn-outline:hover { border-color: var(--orange); background: rgba(255, 106, 0, 0.08); }
+
+@media (prefers-reduced-motion: reduce) { .panel:hover { translate: none; } }

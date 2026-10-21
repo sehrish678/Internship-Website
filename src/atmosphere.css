@@ -1,0 +1,21 @@
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.11'/%3E%3C/svg%3E");
+}
+
+section.atmo {
+  position: relative;
+  color: #f5f8fc;
+  background:
+    var(--grain),
+    radial-gradient(60% 75% at var(--x1, 12%) var(--y1, 15%), var(--a1), transparent 70%),
+    radial-gradient(60% 75% at var(--x2, 90%) var(--y2, 90%), var(--a2), transparent 72%),
+    var(--base, #08090d);
+}
+
+section.atmo-teal { --base: #061419; --a1: rgba(255, 106, 0, 0.22); --a2: rgba(20, 184, 166, 0.30); }
+section.atmo-blue { --base: #070d1c; --a1: rgba(59, 130, 246, 0.30); --a2: rgba(255, 106, 0, 0.18); }
+section.atmo-violet { --base: #0d0a1b; --a1: rgba(168, 85, 247, 0.30); --a2: rgba(255, 77, 109, 0.20); }
+section.atmo-ember { --base: #150a08; --a1: rgba(255, 106, 0, 0.30); --a2: rgba(255, 77, 109, 0.16); }
+section.atmo.flip { --x1: 90%; --x2: 10%; }
+
+section.atmo { isolation: isolate; }

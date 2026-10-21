@@ -1,0 +1,104 @@
+.statsband { position: relative; overflow: hidden; padding: 44px 0; color: #f5f8fc; background: #08090d; }
+/* Same width as the hero, so the boxes fill the page */
+.statsband .container { width: min(calc(100% - 100px), 1600px); max-width: none; margin: 0 auto; padding: 0; }
+/* Gradient hairlines along the top and bottom edge */
+.statsband::before,
+.statsband::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 106, 0, 0.7), rgba(167, 139, 250, 0.6), rgba(34, 211, 238, 0.6), transparent);
+}
+.statsband::before { top: 0; }
+.statsband::after { bottom: 0; }
+
+/* ----- Own background: drifting colour glows + faint dot grid ----- */
+.sb-bg { position: absolute; inset: 0; pointer-events: none; }
+.sb-bg::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.4px) 0 0 / 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 25%, transparent 78%);
+}
+.sb-bg i { position: absolute; border-radius: 50%; filter: blur(90px); }
+.sb-bg i:nth-child(1) { width: 460px; height: 460px; left: -120px; top: -140px; background: #a855f7; opacity: 0.26; animation: sb-a 18s ease-in-out infinite alternate; }
+.sb-bg i:nth-child(2) { width: 520px; height: 340px; left: 32%; bottom: -200px; background: #ff6a00; opacity: 0.24; animation: sb-b 22s ease-in-out infinite alternate; }
+.sb-bg i:nth-child(3) { width: 440px; height: 440px; right: -120px; top: -80px; background: #22d3ee; opacity: 0.2; animation: sb-c 20s ease-in-out infinite alternate; }
+@keyframes sb-a { to { transform: translate(140px, 70px) scale(1.15); } }
+@keyframes sb-b { to { transform: translate(-160px, -40px) scale(1.2); } }
+@keyframes sb-c { to { transform: translate(-120px, 80px) scale(1.1); } }
+
+/* ----- The boxes ----- */
+.sb-list { position: relative; z-index: 1; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+
+.sb-card {
+  --c: #ff7a1a;
+  position: relative; overflow: hidden; padding: 26px 26px 24px; border-radius: 20px;
+  background:
+    radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--c) 18%, transparent), transparent 62%),
+    linear-gradient(160deg, rgba(16, 17, 24, 0.9), rgba(9, 10, 14, 0.94));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 22px 60px -30px color-mix(in srgb, var(--c) 60%, transparent);
+  opacity: 0; transform: translateY(18px);          /* hidden until the section scrolls into view */
+  transition: translate 0.3s ease, box-shadow 0.3s ease;
+}
+.go .sb-card { animation: sb-in 0.7s ease calc(var(--i) * 0.09s) forwards; }
+@keyframes sb-in { to { opacity: 1; transform: translateY(0); } }
+
+/* Thin gradient border in the box's own colour (a gradient drawn on the edge only, using a mask) */
+.sb-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0.75;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--c) 80%, transparent), color-mix(in srgb, var(--c) 18%, transparent) 55%, color-mix(in srgb, var(--c) 50%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 0.3s;
+}
+/* A light that sweeps across on hover */
+.sb-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.11) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform 0.8s ease;
+}
+.sb-card:hover { translate: 0 -6px; box-shadow: 0 30px 70px -26px color-mix(in srgb, var(--c) 85%, transparent); }
+.sb-card:hover::before { opacity: 1; }
+.sb-card:hover::after { transform: translateX(120%); }
+
+.sb-ic {
+  width: 44px; height: 44px; margin-bottom: 20px; display: grid; place-items: center; border-radius: 13px; font-size: 21px; color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--c) 35%, transparent);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);   /* bouncy */
+}
+.sb-card:hover .sb-ic { transform: rotate(-8deg) scale(1.12); }
+
+.sb-card strong {
+  display: block; font-family: "Inter", sans-serif; font-weight: 300;
+  font-size: clamp(32px, 3.2vw, 46px); line-height: 1; letter-spacing: -0.04em; color: #f5f8fc;
+}
+.sb-suf { font-weight: 600; color: var(--c); }
+.sb-label { display: block; margin-top: 12px; font-size: 13.5px; line-height: 1.4; color: #aaa5b2; }
+
+/* A short coloured line at the bottom that stretches across on hover */
+.sb-bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 38%;
+  background: linear-gradient(90deg, var(--c), transparent);
+  transition: width 0.6s ease;
+}
+.go .sb-bar { animation: sb-grow 1s ease calc(0.4s + var(--i) * 0.09s) backwards; }
+@keyframes sb-grow { from { width: 0; } }
+.sb-card:hover .sb-bar { width: 100%; }
+
+/* ----- Responsive ----- */
+@media (max-width: 1100px) { .sb-list { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) {
+  .statsband { padding: 64px 0; }
+  .sb-list { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .sb-card { padding: 20px 16px; }
+}
+
+/* Reduced motion: show everything straight away, keep the hover colours */
+@media (prefers-reduced-motion: reduce) {
+  .sb-card { opacity: 1; transform: none; animation: none !important; }
+  .sb-bg i, .sb-bar { animation: none !important; }
+  .sb-card::after, .sb-ic { transition: none; }
+}

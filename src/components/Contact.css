@@ -1,0 +1,83 @@
+/* Everything here uses your :root variables, so it follows the site theme automatically.
+   The heading itself is styled globally by .section-head / .eyebrow / .grad. */
+
+/* ================= ONE joined card: form | map ================= */
+.c-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1100px;
+  margin: 0 auto;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e7e7e5);
+  border-radius: var(--r, 20px);
+  overflow: hidden;
+  box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, 0.07));
+}
+
+/* ---- form (left) ---- */
+.c-form { display: flex; flex-direction: column; gap: 18px; padding: 38px 36px; }
+.c-form h3 { font-family: var(--font-display, "Sora", sans-serif); font-size: 24px; color: var(--ink); }
+.c-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.field label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 7px; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e7e7e5);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 0.7; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  background: var(--card, #fff);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.field [aria-invalid="true"] { border-color: #dc2626; background: #fffafa; }
+
+/* message box grows to fill free height, so there is no gap above the button */
+.field.grow { flex: 1; display: flex; flex-direction: column; }
+.field.grow textarea { flex: 1; min-height: 130px; resize: none; }
+
+.c-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; min-height: 18px; }
+.c-meta small { margin-left: auto; color: var(--muted); font-size: 12px; }
+.err { color: #dc2626; font-size: 13px; }
+.ok { display: flex; align-items: center; gap: 8px; color: #15803d; font-weight: 600; font-size: 14px; }
+
+/* uses the global .btn .btn-primary look; just pill-shaped and left aligned */
+.c-submit { align-self: flex-start; border-radius: 999px; }
+.c-submit:disabled { opacity: 0.7; cursor: progress; transform: none; }
+
+/* ---- map + details (right), touches the card edges ---- */
+.c-side { display: flex; flex-direction: column; background: var(--bg); border-left: 1px solid var(--line, #e7e7e5); }
+.c-map { position: relative; flex: 1; min-height: 320px; background: var(--soft); }
+.c-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.85) contrast(1.05); }
+
+.c-info { display: grid; gap: 14px; padding: 22px 28px 14px; border-top: 1px solid var(--line, #e7e7e5); }
+.c-info li { display: flex; align-items: center; gap: 14px; }
+.c-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: var(--soft); color: var(--primary); }
+.c-info small { display: block; font-size: 12px; color: var(--muted); }
+.c-info b, .c-info a { font-weight: 600; font-size: 15px; color: var(--ink); word-break: break-word; }
+.c-info a:hover { color: var(--primary); text-decoration: underline; }
+
+.c-directions { display: inline-flex; align-items: center; gap: 6px; margin: 0 28px 24px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--primary); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.c-directions:hover { opacity: 0.75; }
+
+/* ================= responsive ================= */
+@media (max-width: 900px) {
+  .c-card { grid-template-columns: 1fr; max-width: 560px; }
+  .c-side { border-left: 0; border-top: 1px solid var(--line, #e7e7e5); }
+  .c-map { min-height: 260px; }
+}
+@media (max-width: 520px) {
+  .c-row { grid-template-columns: 1fr; }
+  .c-form { padding: 28px 22px; }
+  .c-info { padding: 20px 22px 12px; }
+  .c-directions { margin: 0 22px 22px; }
+  .c-submit { align-self: stretch; }
+}

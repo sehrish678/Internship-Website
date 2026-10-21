@@ -1,0 +1,22 @@
+.pricing { background: #fff; }
+.switch { display: flex; justify-content: center; align-items: center; gap: 14px; margin: -20px 0 44px; font-weight: 500; color: var(--muted); }
+.switch .on { color: var(--ink); font-weight: 600; }
+.switch small { color: var(--c-science); font-weight: 600; margin-left: 4px; }
+.switch button { width: 52px; height: 30px; border-radius: 20px; border: 0; background: #d8cdee; cursor: pointer; padding: 3px; transition: background 0.3s; }
+.switch button.yearly { background: var(--primary); }
+.switch button i { display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.3s; }
+.switch button.yearly i { transform: translateX(22px); }
+
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: center; max-width: 1060px; margin: 0 auto; }
+.plan { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; padding: 34px 30px; display: flex; flex-direction: column; gap: 14px; transition: opacity 0.7s, transform 0.7s; }
+.plan.featured { background: var(--night); color: #fff; padding-top: 44px; padding-bottom: 44px; border-color: transparent; box-shadow: 0 30px 70px rgba(124, 58, 237, 0.35); }
+.badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--ink); padding: 5px 14px; border-radius: 50px; font-size: 12px; font-weight: 700; }
+.plan h3 { font-family: var(--font-display); font-size: 22px; }
+.plan-text { color: var(--muted); font-size: 15px; } .featured .plan-text { color: rgba(255, 255, 255, 0.65); }
+.price { font-family: var(--font-display); font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.price small { font-size: 15px; font-weight: 600; } .price span { font-size: 15px; font-weight: 500; color: var(--muted); font-family: var(--font-body); }
+.featured .price span { color: rgba(255, 255, 255, 0.6); }
+.plan ul { display: grid; gap: 10px; margin: 6px 0 14px; font-size: 15px; }
+.plan li { display: flex; gap: 10px; align-items: center; } .plan li svg { color: var(--primary); flex: none; } .featured li svg { color: var(--accent); }
+.plan .btn { margin-top: auto; }
+@media (max-width: 900px) { .plans { grid-template-columns: 1fr; max-width: 440px; } }

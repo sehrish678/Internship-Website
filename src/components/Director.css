@@ -1,0 +1,100 @@
+/* Same base as the hero: near-black with a faint violet and orange haze */
+.director {
+  position: relative; overflow: hidden; padding: 96px 0; color: #f5f8fc;
+  background:
+    radial-gradient(ellipse at 18% 55%, rgba(168, 85, 247, 0.10), transparent 50%),
+    radial-gradient(ellipse at 88% 62%, rgba(255, 106, 0, 0.09), transparent 46%),
+    #08090d;
+}
+.director .container { position: relative; z-index: 1; }
+
+/* ----- The card ----- */
+.dm-card {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(280px, 0.8fr) 1.6fr;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(15, 16, 23, 0.92), rgba(8, 9, 13, 0.95));
+  backdrop-filter: blur(8px);
+  /* two faint colours instead of one heavy orange */
+  box-shadow:
+    0 40px 120px -40px rgba(168, 85, 247, 0.35),
+    0 24px 80px -34px rgba(255, 106, 0, 0.28);
+}
+/* Thin gradient border (a gradient drawn on the edge only, using a mask) */
+.dm-card::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border-radius: inherit; padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 106, 0, 0.7), rgba(255, 77, 109, 0.35) 40%, rgba(168, 85, 247, 0.5) 75%, rgba(34, 211, 238, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* ----- Photo: toned into the palette ----- */
+.dm-photo { position: relative; isolation: isolate; min-height: 470px; }
+.dm-photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 28%;
+  filter: none;
+}
+/* Keep the photo natural while blending its edges into the dark card. */
+.dm-photo::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 68%, rgba(10, 11, 16, 0.88) 100%),
+    linear-gradient(to top, rgba(8, 9, 13, 0.56), transparent 32%);
+}
+.dm-tag {
+  position: absolute; z-index: 4; left: 22px; bottom: 22px; padding: 12px 18px;
+  background: rgba(8, 9, 13, 0.8); backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px;
+}
+.dm-tag small { display: block; margin-bottom: 6px; font: 500 10px/1 var(--font-mono, monospace); letter-spacing: 0.16em; text-transform: uppercase; color: #ff8a3d; }
+.dm-tag strong { font-size: 15px; font-weight: 500; color: #f5f8fc; }
+
+/* ----- Message: same type as the hero ----- */
+.dm-body { position: relative; min-width: 0; padding: 54px 58px; display: flex; flex-direction: column; justify-content: center; }
+
+.dm-kicker { display: block; margin-bottom: 22px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: 0.16em; text-transform: uppercase; color: #aaa5b2; }
+
+.dm-body h2 { font-family: "Inter", sans-serif; font-weight: 300; font-size: clamp(32px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.04em; color: #f5f8fc; }
+.dm-lead { display: block; }
+.dm-body h2 em {
+  display: block; font-style: normal;
+  background: linear-gradient(95deg, #ff6a00, #ff4d6d);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.dm-sub { max-width: 520px; margin-top: 18px; font-size: 15px; line-height: 1.75; color: #aaa5b2; }
+
+/* Quote: thin orange-to-pink line on the left and a faint quote mark above */
+.dm-quote {
+  position: relative; margin: 34px 0 30px; padding: 2px 0 2px 28px;
+  font-size: clamp(18px, 1.9vw, 23px); line-height: 1.6; font-weight: 300; color: #f5f8fc;
+  background: linear-gradient(to bottom, #ff6a00, #ff4d6d) left top / 2px 100% no-repeat;
+}
+.dm-quote::before {
+  content: "\201C"; position: absolute; left: 12px; top: -26px; pointer-events: none;
+  font: 700 84px/1 "Inter", sans-serif; color: #ff6a00; opacity: 0.35;
+}
+
+.dm-foot {
+  display: grid; grid-template-columns: minmax(170px, 0.7fr) 1.4fr; gap: 32px; align-items: center;
+  padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.dm-who { padding-left: 18px; border-left: 2px solid #ff6a00; }
+.dm-who strong { display: block; font-size: 16px; font-weight: 500; color: #f5f8fc; }
+.dm-who span { display: block; margin-top: 5px; font: 11px/1.4 var(--font-mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: #908b98; }
+.dm-bio { font-size: 14px; line-height: 1.75; color: #aaa5b2; }
+
+.dm-cta { align-self: flex-start; margin-top: 30px; min-height: 42px; padding: 10px 22px; border-radius: 28px; font-size: 12.5px; font-weight: 600; }
+
+/* ----- Responsive ----- */
+@media (max-width: 900px) {
+  .director { padding: 64px 0; }
+  .dm-card { grid-template-columns: 1fr; }
+  .dm-photo { min-height: 0; height: 360px; }
+  .dm-photo::after { background: linear-gradient(to top, rgba(8, 9, 13, 0.62), transparent 38%); }
+  .dm-body { padding: 36px 24px; }
+  .dm-foot { grid-template-columns: 1fr; gap: 18px; }
+}

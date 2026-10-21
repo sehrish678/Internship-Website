@@ -1,0 +1,62 @@
+.how { background: #0b2140; }
+.how-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+
+.how h2 {
+  font-family: var(--font-display, "Sora", sans-serif);
+  font-weight: 800; font-size: clamp(30px, 4vw, 48px); line-height: 1.1; letter-spacing: -0.025em; color: var(--ink);
+}
+.how-sub { margin-top: 14px; max-width: 480px; font-size: 18px; line-height: 1.7; color: var(--muted); }
+
+/* ----- Steps with a dashed line connecting the numbers ----- */
+.how-steps { list-style: none; display: grid; gap: 28px; margin-top: 38px; }
+.how-steps li { position: relative; display: flex; gap: 18px; }
+.how-steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: 23px; top: 56px; bottom: -28px;
+  border-left: 2px dashed rgba(88, 207, 228, 0.3);
+}
+.how-num {
+  flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center;
+  border-radius: 50%; color: #fff; font-weight: 700; font-size: 15px;
+  background: #173b55;
+  color: #75d8e8;
+}
+.how-steps h3 { font-family: var(--font-display, "Sora", sans-serif); font-size: 19px; color: var(--ink); margin-bottom: 4px; }
+.how-steps p { font-size: 15.5px; line-height: 1.6; color: var(--muted); }
+
+/* ----- Dashboard ----- */
+.dash {
+  border-radius: 20px; overflow: hidden; background: #0d2038;
+  border: 1px solid #29435d;
+  box-shadow: var(--shadow);
+}
+.dash-top { display: flex; align-items: center; gap: 7px; padding: 14px 18px; background: #132b45; }
+.dash-top span { width: 11px; height: 11px; border-radius: 50%; }
+.dash-top span:nth-child(1), .dash-top span:nth-child(2), .dash-top span:nth-child(3) { background: #45627b; }
+.dash-top small { margin-left: 10px; font-size: 12px; color: var(--muted); }
+
+.dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 18px; }
+.panel { padding: 16px; border-radius: 14px; background: #102640; border: 1px solid #263f58; }
+.panel.wide { grid-column: span 2; }
+.panel h4 { margin-bottom: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+
+.bar-row { display: grid; grid-template-columns: 86px 1fr 40px; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--ink); }
+.bar { height: 8px; border-radius: 6px; background: #29435d; overflow: hidden; }
+.bar i { display: block; height: 100%; width: var(--w); border-radius: 6px; background: #58cfe4 !important; }
+.bar-row b { text-align: right; font-size: 12.5px; }
+
+.panel.goal { display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+
+.lb { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 14px; color: var(--ink); border-bottom: 1px solid #29435d; }
+.lb:last-child { border-bottom: none; }
+.lb b { margin-left: auto; font-size: 13px; }
+.lb em { order: -1; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #193752; color: #8bdce9; font-style: normal; font-size: 11px; font-weight: 700; }
+.av { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #8bdce9; font-size: 12px; font-weight: 700; background: #193752; }
+
+.act { position: relative; margin: 8px 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
+.act::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+@media (max-width: 960px) { .how-grid { grid-template-columns: 1fr; gap: 48px; } }
+@media (max-width: 560px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .panel.wide { grid-column: auto; }
+}

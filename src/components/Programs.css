@@ -1,0 +1,21 @@
+.programs { background: #071426; }
+.pg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+.pg-card { position: relative; display: flex; flex-direction: column; padding: 34px 28px 28px; border-radius: 20px; background: #102640; border: 1px solid #29435d; transition: transform 0.2s ease, border-color 0.2s ease; }
+.pg-card:hover { transform: translateY(-4px); border-color: #4e7189; }
+.pg-ic { width: 52px; height: 52px; margin-bottom: 20px; display: grid; place-items: center; border-radius: 14px; font-size: 24px; color: #74d7e7; background: #193752; }
+.pg-card h3 { font-family: var(--font-display, "Sora", sans-serif); font-size: 26px; color: var(--ink); }
+.pg-tag { align-self: flex-start; margin: 10px 0 14px; padding: 5px 14px; border-radius: 50px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: rgba(88, 207, 228, 0.1); }
+.pg-free { margin: 4px 0 8px; font-family: var(--font-display, "Sora", sans-serif); font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: -0.03em; color: #f3f7fc; }
+.pg-text { margin-bottom: 20px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.pg-card ul { list-style: none; display: grid; gap: 12px; margin-bottom: 28px; }
+.pg-card li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--ink); }
+.pg-card li svg { flex-shrink: 0; width: 20px; height: 20px; padding: 3px; margin-top: 1px; border-radius: 50%; color: #061426; background: var(--accent); }
+.pg-btn { margin-top: auto; padding: 14px 20px; text-align: center; border-radius: 12px; font-weight: 600; font-size: 15px; color: var(--accent); border: 1px solid #52708a; background: transparent; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.pg-btn:hover { background: #173b55; border-color: var(--accent); color: #fff; }
+.pg-card.featured { transform: translateY(-8px); background: #132d49; border-color: #4a7189; box-shadow: none; color: #fff; }
+.featured h3, .featured .pg-free, .featured li { color: #fff; }
+.featured .pg-text { color: #bdcbd9; }
+.featured .pg-ic { background: #1b3c57; }
+.featured .pg-btn { background: var(--accent); border-color: var(--accent); color: #061426; }
+.featured .pg-btn:hover { background: #85deeb; border-color: #85deeb; color: #061426; }
+@media (max-width: 900px) { .pg-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; } .pg-card.featured { transform: none; } }

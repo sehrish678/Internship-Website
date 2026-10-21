@@ -1,0 +1,107 @@
+/* ================= section: light, same look as Impact ================= */
+#testimonials { background: #ffffff; }
+
+/* heading colours forced to the light-theme values (the global ones may be tuned for dark) */
+#testimonials .section-head h2 { color: #071426; }
+#testimonials .section-head p { color: #475569; }
+
+/* ================= scrolling strip ================= */
+.t-marquee {
+  --t-glow: 6, 182, 212;               /* cyan as "r, g, b"; change this one line to recolour the glows */
+  position: relative;
+  overflow: hidden;
+  padding: 28px 0 44px;                /* room so the hover lift and shadow are not clipped */
+  /* cards fade out softly at both screen edges */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.t-track { display: flex; width: max-content; animation: t-scroll var(--dur, 48s) linear infinite; }
+.t-set { display: flex; flex: none; }
+
+/* pause while the user hovers or focuses a card, so it can be read */
+.t-marquee:hover .t-track,
+.t-marquee:focus-within .t-track { animation-play-state: paused; }
+
+@keyframes t-scroll { to { transform: translateX(-50%); } }
+/* want it to go the other way? add: animation-direction: reverse; to .t-track */
+
+/* ================= card ================= */
+.t-card {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 360px;
+  margin-right: 24px;                  /* margin (not gap) keeps the -50% loop exact */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 36px 28px 30px;
+  box-shadow: 0 1px 2px rgba(7, 20, 38, 0.04), 0 14px 34px -18px rgba(7, 20, 38, 0.18);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+/* thin cyan line on top, appears on hover */
+.t-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #06b6d4, #22d3ee);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.t-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(var(--t-glow), 0.45);
+  box-shadow: 0 1px 2px rgba(7, 20, 38, 0.04), 0 24px 46px -22px rgba(var(--t-glow), 0.5);
+}
+.t-card:hover::before { opacity: 1; }
+
+/* ================= avatar: cyan ring with a light inner circle ================= */
+.t-avatar {
+  width: 82px;
+  height: 82px;
+  padding: 3px;
+  border-radius: 50%;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #06b6d4, #0e7490);
+}
+.t-avatar-in {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #ecfeff;
+  border: 3px solid #ffffff;
+  font-family: var(--font-display, "Sora", sans-serif);
+  font-weight: 700;
+  font-size: 22px;
+  color: #0e7490;
+}
+.t-avatar-in img { width: 100%; height: 100%; object-fit: cover; }
+
+.t-card figcaption b { display: block; font-family: var(--font-display, "Sora", sans-serif); font-size: 17px; color: #071426; }
+.t-card figcaption small { display: block; color: #0e7490; font-size: 13px; font-weight: 600; margin: 4px 0 12px; }
+
+.t-stars { display: flex; gap: 3px; color: #06b6d4; font-size: 14px; margin-bottom: 16px; }
+
+.t-card blockquote { color: #475569; font-size: 15px; line-height: 1.75; }
+
+/* ================= small screens ================= */
+@media (max-width: 600px) {
+  .t-card { width: 82vw; margin-right: 16px; padding: 30px 22px 26px; }
+}
+
+/* ================= reduced motion: no auto-scroll, becomes a swipeable row ================= */
+@media (prefers-reduced-motion: reduce) {
+  .t-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x proximity; }
+  .t-track { animation: none; width: auto; padding: 0 24px; }
+  .t-set--copy { display: none; }
+  .t-card { scroll-snap-align: center; }
+}

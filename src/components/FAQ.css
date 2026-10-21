@@ -1,0 +1,13 @@
+.faq { background: #0b2140; }
+.faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
+.faq-item { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; transition: border-color 0.3s, background 0.3s; }
+.faq-item.open { border-color: #42627d; background: #102640; box-shadow: var(--shadow); }
+.faq-item h3 { font-size: inherit; }
+.faq-item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; background: none; border: 0; text-align: left; font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.faq-item button svg { flex: none; font-size: 20px; color: var(--primary); transition: transform 0.3s; }
+.faq-item.open button svg { transform: rotate(180deg); }
+/* grid-rows trick animates height from 0 to auto */
+.faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.faq-panel p { overflow: hidden; padding: 0 24px; color: var(--muted); }
+.faq-item.open .faq-panel { grid-template-rows: 1fr; }
+.faq-item.open .faq-panel p { padding-bottom: 22px; }

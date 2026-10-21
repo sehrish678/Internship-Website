@@ -1,0 +1,68 @@
+/* The aspect ratio matches the SVG canvas (600 x 560) so the HTML labels sit exactly on the drawing */
+.research-map { position: relative; width: 100%; aspect-ratio: 600 / 560; }
+.rm-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.rm-rings ellipse { fill: none; stroke: rgba(255, 170, 90, 0.17); stroke-width: 1; }
+.rm-rings ellipse:first-child { stroke-dasharray: 2 7; }
+.rm-link { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
+
+.rm-spoke {
+  fill: none; stroke-width: 1.2; opacity: 0.45; stroke-dasharray: 3 7;
+  animation: rm-flow 9s linear infinite;
+  transition: opacity 0.3s, stroke-width 0.3s;
+}
+.rm-spoke.on { opacity: 1; stroke-width: 2; }
+@keyframes rm-flow { to { stroke-dashoffset: -100; } }
+
+.rm-orbits { transform-box: fill-box; transform-origin: center; animation: rm-spin 38s linear infinite; }
+.rm-orbits ellipse { fill: none; stroke: rgba(255, 190, 120, 0.45); stroke-width: 1; }
+@keyframes rm-spin { to { transform: rotate(360deg); } }
+
+.rm-aura { transform-box: fill-box; transform-origin: center; animation: rm-pulse 4.5s ease-in-out infinite; }
+@keyframes rm-pulse { 50% { transform: scale(1.12); opacity: 0.8; } }
+
+.rm-dust { opacity: 0.5; animation: rm-twinkle 4s ease-in-out infinite; }
+@keyframes rm-twinkle { 50% { opacity: 1; } }
+
+/* ----- Nodes ----- */
+.rm-nodes { list-style: none; position: absolute; inset: 0; }
+.rm-node {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  transform: translate(-50%, -23px);          /* puts the centre of the icon on the exact coordinate */
+  animation: rm-bob 7s ease-in-out var(--d) infinite;
+}
+@keyframes rm-bob { 50% { translate: 0 -7px; } }
+
+.rm-ic {
+  width: 46px; height: 46px; display: grid; place-items: center;
+  border-radius: 50%; font-size: 19px; color: var(--c);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, #0d0b10), #0d0b10 70%);
+  border: 1.5px solid var(--c);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--c) 50%, transparent),
+              inset 0 0 12px color-mix(in srgb, var(--c) 25%, transparent);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.rm-node.on .rm-ic {
+  transform: scale(1.14);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--c) 80%, transparent),
+              inset 0 0 14px color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.rm-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 13px; border-radius: 20px; white-space: nowrap;
+  background: rgba(14, 12, 16, 0.82); border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  font: 500 12px/1 "Inter", sans-serif; color: #eceaf0;
+}
+.rm-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+
+@media (max-width: 700px) {
+  .rm-ic { width: 38px; height: 38px; font-size: 16px; }
+  .rm-node { transform: translate(-50%, -19px); }
+  .rm-label { padding: 5px 10px; font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-node, .rm-spoke, .rm-orbits, .rm-aura, .rm-dust { animation: none; }
+}

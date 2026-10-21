@@ -1,0 +1,22 @@
+/* ".hero .hero-bg.neural" is specific enough to override the old 55% opacity rule in Hero.css */
+.hero .hero-bg.neural { opacity: 1; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.neural canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Faint grid that fades out toward the edges */
+.neural::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 80px 80px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 30%, transparent 85%);
+}
+
+/* Warm maroon-purple haze, strongest on the left like the reference */
+.neural::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 14% 62%, rgba(168, 85, 247, 0.16), transparent 46%),
+    radial-gradient(ellipse at 38% 28%, rgba(236, 72, 153, 0.09), transparent 42%);
+}

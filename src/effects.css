@@ -1,0 +1,20 @@
+/* Shared heading treatment for the restrained navy theme. */
+.section { position: relative; padding: 96px 0; }
+.section-head { max-width: 680px; margin: 0 auto 56px; text-align: center; }
+.section-head h2 {
+  color: var(--ink);
+  font-family: var(--font-display, "Sora", sans-serif);
+  font-size: clamp(30px, 4.2vw, 50px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.section-head p { margin-top: 16px; color: var(--muted); font-size: 18px; line-height: 1.7; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 16px; margin-bottom: 18px; border-radius: 50px;
+  background: rgba(88, 207, 228, 0.1); color: var(--accent);
+  font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+@media (max-width: 700px) { .section { padding: 64px 0; } }
