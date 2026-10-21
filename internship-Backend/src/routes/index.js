@@ -1,0 +1,15 @@
+'use strict';
+const router = require('express').Router();
+const authController = require('../controllers/auth.controller');
+
+router.use('/health', require('./health.routes'));
+router.get('/domains', authController.listDomains); // public: needed by the registration forms
+router.use('/auth', require('./auth.routes'));
+router.use('/manager', require('./manager.routes'));
+router.use('/instructor', require('./instructor.routes'));
+router.use('/student', require('./student.routes'));
+router.use('/attendance', require('./attendance.routes'));
+router.use('/tasks', require('./task.routes'));
+router.use('/reports', require('./report.routes'));
+
+module.exports = router;
