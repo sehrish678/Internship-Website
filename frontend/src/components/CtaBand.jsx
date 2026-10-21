@@ -20,6 +20,9 @@ export default function CtaBand() {
         </svg>
         <span className="cta-ring cta-ring-one" />
         <span className="cta-ring cta-ring-two" />
+      </div>
+
+      <div className="container cta-inner">
         <div className="cta-orb" aria-hidden="true">
           <span className="cta-globe-surface" />
           <span className="cta-globe-grid" />
@@ -32,9 +35,6 @@ export default function CtaBand() {
           <span className="cta-node cta-node-three" />
           <i className="cta-flare" />
         </div>
-      </div>
-
-      <div className="container cta-inner">
         <span className="cta-kicker">[ Start today ]</span>
         <h2>Ready to build with <em>intelligence?</em></h2>
         <p>Explore practical AI training, workshops, and projects designed to help you get started.</p>

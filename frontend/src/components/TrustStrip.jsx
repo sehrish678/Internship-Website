@@ -15,7 +15,6 @@ export default function TrustStrip() {
       <div className="container trust-shell">
         <div className="trust-track">
           <ul className="trust-row">{items}</ul>
-          <ul className="trust-row trust-row-copy" aria-hidden="true">{items}</ul>
         </div>
       </div>
     </section>
