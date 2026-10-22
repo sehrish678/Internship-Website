@@ -56,7 +56,7 @@
 /* ---- map + details (right), touches the card edges ---- */
 .c-side { display: flex; flex-direction: column; background: var(--bg); border-left: 1px solid var(--line, #e7e7e5); }
 .c-map { position: relative; flex: 1; min-height: 320px; background: var(--soft); }
-.c-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.85) contrast(1.05); }
+.c-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: none; }
 
 .c-info { display: grid; gap: 14px; padding: 22px 28px 14px; border-top: 1px solid var(--line, #e7e7e5); }
 .c-info li { display: flex; align-items: center; gap: 14px; }

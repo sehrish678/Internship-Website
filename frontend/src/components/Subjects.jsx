@@ -105,9 +105,9 @@ export default function Subjects() {
               <TiltedCard
                 imageSrc={cardBg(glows[i % glows.length])}
                 altText=""
-                containerHeight="260px"
+                containerHeight="290px"
                 containerWidth="100%"
-                imageHeight="260px"
+                imageHeight="290px"
                 imageWidth="100%"
                 rotateAmplitude={0}
                 scaleOnHover={1}
@@ -118,8 +118,10 @@ export default function Subjects() {
                   <span className="tc-ic"><Icon /></span>
                 </TiltedCardLayer>
                 <TiltedCardLayer depth={35}>
-                  <h3 className="tc-name">{name}</h3>
-                  <p className="tc-text">{text}</p>
+                  <div className="tc-body">
+                    <h3 className="tc-name">{name}</h3>
+                    <p className="tc-text">{text}</p>
+                  </div>
                 </TiltedCardLayer>
                 <TiltedCardLayer depth={20}>
                   <div className="tc-foot">

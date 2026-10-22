@@ -18,7 +18,7 @@ export default function Director() {
           </div>
 
           <div className="dm-body">
-            <span className="dm-kicker">[ {director.eyebrow} ]</span>
+            <span className="eyebrow">{director.eyebrow}</span>
             <h2>
               <span className="dm-lead">{director.lead}</span>
               <em>{director.bold}</em>

@@ -68,15 +68,6 @@ export const navLinks = [
 ];
 
 
-export const trust = [
-  { icon: FiCamera, label: "Ask by text or photo" },
-  { icon: FiLayers, label: "Step-by-step answers" },
-  { icon: FiFileText, label: "Past papers archive" },
-  { icon: FiTrendingUp, label: "Progress tracking" },
-  { icon: FiSlash, label: "Ad-free" },
-  { icon: FiTag, label: "Affordable plans" },
-];
-
 // PLACEHOLDER: replace the text and perks with your real details
 export const programs = {
   title: "Workshops, training",

@@ -102,3 +102,8 @@
 .tc-foot { border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .tc-count { color: #a9a4b3; }
 .tc-more { color: var(--glow); }
+
+/* Keep the title and description in normal flow so long titles cannot overlap copy. */
+.tc-body { position: absolute; top: 86px; left: 24px; right: 22px; bottom: 64px; overflow: hidden; }
+.tc-name { position: static; margin-bottom: 8px; font-size: 20px; line-height: 1.2; }
+.tc-text { position: static; font-size: 14.5px; line-height: 1.6; }
