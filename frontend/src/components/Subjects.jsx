@@ -84,11 +84,11 @@ const cardBg = () =>
   )}`;
 
 // One contrast colour per card, in the same order as the items in content.js:
-// Computer Vision, NLP, Machine Learning, Healthcare, Climate & Agriculture, Cybersecurity
-const glows = ["#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa"];
+const glows = ["#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa", "#ff6a00"];
 
 export default function Subjects() {
   const reduced = useReducedMotion();
+  const [showAllLabs, setShowAllLabs] = useState(false);
 
   return (
     <section className="section subjects atmo atmo-ember flip" id="subjects">
@@ -100,8 +100,8 @@ export default function Subjects() {
         </div>
 
         <div className="tiles" id="subjects-cards">
-          {subjects.items.map(({ name, icon: Icon, projects, text }, i) => (
-            <div key={name} className="tile reveal" style={{ "--d": `${i * 0.08}s`, "--glow": glows[i % glows.length] }}>
+          {(showAllLabs ? subjects.items : subjects.items.slice(0, 3)).map(({ name, icon: Icon, text }, i) => (
+            <div key={name} className={`tile reveal ${i < 3 || showAllLabs ? "in" : ""}`} style={{ "--d": `${i * 0.08}s`, "--glow": glows[i % glows.length] }}>
               <TiltedCard
                 imageSrc={cardBg(glows[i % glows.length])}
                 altText=""
@@ -125,15 +125,20 @@ export default function Subjects() {
                 </TiltedCardLayer>
                 <TiltedCardLayer depth={20}>
                   <div className="tc-foot">
-                    <span className="tc-count">{projects} Projects</span>
-                    {/* Not a link yet. Make it one when you have a page for each domain. */}
-                    <span className="tc-more">Explore →</span>
+                    <span className="tc-more">Lab focus</span>
                   </div>
                 </TiltedCardLayer>
               </TiltedCard>
             </div>
           ))}
         </div>
+        {subjects.items.length > 3 && (
+          <div className="subjects-more-wrap">
+            <button className="subjects-more" type="button" onClick={() => setShowAllLabs((shown) => !shown)} aria-expanded={showAllLabs}>
+              {showAllLabs ? "Show less" : "See more labs"}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

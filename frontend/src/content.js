@@ -22,8 +22,7 @@ export const hero = {
   titleSoft: "living",
   titleMid: "geography of",
   titleGradient: "machine intelligence.",
-  text: "We study how intelligent systems perceive, reason and act, and we train the people who build them. Our work spans six research frontiers, shown here as one connected ecosystem.",
-};
+text: "We teach and research across five connected programs: web, games, AI agents, AI and cyber security. Together they make one working lab.",};
 // PLACEHOLDER data: replace with real figures
 // PLACEHOLDER data: replace with real figures
 export const impact = {
@@ -59,9 +58,9 @@ export const brand = {
 };
 
 export const navLinks = [
-  { label: "Features", id: "features" },
+  { label: "Director", id: "director" },
+  { label: "Impact", id: "impact" },
   { label: "Subjects", id: "subjects" },
-  { label: "How it works", id: "how" },
   { label: "Programs", id: "programs" },
   { label: "About", id: "about" },
   { label: "Contact", id: "contact" },
@@ -125,23 +124,25 @@ export const features = {
 import { FiEye, FiMessageSquare, FiHeart, FiSun, FiShield } from "react-icons/fi";
 
 export const subjects = {
-  eyebrow: "Research domains",
-  title: "Pioneering AI across",
-  gradient: "critical domains",
-  sub: "Our research spans six key areas that address Pakistan's most pressing challenges and global AI frontiers.",
+  eyebrow: "Research labs",
+  title: "Explore our",
+  gradient: "research labs",
+  sub: "Explore the teams working across software, intelligent systems, health, agriculture, security, games, and biology.",
   items: [
-    { name: "Computer Vision", icon: FiEye, projects: 23,
-      text: "Advanced image recognition, object detection, and visual AI systems for real-world applications." },
-    { name: "Natural Language Processing", icon: FiMessageSquare, projects: 18,
-      text: "Multilingual AI, Urdu NLP, speech recognition, and large language model research." },
-    { name: "Machine Learning", icon: FiCpu, projects: 31,
-      text: "Deep learning, reinforcement learning, and next-generation ML algorithms." },
-    { name: "Healthcare AI", icon: FiHeart, projects: 15,
-      text: "Medical imaging, disease prediction, and AI-driven clinical decision support systems." },
-    { name: "Climate & Agriculture AI", icon: FiSun, projects: 12,
-      text: "Smart farming, climate modeling, and sustainable development with AI." },
-    { name: "Cybersecurity AI", icon: FiShield, projects: 9,
-      text: "Threat detection, anomaly identification, and AI-powered security frameworks." },
+    { name: "Full Stack Development Lab", icon: FiMonitor,
+      text: "Building complete software products, from responsive interfaces to backend services." },
+    { name: "Robotics and IoT Lab", icon: FiTool,
+      text: "Connecting robotics, sensors, and embedded devices to solve practical problems." },
+    { name: "AI for Health", icon: FiHeart,
+      text: "Applying artificial intelligence to healthcare data, tools, and research." },
+    { name: "Agritech Lab", icon: FiSun,
+      text: "Exploring smart agriculture, crop insights, and technology for food systems." },
+    { name: "Cyber Intelligence Lab", icon: FiShield,
+      text: "Studying digital threats and developing intelligent ways to protect systems." },
+    { name: "Game Studio Lab", icon: FiLayers,
+      text: "Designing and developing interactive games, experiences, and creative tools." },
+    { name: "Bioinformatics Lab", icon: FiActivity,
+      text: "Using computation and data analysis to explore biological and health questions." },
   ],
 };
 

@@ -6,8 +6,11 @@
 .subjects .eyebrow::before { background: #06b6d4; }
 .subjects .sub-accent { color: #0e7490; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.tile { border-radius: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 290px; gap: 22px; align-items: stretch; }
+.tile { min-width: 0; height: 290px; border-radius: 18px; }
+.subjects-more-wrap { display: flex; justify-content: center; margin-top: 30px; }
+.subjects-more { padding: 12px 22px; border: 1px solid rgba(180,138,255,.65); border-radius: 999px; color: #d6c5ff; background: rgba(139,92,246,.12); font: 600 14px var(--font-display); cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.subjects-more:hover { border-color: #b49aff; background: rgba(139,92,246,.22); transform: translateY(-1px); }
 
 .research-map {
   isolation: isolate;

@@ -67,6 +67,7 @@
 .nav.scrolled .nav-logo img { height: 32px; } /* slightly smaller inside the floating pill */
 /* Near-black bar, monospace uppercase links, outlined orange button */
 .nav { background: #08090d; border-bottom: 1px solid rgba(255, 255, 255, 0.08); box-shadow: none; }
+.nav { background: rgba(10, 10, 15, .96); border-bottom-color: rgba(167,139,250,.22); }
 
 .nav-logo { display: flex; align-items: center; gap: 12px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 17px; letter-spacing: -0.01em; color: #f5f8fc; }
 .nav-orb { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffb36b, #ff4d6d 55%, #8b5cf6); }
@@ -74,6 +75,10 @@
 .nav-links a { font-family: var(--font-mono, monospace); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #aaa5b2; background: none; }
 .nav-links a:hover,
 .nav-links a.active { color: #fff; background: none; }
+.nav-links a:hover { color: #ff9b45; }
+.nav-links a.active { color: #b49aff; }
 
 .nav .nav-cta { background: transparent; border: 1px solid #ff6a00; color: #ff8a3d; font-size: 12.5px; padding: 9px 22px; box-shadow: none; }
 .nav .nav-cta:hover { background: rgba(255, 106, 0, 0.14); color: #fff; transform: none; }
+.nav .nav-cta { border-color: #a78bfa; color: #c4b5fd; }
+.nav .nav-cta:hover { background: linear-gradient(110deg,rgba(255,122,26,.18),rgba(139,92,246,.2)); }

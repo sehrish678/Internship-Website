@@ -70,7 +70,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <LabStrip />
+        {/* <LabStrip /> */}
         <Director />
         <StatsBand />
         <Impact />

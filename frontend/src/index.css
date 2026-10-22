@@ -83,6 +83,7 @@ img, svg { max-width: 100%; }
   border-radius: 14px; font-size: 16px; font-weight: 600; border: 1px solid transparent; cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
+button, .btn, .pg-btn { border-radius: 8px !important; }
 .btn:hover { transform: translateY(-2px); }
 .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 22px rgba(24, 24, 27, 0.25); }
 .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 12px 28px rgba(24, 24, 27, 0.32); }
