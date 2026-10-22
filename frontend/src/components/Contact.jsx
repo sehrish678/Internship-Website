@@ -148,18 +148,6 @@ export default function Contact() {
           {/* ---------- right: map + contact details ---------- */}
           <div className="c-side">
             <div className="c-map">
-              <svg className="c-map-art" viewBox="0 0 480 260" aria-hidden="true">
-                <defs>
-                  <radialGradient id="contact-globe-glow"><stop stopColor="#ff6a00" stopOpacity=".3" /><stop offset="1" stopColor="#ff6a00" stopOpacity="0" /></radialGradient>
-                </defs>
-                <circle cx="240" cy="130" r="105" fill="url(#contact-globe-glow)" />
-                <circle className="c-map-globe" cx="240" cy="130" r="76" />
-                <ellipse className="c-map-latitude" cx="240" cy="130" rx="76" ry="30" />
-                <ellipse className="c-map-latitude" cx="240" cy="130" rx="76" ry="54" />
-                <path className="c-map-longitude" d="M240 54 C201 86 201 174 240 206 M240 54 C279 86 279 174 240 206 M164 130 H316" />
-                <path className="c-map-route" d="M187 155 C212 110 252 163 293 100" />
-                <circle className="c-map-ping" cx="293" cy="100" r="5" />
-              </svg>
               <iframe
                 title="Map showing our laboratory location"
                 src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`}

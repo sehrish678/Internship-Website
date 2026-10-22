@@ -35,7 +35,7 @@ export default function CtaBand() {
           <span className="cta-node cta-node-three" />
           <i className="cta-flare" />
         </div>
-        <span className="cta-kicker">[ Start today ]</span>
+        <span className="eyebrow">Start today</span>
         <h2>Ready to build with <em>intelligence?</em></h2>
         <p>Explore practical AI training, workshops, and projects designed to help you get started.</p>
         <div className="cta-actions">

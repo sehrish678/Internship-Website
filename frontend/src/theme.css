@@ -82,7 +82,6 @@ body { background:#08090d; color:#f5f0e8; font-family:var(--font-body); }
 .home-page .im-split b { color:#f5f0e8; }
 .home-page .c-side { border-color:var(--line); }
 .home-page .c-info { border-color:var(--line); }
-.home-page .c-map { filter:grayscale(.7) brightness(.65); }
 .nav { background:rgba(8,9,13,.91); border-color:var(--line); box-shadow:none; backdrop-filter:blur(18px); }
 .nav-logo { font-family:var(--font-display); }
 .nav-inner { max-width:1920px; height:68px; padding:0 56px; gap:24px; }

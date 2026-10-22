@@ -1,30 +1,27 @@
 import { createContext, useContext, useState } from "react";
-import { USERS } from "../data/users";
+import * as db from "../data/db";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
-
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("user")); } catch { return null; }
+    try { return JSON.parse(localStorage.getItem("synapse.session") || sessionStorage.getItem("synapse.session")); } catch { return null; }
   });
-
-  const login = (email, password, role) => {
-    const found = USERS.find((u) => u.email === email.trim().toLowerCase() && u.password === password);
-    if (!found) return { ok: false, error: "Wrong email or password." };
-    if (found.role !== role) return { ok: false, error: `This account is not ${role === "admin" ? "an" : "a"} ${role} account.` };
-
-    const safe = { ...found };
-    delete safe.password;
-    localStorage.setItem("user", JSON.stringify(safe));
-    setUser(safe);
-    return { ok: true };
+  const login = async (email, password, remember) => {
+    const result = await db.login(email, password);
+    if (!result.ok) return result;
+    if (result.user.status !== "active" && result.user.status !== "enrolled") return { ok: false, status: result.user.status, user: result.user };
+    const storage = remember ? localStorage : sessionStorage;
+    (remember ? sessionStorage : localStorage).removeItem("synapse.session");
+    storage.setItem("synapse.session", JSON.stringify(result.user)); setUser(result.user); return { ok: true, user: result.user };
   };
-
-  const logout = () => {
-    localStorage.removeItem("user");
-    setUser(null);
+  const refreshUser = async () => {
+    if (!user) return null;
+    const current = await db.getUser(user.id);
+    if (!current || (current.status !== "active" && current.status !== "enrolled")) { await signOut(); return null; }
+    setUser(current); return current;
   };
-
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  const acceptSignup = (nextUser) => { if (nextUser.role === "instructor" && nextUser.status === "active") { localStorage.setItem("synapse.session", JSON.stringify(nextUser)); setUser(nextUser); } };
+  const signOut = async () => { await db.logout(); localStorage.removeItem("synapse.session"); sessionStorage.removeItem("synapse.session"); setUser(null); };
+  return <AuthContext.Provider value={{ user, login, signOut, refreshUser, acceptSignup, signup: db.signup }}>{children}</AuthContext.Provider>;
 }

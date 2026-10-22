@@ -188,7 +188,7 @@ export default function Impact() {
   const chartSeries = chart.series.map((series, i) => ({ ...series, color: i === 0 ? "#ff6a00" : "#a78bfa" }));
   const donutSegments = donut.segments.map((segment, i) => ({
     ...segment,
-    color: ["#ff6a00", "#a78bfa", "#898994", "#555560"][i % 4],
+    color: ["#ff6a00", "#a78bfa", "#34d399", "#555560"][i % 4],
   }));
 
   // Growth of the first series, first year to last year (calculated from the data)
@@ -204,7 +204,7 @@ export default function Impact() {
         {/* ONE card holds the heading and both panels */}
         <div className="im-card">
           <div className="im-head">
-            <span className="im-kicker">[ {impact.eyebrow} ]</span>
+            <span className="eyebrow">{impact.eyebrow}</span>
             <h2>{impact.title} <em>{impact.gradient}</em></h2>
             <p>{impact.sub}</p>
           </div>

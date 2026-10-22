@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
-import TrustStrip from "../components/TrustStrip";
+import LabStrip from "../components/LabStrip";
 import Marquee from "../components/Marquee";
 import Features from "../components/Features";
 import Subjects from "../components/Subjects";
@@ -18,7 +18,7 @@ import StatsBand from "../components/StatsBand";
 import Impact from "../components/Impact";
 import "../components/PageDesign.css";
 
-const spotlightCards = ".trust-row li, .dm-card, .sb-card, .im-panel, .pg-card, .counter, .c-card, .c-info li, .t-card, .tile .tilted-card__body, .cta-inner";
+const spotlightCards = ".ls-item a, .dm-card, .sb-card, .im-panel, .pg-card, .counter, .c-card, .c-info li, .t-card, .tile .tilted-card__body, .cta-inner";
 
 export default function Home() {
   const spotlight = useRef(null);
@@ -70,7 +70,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <TrustStrip />
+        <LabStrip />
         <Director />
         <StatsBand />
         <Impact />
