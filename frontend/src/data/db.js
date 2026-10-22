@@ -1,76 +1,266 @@
-import { INSTRUCTOR_NEEDS_APPROVAL } from "../config";
 
-const KEY = "synapse.mock.users.v1";
-const VERSION = "synapse.mock.version";
-export const DOMAINS = ["Web Development", "Game Development", "AI Agents", "Artificial Intelligence", "Cyber Security"];
-const delay = () => new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 300));
-const seeded = [
-  ["manager@demo.com", "Manager@123", "Manager", "manager", DOMAINS[0], "active"],
-  ["instructor@demo.com", "Teacher@123", "Demo Instructor", "instructor", DOMAINS[0], "active"],
-  ["blockedteacher@demo.com", "Teacher@123", "Blocked Instructor", "instructor", DOMAINS[1], "blocked"],
-  ...DOMAINS.slice(1).map((domain, i) => [`instructor${i + 2}@demo.com`, "Teacher@123", `Demo Instructor ${i + 2}`, "instructor", domain, "active"]),
-  ["student@demo.com", "Student@123", "Demo Student", "student", DOMAINS[0], "enrolled"],
-  ["pending@demo.com", "Student@123", "Pending Student", "student", DOMAINS[1], "pending"],
-  ["rejected@demo.com", "Student@123", "Rejected Student", "student", DOMAINS[2], "rejected"],
-  ["blocked@demo.com", "Student@123", "Blocked Student", "student", DOMAINS[3], "blocked"],
+const API_BASE = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/+$/, "");
+
+async function request(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const method = (options.method || "GET").toUpperCase();
+
+  if (options.body && !(options.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  // The backend requires the CSRF cookie to be echoed on write requests.
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const csrfCookie = document.cookie
+      .split("; ")
+      .find((cookie) => cookie.startsWith("csrf_token="));
+
+    if (csrfCookie) {
+      headers.set(
+        "X-CSRF-Token",
+        decodeURIComponent(csrfCookie.substring("csrf_token=".length))
+      );
+    }
+  }
+
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      method,
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new Error(
+      "Cannot connect to the server. Make sure the backend is running on port 5000."
+    );
+  }
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message =
+      result.message ||
+      result.error ||
+      result.errors?.[0]?.message ||
+      "Request failed. Please try again.";
+
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = result.code || result.details?.code;
+    error.details = result.errors || result.details?.errors || [];
+    throw error;
+  }
+
+  return result.data ?? result;
+}
+
+function normalizeUser(user) {
+  if (!user) return null;
+
+  const role = user.role;
+  const accountStatus = user.accountStatus ?? user.account_status;
+  const applicationStatus =
+    user.instructor?.applicationStatus ??
+    user.student?.applicationStatus ??
+    user.application?.status ??
+    user.applicationStatus;
+
+  let status = accountStatus || "pending";
+
+  if (role === "student") {
+    if (applicationStatus === "selected") {
+      status = "enrolled";
+    } else if (applicationStatus) {
+      status = applicationStatus;
+    }
+  }
+
+  return {
+    ...user,
+    id: user.id,
+    name: user.fullName ?? user.name ?? user.full_name ?? "",
+    fullName: user.fullName ?? user.name ?? user.full_name ?? "",
+    email: user.email,
+    role,
+    status,
+    accountStatus,
+    domain:
+      user.instructor?.domain?.name ??
+      user.student?.domain?.name ??
+      user.domain?.name ??
+      user.domain ??
+      "",
+  };
+}
+
+export async function listDomains() {
+  const result = await request("/domains");
+  const domains = result.domains ?? result;
+
+  return domains.map((domain) => ({
+    id: domain.id,
+    name: domain.name,
+  }));
+}
+
+export const DOMAINS = [
+  "Web Development",
+  "Game Development",
+  "AI Agents",
+  "Artificial Intelligence",
+  "Cyber Security",
 ];
 
-// MOCK ONLY: SHA-256 in a browser is not an authentication system. Production needs a server-side password hash (for example Argon2id), transport security, and real rate limiting.
-const bytesToHex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
-async function hash(password, salt) {
-  const data = new TextEncoder().encode(`${salt}:${password}`);
-  return bytesToHex(await crypto.subtle.digest("SHA-256", data));
-}
-function salt() { return bytesToHex(crypto.getRandomValues(new Uint8Array(16))); }
-function read() {
-  try {
-    if (localStorage.getItem(VERSION) !== "1") {
-      localStorage.setItem(KEY, JSON.stringify([]));
-      localStorage.setItem(VERSION, "1");
-    }
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
-  } catch { return []; }
-}
-async function allUsers() {
-  let users = read();
-  if (!users.length) {
-    users = await Promise.all(seeded.map(async ([email, password, name, role, domain, status]) => {
-      const userSalt = salt();
-      return { id: email, email, name, role, domain, status, salt: userSalt, passwordHash: await hash(password, userSalt), mock: true };
-    }));
-    localStorage.setItem(KEY, JSON.stringify(users));
-  }
-  return users;
-}
-const publicUser = ({ id, email, name, role, domain, status, mock }) => ({ id, email, name, role, domain, status, mock });
 export async function login(email, password) {
-  await delay();
-  const users = await allUsers();
-  const found = users.find((u) => u.email === email.trim().toLowerCase());
-  if (!found || (await hash(password, found.salt)) !== found.passwordHash) return { ok: false, error: "Email or password is incorrect" };
-  return { ok: true, user: publicUser(found) };
+  try {
+    const result = await request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+
+    const user = normalizeUser(result.user);
+
+    if (!user) {
+      return { ok: false, error: "The server did not return a user account." };
+    }
+
+    if (user.accountStatus === "deactivated") {
+      return { ok: false, status: "deactivated", user };
+    }
+
+    // Instructors must wait until a manager approves their application.
+    if (user.role === "instructor" && user.accountStatus !== "active") {
+      return { ok: false, status: user.accountStatus, user };
+    }
+
+    // A blocked or rejected student must not enter the dashboard.
+    if (
+      user.role === "student" &&
+      ["blocked", "rejected", "pending"].includes(user.status)
+    ) {
+      return { ok: false, status: user.status, user };
+    }
+
+    return { ok: true, user };
+  } catch (error) {
+    return { ok: false, error: error.message, status: error.status };
+  }
 }
-export async function signup({ name, email, password, role, domain }) {
-  await delay();
-  const users = await allUsers();
-  if (users.some((u) => u.email === email.trim().toLowerCase())) return { ok: false, error: "This email is already registered." };
-  const userSalt = salt();
-  const status = role === "student" ? "pending" : INSTRUCTOR_NEEDS_APPROVAL ? "pending" : "active";
-  const user = { id: crypto.randomUUID(), email: email.trim().toLowerCase(), name: name.trim(), role, domain, status, salt: userSalt, passwordHash: await hash(password, userSalt), mock: false };
-  localStorage.setItem(KEY, JSON.stringify([...users, user]));
-  return { ok: true, user: publicUser(user) };
+
+export async function signup(values) {
+  try {
+    const role = values.role;
+    const domainId = values.domainId;
+
+    if (!domainId) {
+      return { ok: false, error: "Please select a valid domain." };
+    }
+
+    const body = {
+      fullName: (values.fullName ?? values.name ?? "").trim(),
+      fatherName: (values.fatherName ?? "").trim(),
+      contactNumber: (values.contactNumber ?? "").trim(),
+      email: values.email.trim().toLowerCase(),
+      password: values.password,
+      confirmPassword: values.confirmPassword ?? values.confirm ?? "",
+      domainId,
+    };
+
+    let result;
+
+    if (role === "instructor") {
+      if (!(values.cv instanceof File)) {
+        return { ok: false, error: "Please upload your CV in PDF, DOC, or DOCX format." };
+      }
+
+      const formData = new FormData();
+
+      Object.entries(body).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+
+      if (values.qualifications) {
+        formData.append("qualifications", values.qualifications);
+      }
+
+      formData.append("cv", values.cv);
+
+      result = await request("/auth/register/instructor", {
+        method: "POST",
+        body: formData,
+      });
+    } else if (role === "student") {
+      if (values.education) body.education = values.education;
+
+      result = await request("/auth/register/student", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+    } else {
+      return { ok: false, error: "Invalid account type." };
+    }
+
+    const registered = result.user || {};
+    const user = normalizeUser({
+      ...registered,
+      fullName: registered.fullName ?? registered.full_name ?? body.fullName,
+      email: registered.email ?? body.email,
+      role,
+      accountStatus:
+        registered.accountStatus ??
+        registered.account_status ??
+        (role === "instructor" ? "pending" : "active"),
+      application:
+        result.application
+          ? { status: result.application.status }
+          : undefined,
+    });
+
+    return {
+      ok: true,
+      user,
+      application: result.application,
+      message: result.message,
+    };
+  } catch (error) {
+    return { ok: false, error: error.message, status: error.status };
+  }
 }
-export async function getUser(id) { await delay(); const u = (await allUsers()).find((item) => item.id === id); return u ? publicUser(u) : null; }
-export async function emailExists(email) { await delay(); return (await allUsers()).some((u) => u.email === email.trim().toLowerCase()); }
-export async function setStatus(id, status) {
-  await delay(); const users = await allUsers();
-  const next = users.map((u) => u.id === id ? { ...u, status } : u);
-  localStorage.setItem(KEY, JSON.stringify(next));
-  return next.find((u) => u.id === id) ? publicUser(next.find((u) => u.id === id)) : null;
+
+export async function getUser() {
+  try {
+    const result = await request("/auth/me");
+    return normalizeUser(result.user);
+  } catch {
+    return null;
+  }
 }
-export async function logout() { await delay(); }
+
+export async function emailExists() {
+  // The backend has no public email-existence endpoint.
+  // Duplicate emails are detected safely during registration.
+  return false;
+}
+
+export async function setStatus() {
+  throw new Error(
+    "Account status must be changed through the manager API."
+  );
+}
+
+export async function logout() {
+  try {
+    await request("/auth/logout", { method: "POST" });
+  } catch (error) {
+    console.error("Server logout failed:", error.message);
+  }
+}
+
 export async function listDemoAccounts() {
-  const users = await allUsers();
-  const passwords = { "manager@demo.com": "Manager@123", "instructor@demo.com": "Teacher@123", "blockedteacher@demo.com": "Teacher@123", "student@demo.com": "Student@123", "pending@demo.com": "Student@123", "rejected@demo.com": "Student@123", "blocked@demo.com": "Student@123" };
-  return users.filter((u) => u.mock).map((u) => ({ ...publicUser(u), password: passwords[u.email] || "Teacher@123" }));
+  return [];
 }
