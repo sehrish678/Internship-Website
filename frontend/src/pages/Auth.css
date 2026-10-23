@@ -4,6 +4,7 @@
 @media(prefers-reduced-motion:reduce){.auth-enter{animation:none}.auth-message{animation:none}.auth-input,.password-meter i{transition:none}}
 
 .auth-input input:-webkit-autofill,.auth-input input:-webkit-autofill:hover,.auth-input input:-webkit-autofill:focus{-webkit-text-fill-color:#f5f0e8;caret-color:#f5f0e8;-webkit-box-shadow:0 0 0 1000px #111016 inset;transition:background-color 9999s ease-in-out 0s}
+.auth-input .auth-eye{flex:none;padding:6px;font-size:11px;white-space:nowrap}
 .auth-eyebrow{text-transform:uppercase}
 .auth-page.login-page{height:100vh;height:100svh;min-height:0;overflow:hidden;padding:72px 24px 18px}
 @media(max-height:760px){.auth-shell{min-height:0}.auth-aside{padding:30px 32px}.auth-mark{margin:28px 0 18px}.auth-chips{padding-top:18px}.auth-content{padding-top:28px;padding-bottom:24px}}
