@@ -4,30 +4,17 @@
 
 /* ----- Connectors ----- */
 .pm-orbits ellipse { fill: none; stroke: rgba(255, 170, 90, 0.15); stroke-width: 1; stroke-dasharray: 2 8; }
-.pm-spoke, .pm-root { fill: none; stroke-dasharray: 4 7; animation: pm-flow 8s linear infinite; transition: opacity 0.3s, stroke-width 0.3s; }
+.pm-spoke { fill: none; stroke-dasharray: 4 7; animation: pm-flow 8s linear infinite; transition: opacity 0.3s, stroke-width 0.3s; }
 .pm-spoke { stroke-width: 1.5; opacity: 0.6; }
 .pm-spoke.on { opacity: 1; stroke-width: 2.4; }
-.pm-root { stroke-width: 1.6; opacity: 0.6; }
 @keyframes pm-flow { to { stroke-dashoffset: -110; } }
-
-.pm-beam { animation: pm-beam 4s ease-in-out infinite; }
-@keyframes pm-beam { 50% { opacity: 0.55; } }
 
 .pm-dust { opacity: 0.5; animation: pm-twinkle 4s ease-in-out infinite; }
 @keyframes pm-twinkle { 50% { opacity: 1; } }
 
-.pm-spark { fill: #ffcf8a; opacity: 0; animation: pm-rise 4.5s ease-in infinite; }
-@keyframes pm-rise {
-  0% { opacity: 0; transform: translateY(0); }
-  15% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateY(-150px); }
-}
-
-/* ----- Book ----- */
-.pm-bookwrap { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 640 / 210; pointer-events: none; }
-.pm-bookwrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pm-book { animation: pm-bookpulse 5s ease-in-out infinite; }
-@keyframes pm-bookpulse { 50% { opacity: 0.82; } }
+/* ----- Book artwork ----- */
+.pm-bookwrap { position: absolute; left: 4%; right: 4%; bottom: 0; height: 43%; pointer-events: none; }
+.pm-bookwrap img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.25); transform-origin: center bottom; filter: drop-shadow(0 5px 12px rgba(255,138,31,.14)); }
 
 /* ----- Hub ----- */
 .pm-hub {
@@ -95,10 +82,10 @@
   .pm-node { position: static; transform: none; --ic: 52px; }
   .pm-name { font-size: 14px; }
   .pm-tag { font-size: 11.5px; }
-  .pm-bookwrap { position: relative; width: 100%; }
+  .pm-bookwrap { position: relative; left: auto; right: auto; bottom: auto; width: min(100%, 460px); height: auto; aspect-ratio: 2 / 1; }
+  .pm-bookwrap img { transform: scale(1.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-node a, .pm-spoke, .pm-root, .pm-beam, .pm-dust, .pm-spark, .pm-book, .pm-hub { animation: none; }
-  .pm-spark { opacity: 0; }
+  .pm-node a, .pm-spoke, .pm-dust, .pm-hub { animation: none; }
 }

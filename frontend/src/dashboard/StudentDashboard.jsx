@@ -1,29 +1,54 @@
-import { FiHome, FiBarChart2, FiAward, FiClock } from "react-icons/fi";
+import { useEffect, useMemo, useState } from "react";
+import { FiPlus, FiUploadCloud, FiCalendar, FiCheckCircle, FiClock } from "react-icons/fi";
+import { useAuth } from "../auth/AuthContext";
+import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
-import { Card, StatCard, ProgressBars, GoalRing, Leaderboard, ActivityList, BarChart } from "./widgets";
-import { studentData as d } from "../data/mock";
+import "./student-dashboard.css";
 
-const links = [
-  { id: "overview", label: "Overview", icon: FiHome },
-  { id: "progress", label: "Progress", icon: FiBarChart2 },
-  { id: "leaderboard", label: "Leaderboard", icon: FiAward },
-  { id: "activity", label: "Activity", icon: FiClock },
-];
+const dateText = (date) => {
+  const days = Math.ceil((new Date(`${date}T23:59:59`) - new Date()) / 86400000);
+  if (days < 0) return `${Math.abs(days)} day${days === -1 ? "" : "s"} ago`;
+  if (days === 0) return "Today";
+  return `in ${days} day${days === 1 ? "" : "s"}`;
+};
+const today = () => new Date().toISOString().slice(0, 10);
 
 export default function StudentDashboard() {
-  return (
-    <DashboardLayout links={links} title="My dashboard" subtitle="Here's how your learning is going.">
-      <div id="overview" className="dw-stats">
-        {d.stats.map((s) => <StatCard key={s.label} {...s} />)}
+  const { user } = useAuth();
+  const [tasks, setTasks] = useState([]); const [leaves, setLeaves] = useState([]);
+  const [loading, setLoading] = useState(true); const [toast, setToast] = useState("");
+  const [form, setForm] = useState({ title: "", details: "", deadline: "" });
+  const [update, setUpdate] = useState({ taskId: "", date: today(), work: "", hours: "", progress: 0 });
+  const [leave, setLeave] = useState({ from: today(), to: today(), reason: "" });
+  const [upload, setUpload] = useState({}); const [busy, setBusy] = useState(false);
+  const refresh = async () => { setLoading(true); try { await db.runChecks(user); const [studentTasks, studentLeaves]=await Promise.all([db.listTasks(user),db.listLeaves(user)]);setTasks(studentTasks);setLeaves(studentLeaves); } finally { setLoading(false); } };
+  useEffect(() => { refresh(); }, [user.id]);
+  const openTasks = tasks.filter((t) => t.status !== "submitted");
+  const overdue = tasks.filter((t) => t.status !== "submitted" && t.deadline < today());
+  const submitted = tasks.filter((t) => t.status === "submitted");
+  const next = tasks.filter((t) => t.status !== "submitted" && t.deadline >= today()).sort((a,b) => a.deadline.localeCompare(b.deadline))[0];
+  const onTime = submitted.length ? Math.round(submitted.filter((t) => t.submittedAt?.slice(0,10) <= t.deadline).length / submitted.length * 100) : 100;
+  const completion = tasks.length ? Math.round(submitted.length / tasks.length * 100) : 0;
+  const deadlineMin = useMemo(() => today(), []);
+  const notify = (text) => { setToast(text); window.setTimeout(() => setToast(""), 3200); };
+  const create = async (e) => { e.preventDefault(); setBusy(true); try { const t = await db.createTask(form, user); setTasks((all) => [...all, t]); setForm({ title:"", details:"", deadline:"" }); notify("Task created"); } catch (err) { notify(err.message); } finally { setBusy(false); } };
+  const saveUpdate = async (e) => { e.preventDefault(); setBusy(true); try { const t = await db.addDailyUpdate(update.taskId, update, user); setTasks((all) => all.map((item) => item.id === t.id ? t : item)); setUpdate({ taskId:"", date:today(), work:"", hours:"", progress:0 }); notify("Daily update saved"); } catch(err) { notify(err.message); } finally { setBusy(false); } };
+  const saveLeave = async (e) => { e.preventDefault(); setBusy(true); try { const item = await db.requestLeave(leave, user); setLeaves((all) => [...all,item]); setLeave({ from:today(), to:today(), reason:"" }); notify("Leave request recorded"); } catch(err) { notify(err.message); } finally { setBusy(false); } };
+  const changeDeadline = async (task, deadline) => { if (!deadline || deadline === task.deadline) return; try { const saved = await db.updateTask(task.id, { deadline }, user); setTasks((all) => all.map((t) => t.id === saved.id ? saved : t)); notify("Deadline updated and logged"); } catch(err) { notify(err.message); } };
+  const chooseFile = (id, file) => { if (!file) return; const allowed = /\.(pdf|zip|docx|png|jpg)$/i.test(file.name); if (!allowed) return notify("Use a PDF, ZIP, DOCX, PNG or JPG file."); if (file.size > 10 * 1024 * 1024) return notify("File must be 10 MB or smaller."); setUpload((all) => ({ ...all, [id]: file })); };
+  const submit = async (task) => { if (!upload[task.id]) return; if (!window.confirm("Submit this task? You will not be able to edit it afterward.")) return; try { const file = upload[task.id]; const saved = await db.submitTask(task.id, { name:file.name, type:file.type, size:file.size, attachedAt:new Date().toISOString() }, user); setTasks((all) => all.map((t) => t.id === saved.id ? saved : t)); notify("Task submitted"); } catch(err) { notify(err.message); } };
+  return <DashboardLayout title="My tasks" subtitle="Plan your work, log progress and keep every deadline in view." links={[{id:"overview",label:"Overview",icon:FiCheckCircle},{id:"tasks",label:"My tasks",icon:FiCalendar},{id:"updates",label:"Daily updates",icon:FiClock},{id:"leave",label:"Leave",icon:FiPlus}]}>
+    <main className="sd-content" id="overview">
+      {toast && <div className="sd-toast" role="status" aria-live="polite">{toast}</div>}
+      <div className="sd-stats"><article className="panel sd-stat"><span>Tasks total</span><strong>{tasks.length}</strong><small>Across your projects</small></article><article className="panel sd-stat"><span>Submitted</span><strong>{submitted.length}</strong><small>Ready for review</small></article><article className="panel sd-stat"><span>On-time rate</span><strong>{onTime}%</strong><small>Submitted by deadline</small></article><article className="panel sd-stat"><span>Next deadline</span><strong className="sd-date">{next ? dateText(next.deadline) : "—"}</strong><small>{next?.title || "No upcoming deadline"}</small></article></div>
+      <div className="sd-grid">
+        <section className="panel sd-panel sd-overview"><div className="sd-heading"><div><span className="sd-kicker">[ YOUR PROGRESS ]</span><h2>Project completion</h2></div><span className="sd-completion">{completion}%</span></div><div className="sd-ring" style={{"--progress":`${completion * 3.6}deg`}}><div><b>{completion}%</b><span>complete</span></div></div><p className="sd-muted">{submitted.length} of {tasks.length} tasks submitted</p></section>
+        <section className="panel sd-panel"><span className="sd-kicker">[ QUICK ADD ]</span><h2>New task</h2><form className="sd-form" onSubmit={create}><label>Task title<input required maxLength="100" value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="e.g. Build the project dashboard" /></label><label>Project details<textarea required rows="3" value={form.details} onChange={e=>setForm({...form,details:e.target.value})} placeholder="What are you working on?" /></label><div className="sd-inline"><label>Deadline<input type="date" required min={deadlineMin} value={form.deadline} onChange={e=>setForm({...form,deadline:e.target.value})} /></label><label>Domain<input readOnly value={user.domain || "Not set"} aria-label="Your domain" /></label></div><button className="sd-button" disabled={busy}><FiPlus/> Create task</button></form></section>
+        <section className="panel sd-panel sd-wide" id="tasks"><div className="sd-heading"><div><span className="sd-kicker">[ WORKSPACE ]</span><h2>My tasks</h2></div><span className="sd-count">{tasks.length} total</span></div>{loading ? <div className="sd-skeleton" aria-label="Loading tasks"><i/><i/><i/></div> : tasks.length === 0 ? <div className="sd-empty"><FiCalendar/><b>No tasks yet</b><span>Create a task to start tracking your project.</span></div> : <div className="sd-task-list">{tasks.map(task=><article className="sd-task" key={task.id}><div className="sd-task-head"><div><h3>{task.title}</h3><p>{task.details}</p></div><span className={`sd-status ${task.status.replace(" ","-")}`}>{task.status}</span></div><div className="sd-task-meta"><span><FiCalendar/> Due {new Date(`${task.deadline}T12:00:00`).toLocaleDateString()} <em>({dateText(task.deadline)})</em></span>{task.status !== "submitted" && task.deadline < today() && <b className="sd-overdue">Overdue</b>}</div>{task.status !== "submitted" && <label className="sd-deadline-edit">Change deadline <input aria-label={`Change deadline for ${task.title}`} type="date" min={today()} defaultValue={task.deadline} onBlur={e=>changeDeadline(task,e.target.value)}/></label>}<div className="sd-progress"><span style={{width:`${task.progress}%`}}/><b>{task.progress}%</b></div>{task.deadlineHistory?.length > 0 && <details className="sd-log"><summary>Deadline history</summary>{task.deadlineHistory.map((h,i)=><p key={i}>{h.oldDate} → {h.newDate} <small>{new Date(h.timestamp).toLocaleString()}</small></p>)}</details>}{task.updates?.length > 0 && <details className="sd-log"><summary>Daily log ({task.updates.length})</summary>{task.updates.map((u)=><p key={u.id}>{u.date}: {u.work} · {u.hours}h · {u.progress}%</p>)}</details>}{task.status === "submitted" ? <p className="sd-file">Submitted {task.files?.[0]?.name}</p> : <div className="sd-upload"><label className="sd-file-pick" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();chooseFile(task.id,e.dataTransfer.files?.[0])}}><FiUploadCloud/> {upload[task.id]?.name || "Attach file (PDF, ZIP, DOCX, PNG, JPG · max 10 MB)"}<input type="file" accept=".pdf,.zip,.docx,.png,.jpg" onChange={e=>chooseFile(task.id,e.target.files?.[0])}/></label><button className="sd-button sd-secondary" disabled={!upload[task.id]} onClick={()=>submit(task)}>Submit task</button><button className="sd-delete" onClick={async()=>{if(window.confirm(`Delete ${task.title}?`)){await db.deleteTask(task.id,user);setTasks(all=>all.filter(item=>item.id!==task.id));notify("Task deleted");}}}>Delete task</button></div>}</article>)}</div>}</section>
+        <section className="panel sd-panel" id="updates"><span className="sd-kicker">[ DAILY PRACTICE ]</span><h2>Log a project update</h2>{openTasks.length === 0 ? <p className="sd-muted">Create an open task to log an update.</p> : <form className="sd-form" onSubmit={saveUpdate}><label>Task<select required value={update.taskId} onChange={e=>setUpdate({...update,taskId:e.target.value})}><option value="">Choose an open task</option>{openTasks.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label><div className="sd-inline"><label>Date<input required type="date" max={today()} value={update.date} onChange={e=>setUpdate({...update,date:e.target.value})}/></label><label>Hours<input required type="number" min="0.25" max="24" step="0.25" value={update.hours} onChange={e=>setUpdate({...update,hours:e.target.value})}/></label></div><label>What did you do?<textarea required rows="3" value={update.work} onChange={e=>setUpdate({...update,work:e.target.value})}/></label><label>Progress: {update.progress}%<input type="range" min="0" max="100" step="5" value={update.progress} onChange={e=>setUpdate({...update,progress:e.target.value})}/></label><button className="sd-button" disabled={busy}>Save daily update</button></form>}</section>
+        <section className="panel sd-panel sd-deadlines"><span className="sd-kicker">[ UP NEXT ]</span><h2>Deadlines</h2>{loading ? <div className="sd-skeleton"><i/><i/></div> : tasks.filter(t=>t.status!=="submitted").sort((a,b)=>a.deadline.localeCompare(b.deadline)).length===0 ? <div className="sd-empty"><FiCheckCircle/><b>All clear</b><span>No open deadlines.</span></div> : tasks.filter(t=>t.status!=="submitted").sort((a,b)=>a.deadline.localeCompare(b.deadline)).map(t=><div className="sd-deadline" key={t.id}><span><b>{t.title}</b><small>{t.deadline}</small></span><b className={t.deadline<today()?"sd-overdue":""}>{dateText(t.deadline)}</b></div>)}</section>
+        <section className="panel sd-panel sd-wide" id="leave"><span className="sd-kicker">[ TIME AWAY ]</span><h2>Request leave</h2><form className="sd-form sd-leave-form" onSubmit={saveLeave}><div className="sd-inline"><label>From<input required type="date" min={today()} value={leave.from} onChange={e=>setLeave({...leave,from:e.target.value})}/></label><label>To<input required type="date" min={leave.from} value={leave.to} onChange={e=>setLeave({...leave,to:e.target.value})}/></label></div><label>Reason <small>(required, at least 10 characters)</small><textarea required minLength="10" rows="3" value={leave.reason} onChange={e=>setLeave({...leave,reason:e.target.value})}/></label><button className="sd-button" disabled={busy}>Send leave request</button></form>{leaves.map(l=><p className="sd-leave-item" key={l.id}>{l.from} — {l.to}: {l.reason}</p>)}</section>
       </div>
-
-      <div id="progress" className="dw-grid">
-        <Card title="Subject progress" className="span2"><ProgressBars items={d.bars} /></Card>
-        <Card title="Daily goal"><GoalRing {...d.goal} /></Card>
-        <Card title="Questions this week" className="span3"><BarChart data={d.weekly} /></Card>
-        <Card id="leaderboard" title="Leaderboard" right={<small>This week</small>}><Leaderboard rows={d.board} /></Card>
-        <Card id="activity" title="Recent activity" className="span2"><ActivityList items={d.activity} /></Card>
-      </div>
-    </DashboardLayout>
-  );
+    </main>
+  </DashboardLayout>;
 }

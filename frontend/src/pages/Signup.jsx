@@ -43,7 +43,8 @@ export default function Signup() {
   const [domainsLoading, setDomainsLoading] = useState(true);
   const [domainError, setDomainError] = useState("");
   const [errors, setErrors] = useState({});
-  const [show, setShow] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -271,8 +272,12 @@ export default function Signup() {
     }
   };
 
-  const field = (key, label, type = "text", autoComplete = "off") => (
-    <div className="auth-field" key={key}>
+  const field = (key, label, type = "text", autoComplete = "off") => {
+    const isPassword = key === "password" || key === "confirm";
+    const visible = key === "password" ? showPassword : showConfirmPassword;
+    const setVisible = key === "password" ? setShowPassword : setShowConfirmPassword;
+
+    return <div className="auth-field" key={key}>
       <label className="auth-label" htmlFor={`signup-${key}`}>
         {label}
       </label>
@@ -282,8 +287,8 @@ export default function Signup() {
           ref={refs[key]}
           id={`signup-${key}`}
           type={
-            key === "password" || key === "confirm"
-              ? show
+            isPassword
+              ? visible
                 ? "text"
                 : "password"
               : type
@@ -295,6 +300,17 @@ export default function Signup() {
           aria-invalid={!!errors[key]}
           aria-describedby={errors[key] ? `${key}-error` : undefined}
         />
+        {isPassword && (
+          <button
+            className="auth-eye"
+            type="button"
+            aria-label={`${visible ? "Hide" : "Show"} ${key === "password" ? "password" : "confirm password"}`}
+            onClick={() => setVisible(!visible)}
+          >
+            {visible ? <FiEyeOff /> : <FiEye />}
+            <span>{visible ? "Hide" : "Show"}</span>
+          </button>
+        )}
       </div>
 
       {errors[key] && (
@@ -302,8 +318,8 @@ export default function Signup() {
           {errors[key]}
         </small>
       )}
-    </div>
-  );
+    </div>;
+  };
 
   if (result) {
     return (
@@ -441,10 +457,6 @@ export default function Signup() {
 
               <div className="password-tools">
                 <small>8+ characters, uppercase, lowercase and a number</small>
-                <button type="button" onClick={() => setShow(!show)}>
-                  {show ? <FiEyeOff /> : <FiEye />}
-                  {show ? " Hide" : " Show"}
-                </button>
               </div>
 
               {field("confirm", "Confirm password", "password", "new-password")}
