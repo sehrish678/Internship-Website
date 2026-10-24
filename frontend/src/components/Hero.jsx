@@ -1,5 +1,4 @@
 import { FiArrowRight } from "react-icons/fi";
-import ProgramsMap from "./ProgramsMap";
 import HeroBackground from "./HeroBackground";
 import { hero } from "../content";
 import "./Hero.css";
@@ -22,6 +21,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-visual"><ProgramsMap /></div>
+        <div className="hero-visual"><ResearchMap /></div>
       </div>
     </section>
   );
