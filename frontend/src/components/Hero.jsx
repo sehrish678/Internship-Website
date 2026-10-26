@@ -1,8 +1,8 @@
 import { FiArrowRight } from "react-icons/fi";
-import ProgramsMap from "./ProgramsMap";
 import HeroBackground from "./HeroBackground";
 import { hero } from "../content";
 import "./Hero.css";
+import  ResearchMap  from "./ResearchMap";
 
 export default function Hero() {
   return (
@@ -16,13 +16,12 @@ export default function Hero() {
           </h1>
           <p className="hero-text">{hero.text}</p>
           <div className="hero-actions">
-            <a href="#programs" className="btn btn-primary">Explore the programs <FiArrowRight /></a>
-            <a href="#about" className="btn btn-glass">Read our approach <FiArrowRight /></a>
+<a href="#programs" className="btn btn-primary">Explore the programs <FiArrowRight /></a>            <a href="#about" className="btn btn-glass">Read our approach <FiArrowRight /></a>
           </div>
           <p className="hero-note"><span /> Researching today. Shaping tomorrow.</p>
         </div>
-
-        <div className="hero-visual"><ProgramsMap /></div>
+        <div className="hero-visual"><ResearchMap /></div>
+        
       </div>
     </section>
   );

@@ -62,9 +62,6 @@ async function registerStudent(data) {
 }
 
 async function registerInstructor(data, file) {
-  if (!file) {
-    throw new ApiError(422, 'CV is required', { code: 'CV_REQUIRED', errors: [{ field: 'cv', message: 'Upload your CV (PDF, DOC or DOCX)' }] });
-  }
   const passwordHash = await hashPassword(data.password);
   try {
     return await withTransaction(async (client) => {
@@ -74,7 +71,7 @@ async function registerInstructor(data, file) {
       await client.query(
         `INSERT INTO instructor_profiles (user_id, father_name, contact_number, qualifications, cv_storage_key, cv_original_name, cv_mime_type, cv_size_bytes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [user.id, data.fatherName, data.contactNumber, data.qualifications || null, `cvs/${file.filename}`, file.safeOriginalName, file.mimetype, file.size]
+        [user.id, data.fatherName, data.contactNumber, data.qualifications || null, file ? `cvs/${file.filename}` : null, file?.safeOriginalName ?? null, file?.mimetype ?? null, file?.size ?? null]
       );
       const { rows } = await client.query(
         'INSERT INTO instructor_applications (instructor_id, domain_id) VALUES ($1, $2) RETURNING id, status, domain_id',

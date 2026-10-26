@@ -100,7 +100,7 @@ async function getInstructorApplication(id) {
     ),
     query(`SELECT COUNT(*) AS n FROM student_applications WHERE instructor_id = $1 AND status = 'selected'`, [rows[0].instructor_id]),
   ]);
-  return { ...rows[0], cv_download_path: `/api/manager/instructor-applications/${id}/cv`, history: history.rows, assigned_students: students.rows[0].n };
+  return { ...rows[0], cv_download_path: rows[0].cv_original_name ? `/api/manager/instructor-applications/${id}/cv` : null, history: history.rows, assigned_students: students.rows[0].n };
 }
 
 async function getInstructorCv(applicationId, actor, ip) {
@@ -110,6 +110,7 @@ async function getInstructorCv(applicationId, actor, ip) {
     [applicationId]
   );
   if (!rows[0]) throw new ApiError(404, 'Instructor application not found', { code: 'APPLICATION_NOT_FOUND' });
+  if (!rows[0].cv_storage_key) throw new ApiError(404, 'Instructor CV not found', { code: 'FILE_NOT_FOUND' });
   await writeAudit({ query }, { actorId: actor.id, action: 'instructor.cv.download', entityType: 'user', entityId: rows[0].instructor_id, ip });
   return { fullPath: resolveStoragePath(rows[0].cv_storage_key), filename: rows[0].cv_original_name, mime: rows[0].cv_mime_type };
 }

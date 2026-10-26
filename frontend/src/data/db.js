@@ -1,4 +1,4 @@
-
+﻿
 import { WORKING_DAYS } from "../config";
 
 const API_BASE = (
@@ -13,19 +13,21 @@ async function request(path, options = {}) {
     headers.set("Content-Type", "application/json");
   }
 
+  
   // The backend requires the CSRF cookie to be echoed on write requests.
   if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
     const csrfCookie = document.cookie
       .split("; ")
-      .find((cookie) => cookie.startsWith("csrf_token="));
+      .find((cookie) => cookie.startsWith("ims_csrf="));
 
     if (csrfCookie) {
       headers.set(
         "X-CSRF-Token",
-        decodeURIComponent(csrfCookie.substring("csrf_token=".length))
+        decodeURIComponent(csrfCookie.substring("ims_csrf=".length))
       );
     }
   }
+
 
   let response;
 
@@ -181,10 +183,6 @@ export async function signup(values) {
     let result;
 
     if (role === "instructor") {
-      if (!(values.cv instanceof File)) {
-        return { ok: false, error: "Please upload your CV in PDF, DOC, or DOCX format." };
-      }
-
       const formData = new FormData();
 
       Object.entries(body).forEach(([key, value]) => {
@@ -194,8 +192,6 @@ export async function signup(values) {
       if (values.qualifications) {
         formData.append("qualifications", values.qualifications);
       }
-
-      formData.append("cv", values.cv);
 
       result = await request("/auth/register/instructor", {
         method: "POST",
@@ -355,19 +351,185 @@ export async function listLeaves(actor) { await wait();if(actor?.role!=="student
 export async function listNotifications(user) { await wait(); return readMock().notifications.filter((item) => !user || user.role === "manager" || (user.role === "instructor" && item.domain === user.domain) || (user.role === "student" && (item.studentId === user.id || item.studentId == null))); }
 export async function markRead(id, actor) { await wait(); const data = readMock(); const item=data.notifications.find((notice)=>notice.id===id); if(!item) return; if(actor?.role==="instructor"&&item.domain!==actor.domain)throw new Error("Notification is outside your domain."); if(actor?.role==="student"&&item.studentId!==actor.id)throw new Error("This notification belongs to another student."); data.notifications = data.notifications.map((notice) => notice.id === id ? { ...notice, read: true } : notice); writeMock(data); }
 export async function markAllRead(actor) { await wait(); if(!actor||!["student","instructor","manager"].includes(actor.role))throw new Error("Not authorized."); const data = readMock(); data.notifications = data.notifications.map((item) => ((actor.role==="manager"||(actor.role==="instructor"&&item.domain===actor.domain)||(actor.role==="student"&&item.studentId===actor.id)) ? {...item,read:true}:item)); writeMock(data); }
-export async function listStudents(actor) { await wait(); if (actor?.role !== "instructor") throw new Error("Only instructors can view their student roster."); return readMock().students.filter((student) => student.domain === actor.domain); }
-export async function setStudentStatus(id, status, actor) {
-  await wait(); if (!actor || actor.role !== "instructor") throw new Error("Only instructors can change student status.");
-  if (!["enrolled", "rejected", "blocked"].includes(status)) throw new Error("Invalid student status.");
-  const data = readMock(); const student = data.students.find((item) => item.id === id);
-  if (!student || student.domain !== actor.domain) throw new Error("You can only manage students in your domain.");
-  const from = student.status; student.status = status;
-  data.history.push({ id: crypto.randomUUID(), entityId: student.id, domain: student.domain, type: "student-status", who: actor.id, from, to: status, timestamp: new Date().toISOString() });
-  if (status === "blocked") data.notifications.push({ id: crypto.randomUUID(), kind: "blocked", domain: student.domain, instructorId:data.instructors.find((item)=>item.domain===student.domain)?.id, studentId: student.id, title: "Student blocked", body: `${student.name} was blocked by their instructor`, createdAt: new Date().toISOString(), read: false });
-  writeMock(data); return student;
+
+export async function listStudents(actor, filters = {}) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can view their student roster.");
+  }
+
+  const params = new URLSearchParams({
+    status: filters.status || "pending",
+    page: String(filters.page || 1),
+    limit: String(filters.limit || 100),
+  });
+
+  if (filters.search?.trim()) {
+    params.set("search", filters.search.trim());
+  }
+
+  const result = await request(
+    `/instructor/students?${params.toString()}`
+  );
+
+  console.log(
+    "RAW INSTRUCTOR STUDENTS RESPONSE:",
+    JSON.stringify(result, null, 2)
+  );
+
+  const items = Array.isArray(result)
+    ? result
+    : result?.items ?? result?.data?.items ?? [];
+
+  return items.map((item) => ({
+    id: item.studentId ?? item.student_id,
+    student_id: item.studentId ?? item.student_id,
+
+    applicationId: item.applicationId ?? item.application_id,
+
+    name: item.fullName ?? item.full_name ?? "",
+    fullName: item.fullName ?? item.full_name ?? "",
+
+    email: item.email ?? "",
+    contactNumber: item.contactNumber ?? item.contact_number ?? "",
+
+    domainId: item.domainId ?? item.domain_id,
+    domain: item.domainName ?? item.domain_name ?? "",
+
+    role: "student",
+
+    status:
+      item.status === "selected"
+        ? (item.accessStatus ?? item.access_status) === "blocked"
+          ? "blocked"
+          : "enrolled"
+        : item.status,
+
+    applicationStatus: item.status,
+    accessStatus: item.accessStatus ?? item.access_status,
+
+    appliedAt: item.appliedAt ?? item.applied_at,
+    decidedAt: item.decidedAt ?? item.decided_at,
+  }));
 }
-export async function listInstructors(actor) { await wait(); if(actor?.role!=="manager")throw new Error("Only managers can view instructors."); return readMock().instructors; }
-export async function setInstructorStatus(id,status,actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can change instructor status.");if(!["active","blocked"].includes(status))throw new Error("Invalid instructor status.");const data=readMock();const instructor=data.instructors.find((item)=>item.id===id);if(!instructor)throw new Error("Instructor not found.");const from=instructor.status;instructor.status=status;data.history.push({id:crypto.randomUUID(),entityId:id,domain:instructor.domain,type:"instructor-status",who:actor.id,from,to:status,timestamp:new Date().toISOString()});data.notifications.push({id:crypto.randomUUID(),kind:"instructor-status",instructorId:id,domain:instructor.domain,title:status==="blocked"?"Instructor blocked":"Instructor unblocked",body:`${instructor.name} was ${status} by the manager`,createdAt:new Date().toISOString(),read:false});writeMock(data);return instructor; }
+
+export async function setStudentStatus(id, status, actor, reason = "") {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can change student status.");
+  }
+
+  const studentId = encodeURIComponent(id);
+
+  // Select or reject a pending student application.
+  if (status === "enrolled" || status === "rejected") {
+    const result = await request(
+      `/instructor/students/${studentId}/decision`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          decision: status === "enrolled" ? "select" : "reject",
+          reason,
+        }),
+      }
+    );
+
+    return result.student ?? result;
+  }
+
+  // Block or unblock a previously selected student.
+  if (status === "blocked" || status === "unblocked") {
+    const result = await request(
+      `/instructor/students/${studentId}/block`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          blocked: status === "blocked",
+          reason,
+        }),
+      }
+    );
+
+    return result.student ?? result;
+  }
+
+  throw new Error("Invalid student status.");
+}
+
+
+
+export async function listInstructors(actor) {
+  const result = await request("/manager/instructor-applications?limit=100");
+
+  const applications = Array.isArray(result)
+    ? result
+    : result.items ?? result.data?.items ?? [];
+
+  return applications.map((item) => ({
+  id: item.instructor_id ?? item.instructorId,
+  applicationId: item.id,
+  name: item.full_name ?? item.fullName ?? "",
+  email: item.email ?? "",
+  role: "instructor",
+  domain: item.domain_name ?? item.domainName ?? "",
+  status: item.account_status ?? item.accountStatus ?? "pending",
+  applicationStatus: item.status ?? "pending",
+}));
+}
+
+
+export async function decideInstructorApplication(id, decision, note = "", actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can approve instructor applications.");
+  }
+
+  if (!id || !["approve", "reject"].includes(decision)) {
+    throw new Error("Invalid instructor application decision.");
+  }
+
+  if (decision === "reject" && note.trim().length < 3) {
+    throw new Error("Please provide a rejection reason.");
+  }
+
+  return request(
+    `/manager/instructor-applications/${encodeURIComponent(id)}/decision`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ decision, note: note.trim() }),
+    }
+  );
+}
+
+export async function setInstructorStatus(id, status, actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can change instructor status.");
+  }
+
+  if (!["active", "blocked"].includes(status)) {
+    throw new Error("Invalid instructor status.");
+  }
+
+  const result = await request(
+    `/manager/instructors/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: status === "blocked" ? "deactivated" : "active",
+        reason:
+          status === "blocked"
+            ? "Deactivated by manager"
+            : "Reactivated by manager",
+      }),
+    }
+  );
+
+  return {
+    id,
+    status:
+      result.account_status ??
+      result.accountStatus ??
+      (status === "blocked" ? "deactivated" : "active"),
+  };
+}
+
 export async function getStatusHistory(actor) { await wait(); if(actor?.role!=="manager")throw new Error("Only managers can view cross-domain status history."); return readMock().history; }
 export async function getMonthlyStatus(actor,month) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view monthly status.");const data=readMock();const months=Array.from({length:4},(_,i)=>{const date=new Date();date.setDate(1);date.setMonth(date.getMonth()-(3-i));return date.toISOString().slice(0,7);});const selected=month||months.at(-1);return {months,selected,domains:domains.map((domain)=>{const counts={enrolled:0,rejected:0,blocked:0};for(const student of data.students.filter((s)=>s.domain===domain)){const events=data.history.filter((h)=>h.entityId===student.id&&h.type==="student-status"&&h.timestamp.slice(0,7)<=selected).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));const status=events.at(-1)?.to||student.status;if(counts[status]!=null)counts[status]++;}return {domain,...counts};})}; }
 export async function getMissedDeadlineFeed(actor,domain="All") { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view the cross-domain deadline feed.");return readMock().tasks.filter((task)=>task.status!=="submitted"&&task.deadline<new Date().toISOString().slice(0,10)&&(domain==="All"||task.domain===domain)).map((task)=>({...task,studentName:task.studentName||readMock().students.find((s)=>s.id===task.studentId)?.name||"Student"})).sort((a,b)=>a.deadline.localeCompare(b.deadline)); }
@@ -378,7 +540,7 @@ export async function getStudentDetails(id, actor) {
   return { ...student, tasks: data.tasks.filter((task) => task.studentId === id), updates: data.updates.filter((item) => item.studentId === id), leaves: data.leaves.filter((item) => item.studentId === id) };
 }
 export async function listDomainTasks(actor) { await wait(); if (actor?.role !== "instructor") throw new Error("Only instructors can view domain tasks."); return readMock().tasks.filter((task) => task.domain === actor.domain && readMock().students.some((student) => student.id === task.studentId && student.status === "enrolled")); }
-export async function getInstructorReport(actor) { await wait(); if(actor?.role!=="instructor")throw new Error("Only instructors can view their student report.");const data=readMock();const students=data.students.filter((s)=>s.domain===actor.domain);return students.map((student)=>{const tasks=data.tasks.filter((task)=>task.studentId===student.id);const updates=data.updates.filter((update)=>update.studentId===student.id);const upcoming=tasks.filter((task)=>task.status!=="submitted").sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];return {...student,tasksTotal:tasks.length,tasksSubmitted:tasks.filter((task)=>task.status==="submitted").length,nextDeadline:upcoming?.deadline||"—",lastUpdate:updates.sort((a,b)=>b.timestamp.localeCompare(a.timestamp))[0]?.date||"—",missedDeadlines:tasks.filter((task)=>task.status!=="submitted"&&task.deadline<new Date().toISOString().slice(0,10)).length,leaveDays:data.leaves.filter((item)=>item.studentId===student.id).reduce((total,item)=>total+Math.max(1,Math.ceil((new Date(item.to)-new Date(item.from))/86400000)+1),0),tasks};}); }
+export async function getInstructorReport(actor) { await wait(); if(actor?.role!=="instructor")throw new Error("Only instructors can view their student report.");const data=readMock();const students=data.students.filter((s)=>s.domain===actor.domain);return students.map((student)=>{const tasks=data.tasks.filter((task)=>task.studentId===student.id);const updates=data.updates.filter((update)=>update.studentId===student.id);const upcoming=tasks.filter((task)=>task.status!=="submitted").sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];return {...student,tasksTotal:tasks.length,tasksSubmitted:tasks.filter((task)=>task.status==="submitted").length,nextDeadline:upcoming?.deadline||"â€”",lastUpdate:updates.sort((a,b)=>b.timestamp.localeCompare(a.timestamp))[0]?.date||"â€”",missedDeadlines:tasks.filter((task)=>task.status!=="submitted"&&task.deadline<new Date().toISOString().slice(0,10)).length,leaveDays:data.leaves.filter((item)=>item.studentId===student.id).reduce((total,item)=>total+Math.max(1,Math.ceil((new Date(item.to)-new Date(item.from))/86400000)+1),0),tasks};}); }
 export async function getManagerInstructorReports(actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor reports.");const data=readMock();return data.instructors.map((instructor)=>{const students=data.students.filter((s)=>s.domain===instructor.domain);const ids=new Set(students.map((s)=>s.id));const tasks=data.tasks.filter((t)=>ids.has(t.studentId));const submitted=tasks.filter((t)=>t.status==="submitted");const terminal=students.filter((s)=>["enrolled","rejected","blocked"].includes(s.status));const changes=data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status"&&h.from==="pending");const avgResponse=changes.length?Math.round(changes.reduce((total,h)=>{const request=data.history.find((r)=>r.entityId===h.entityId&&r.to==="pending");return total+(request?new Date(h.timestamp)-new Date(request.timestamp):0);},0)/changes.length/3600000):0;return {...instructor,studentsCount:students.length,enrollmentRate:terminal.length?Math.round(students.filter((s)=>s.status==="enrolled").length/terminal.length*100):0,onTimeRate:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0,avgResponseHours:avgResponse};}); }
 export async function getInstructorStudents(instructorId,actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor performance.");const data=readMock();const instructor=data.instructors.find((i)=>i.id===instructorId);if(!instructor)throw new Error("Instructor not found.");const students=data.students.filter((s)=>s.domain===instructor.domain);return {instructor,students:students.map((student)=>{const tasks=data.tasks.filter((t)=>t.studentId===student.id);const submitted=tasks.filter((t)=>t.status==="submitted");return {...student,tasksTotal:tasks.length,deadlineCompliance:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0};}),history:data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status")}; }
 export async function runChecks(actor) {
@@ -388,3 +550,4 @@ export async function runChecks(actor) {
   if(actor?.role==="manager")for(const student of data.students.filter((s)=>s.status==="pending"&&Date.now()-new Date(s.requestedAt).getTime()>14*86400000)){const id=`waiting-${student.id}`;if(!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"request-waiting",studentId:student.id,domain:student.domain,instructorId:data.instructors.find((i)=>i.domain===student.domain)?.id,title:"Student request waiting",body:`${student.name}'s request in ${student.domain} has been pending for over two weeks.`,createdAt:new Date().toISOString(),read:false});}
   writeMock(data);return data.notifications;
 }
+

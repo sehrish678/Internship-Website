@@ -38,7 +38,6 @@ export default function Signup() {
     education: "",
   });
 
-  const [cv, setCv] = useState(null);
   const [domains, setDomains] = useState([]);
   const [domainsLoading, setDomainsLoading] = useState(true);
   const [domainError, setDomainError] = useState("");
@@ -56,7 +55,6 @@ export default function Signup() {
     password: useRef(null),
     confirm: useRef(null),
     domainId: useRef(null),
-    cv: useRef(null),
   };
 
   useEffect(() => {
@@ -206,23 +204,6 @@ export default function Signup() {
       if (message) nextErrors[key] = message;
     });
 
-    if (role === "instructor" && !cv) {
-      nextErrors.cv = "Please upload your CV (PDF, DOC, or DOCX).";
-    }
-
-    if (
-      cv &&
-      !["application/pdf", "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      ].includes(cv.type)
-    ) {
-      nextErrors.cv = "Only PDF, DOC, and DOCX files are allowed.";
-    }
-
-    if (cv && cv.size > 5 * 1024 * 1024) {
-      nextErrors.cv = "The CV must not exceed 5 MB.";
-    }
-
     setErrors(nextErrors);
 
     const firstError = Object.keys(nextErrors)[0];
@@ -247,7 +228,6 @@ export default function Signup() {
         ...values,
         email: values.email.trim().toLowerCase(),
         role,
-        cv,
       });
 
       if (!response.ok) {
@@ -340,7 +320,7 @@ export default function Signup() {
           <p>
             {role === "student"
               ? `Your request for ${selectedDomain?.name || "your selected domain"} has been submitted. Your application must be reviewed before you can access the student dashboard.`
-              : "Your instructor application and CV have been submitted. You can sign in after the manager approves your account."}
+              : "Your instructor application has been submitted. You can sign in after the manager approves your account."}
           </p>
 
           <button
@@ -541,29 +521,6 @@ export default function Signup() {
                   </div>
                 </div>
 
-                <div className="auth-field">
-                  <label className="auth-label" htmlFor="signup-cv">
-                    Upload CV (PDF, DOC, DOCX) *
-                  </label>
-                  <div className={`auth-input ${errors.cv ? "invalid" : ""}`}>
-                    <input
-                      ref={refs.cv}
-                      id="signup-cv"
-                      type="file"
-                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      onChange={(event) => {
-                        setCv(event.target.files?.[0] || null);
-                        setErrors((old) => ({ ...old, cv: "" }));
-                      }}
-                      aria-invalid={!!errors.cv}
-                    />
-                  </div>
-
-                  {cv && <small>{cv.name}</small>}
-                  {errors.cv && (
-                    <small className="field-error">{errors.cv}</small>
-                  )}
-                </div>
               </>
             )}
 
