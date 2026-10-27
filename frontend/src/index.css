@@ -1,25 +1,25 @@
 /* ===== Design tokens: change the whole look from here ===== */
 :root {
-  --ink: #18181b;
-  --muted: #62626b;
-  --bg: #f7f7f6;
-  --card: #ffffff;
-  --line: #e7e7e5;
-  --night: #0b0b0c;
-  --primary: #18181b;
-  --primary-dark: #000000;
-  --soft: #f0f0ee;
-  --accent: #a1a1aa;
-  --rose: #71717a;
-  --font-mono: "JetBrains Mono", monospace;
+  --ink: #f5f0e8;
+  --muted: #aaa5b2;
+  --bg: #08090d;
+  --card: #121119;
+  --line: rgba(245,240,232,.12);
+  --night: #08090d;
+  --primary: #ff6a00;
+  --primary-dark: #ff8a00;
+  --soft: #191620;
+  --accent: #ffb000;
+  --rose: #ff4d6d;
+  --font-mono: "IBM Plex Mono", monospace;
 
-  --c-science: #27272a;
-  --c-tech: #3f3f46;
-  --c-eng: #52525b;
-  --c-arts: #71717a;
-  --c-maths: #d4d4d8;
-  --font-display: "Sora", sans-serif;
-  --font-body: "Inter", sans-serif;
+  --c-science: #17141d;
+  --c-tech: #17141d;
+  --c-eng: #17141d;
+  --c-arts: #17141d;
+  --c-maths: #17141d;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Manrope", sans-serif;
   --r: 20px;
   --shadow: 0 1px 2px rgba(20, 16, 31, 0.04), 0 10px 30px rgba(20, 16, 31, 0.07);
 }
@@ -103,3 +103,83 @@ button, .btn, .pg-btn { border-radius: 8px !important; }
   .reveal { opacity: 1; transform: none; }
 }
 @media (max-width: 700px) { .section { padding: 80px 0; } }
+/* ===== Shared card theme: matches impact.css (orange + violet) ===== */
+.sd-content .panel,
+.id-page .panel,
+.md-page .panel {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(160deg, rgba(15, 16, 23, .94), rgba(8, 9, 13, .96)) padding-box,
+    linear-gradient(135deg,
+      rgba(255, 106, 0, .75),
+      rgba(168, 85, 247, .45) 50%,
+      rgba(255, 106, 0, .35)) border-box;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 30px 80px -42px rgba(255, 106, 0, .5),
+    0 20px 70px -38px rgba(168, 85, 247, .45);
+  transition: translate .3s ease, box-shadow .3s ease;
+}
+.sd-content .panel:hover,
+.id-page .panel:hover,
+.md-page .panel:hover { translate: 0 -3px; }
+
+/* faint haze behind the cards so the gradient actually shows */
+.sd-content, .id-page, .md-page { position: relative; }
+.sd-content::before, .id-page::before, .md-page::before {
+  content: ""; position: absolute; inset: -40px -20px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 20%, rgba(168, 85, 247, .10), transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(255, 106, 0, .09), transparent 46%);
+}
+
+/* kickers in the same orange/violet tone */
+.sd-kicker, .id-kicker { color: #ffb020; }
+.md-kicker { color: #c4b5fd; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-content .panel, .id-page .panel, .md-page .panel { transition: none; }
+  .sd-content .panel:hover, .id-page .panel:hover, .md-page .panel:hover { translate: none; }
+}
+/* ===== Shared card theme: matches impact.css (orange + violet) ===== */
+.sd-content .panel,
+.id-page .panel,
+.md-page .panel {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(160deg, rgba(15, 16, 23, .94), rgba(8, 9, 13, .96)) padding-box,
+    linear-gradient(135deg,
+      rgba(255, 106, 0, .75),
+      rgba(168, 85, 247, .45) 50%,
+      rgba(255, 106, 0, .35)) border-box;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 30px 80px -42px rgba(255, 106, 0, .5),
+    0 20px 70px -38px rgba(168, 85, 247, .45);
+  transition: translate .3s ease, box-shadow .3s ease;
+}
+.sd-content .panel:hover,
+.id-page .panel:hover,
+.md-page .panel:hover { translate: 0 -3px; }
+
+/* faint haze behind the cards so the gradient actually shows */
+.sd-content, .id-page, .md-page { position: relative; }
+.sd-content::before, .id-page::before, .md-page::before {
+  content: ""; position: absolute; inset: -40px -20px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 20%, rgba(168, 85, 247, .10), transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(255, 106, 0, .09), transparent 46%);
+}
+
+/* kickers in the same orange/violet tone */
+.sd-kicker, .id-kicker { color: #ffb020; }
+.md-kicker { color: #c4b5fd; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-content .panel, .id-page .panel, .md-page .panel { transition: none; }
+  .sd-content .panel:hover, .id-page .panel:hover, .md-page .panel:hover { translate: none; }
+}

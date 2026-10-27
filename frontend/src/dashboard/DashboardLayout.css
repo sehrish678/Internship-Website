@@ -9,13 +9,12 @@
 .dl-notice-item{display:block;width:100%;padding:9px 0;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:transparent;color:#eee;font:inherit;font-size:12px;cursor:pointer}.dl-notice-item small{display:block;color:#aaa5b2;margin-top:3px}.dl-notice-item.read{opacity:.58}
 
 /* Sidebar items switch dashboard views; only the selected workspace is shown. */
-.dl-main[data-active-section="overview"] .sd-grid > :not(.sd-overview):not(.sd-deadlines),
-.dl-main[data-active-section="tasks"] .sd-grid > :not(#tasks),
-.dl-main[data-active-section="updates"] .sd-grid > :not(#updates),
-.dl-main[data-active-section="leave"] .sd-grid > :not(#leave) { display:none; }
-.dl-main[data-active-section="tasks"] .sd-stats,
-.dl-main[data-active-section="updates"] .sd-stats,
-.dl-main[data-active-section="leave"] .sd-stats { display:none; }
+.dl-main .sd-view { display: none; }
+.dl-main[data-active-section="overview"] .sd-view-overview,
+.dl-main[data-active-section="applications"] .sd-view-applications,
+.dl-main[data-active-section="tasks"] .sd-view-tasks,
+.dl-main[data-active-section="performance"] .sd-view-performance,
+.dl-main[data-active-section="settings"] .sd-view-settings { display: block; }
 
 .dl-main[data-active-section="overview"] .id-layout > :not(.id-chart-panel),
 .dl-main[data-active-section="requests"] .id-layout > :not(#requests),
@@ -34,3 +33,106 @@
 .dl-main[data-active-section="status"] .md-stats,
 .dl-main[data-active-section="instructors"] .md-stats,
 .dl-main[data-active-section="deadlines"] .md-stats { display:none; }
+
+/* Reference dashboard palette: black-brown surfaces with purple and orange accents. */
+.dl {
+  --orange: #ff7a00;
+  --orange-soft: #ffb020;
+  --violet: #9b5cff;
+  --blue: #7a48b8;
+  color: #f5eee8;
+  background:
+    radial-gradient(ellipse at 78% 0%, rgba(255, 108, 0, .13), transparent 30%),
+    radial-gradient(ellipse at 9% 92%, rgba(127, 55, 190, .2), transparent 34%),
+    #0b090d;
+}
+.dl-side {
+  border-right-color: rgba(255, 130, 45, .16);
+  background:
+    radial-gradient(circle at 5% 88%, rgba(155, 73, 255, .28), transparent 34%),
+    linear-gradient(180deg, #100c10 0%, #171019 52%, #241226 100%);
+}
+.dl-brand {
+  color: #fff4ea;
+  text-shadow: 0 0 24px rgba(255, 111, 0, .32);
+}
+.dl-brand span { color: #ff7a00; }
+.dl-side nav button {
+  color: #b9aeb9;
+}
+.dl-side nav button:hover,
+.dl-side nav button:focus-visible,
+.dl-side nav button.active {
+  color: #fff;
+  background: linear-gradient(100deg, rgba(255, 105, 0, .92), rgba(137, 68, 214, .92));
+  box-shadow: 0 8px 24px rgba(255, 105, 0, .2);
+}
+.dl-out {
+  border-color: rgba(255, 190, 130, .2);
+  background: rgba(32, 20, 26, .72);
+  color: #f4e9e3;
+}
+.dl-main { padding-top: 30px; }
+.dl-top h1 { color: #fff7f1; font-weight: 500; }
+.dl-top p, .dl-role { color: #b8aab7; }
+.dl-user {
+  border-color: rgba(255, 174, 108, .2);
+  background: rgba(31, 20, 27, .72);
+}
+.dl-av {
+  background: linear-gradient(135deg, #ff7a00, #9b5cff);
+  box-shadow: 0 0 18px rgba(255, 111, 0, .3);
+}
+.dl-bell {
+  border-color: rgba(255, 174, 108, .2);
+  background: rgba(31, 20, 27, .72);
+}
+.dl-notifications {
+  background: #1c1118;
+  border-color: rgba(255, 142, 59, .3);
+}
+.sd-content .panel,
+.id-page .panel,
+.md-page .panel {
+  border-color: rgba(255, 122, 0, .35);
+  background:
+    linear-gradient(145deg, rgba(31, 20, 22, .97), rgba(14, 11, 16, .98)) padding-box,
+    linear-gradient(135deg, rgba(255, 122, 0, .72), rgba(145, 72, 218, .55), rgba(255, 255, 255, .1)) border-box;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 28px rgba(255, 91, 0, .08);
+}
+.sd-panel h2, .id-panel h2, .md-panel h2 { color: #fff6ef; }
+.sd-stat>span, .sd-stat small, .sd-muted,
+.id-stat span, .id-stat small, .id-muted,
+.md-stat span, .md-stat small, .md-muted { color: #aeb8df; }
+.sd-kicker, .id-kicker, .md-kicker { color: #ff9a79; }
+.sd-ring { background: conic-gradient(#ff7a00 var(--progress), rgba(255, 255, 255, .1) 0); }
+.sd-ring:before { background: #171016; }
+.sd-button {
+  background: linear-gradient(100deg, #ff6500, #ffb020);
+  color: #fff;
+  box-shadow: 0 7px 20px rgba(255, 100, 0, .25);
+}
+.sd-task, .id-detail-card {
+  background: rgba(255, 255, 255, .035);
+  border-color: rgba(255, 180, 125, .15);
+}
+
+/* A selected section should use the whole content area, not leave a blank column. */
+.dl-main[data-active-section="requests"] .id-layout,
+.dl-main[data-active-section="report"] .id-layout,
+.dl-main[data-active-section="tasks"] .id-layout,
+.dl-main[data-active-section="activity"] .id-layout,
+.dl-main[data-active-section="status"] .md-grid,
+.dl-main[data-active-section="instructors"] .md-grid,
+.dl-main[data-active-section="deadlines"] .md-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dl-main[data-active-section="requests"] .id-layout > *,
+.dl-main[data-active-section="report"] .id-layout > *,
+.dl-main[data-active-section="tasks"] .id-layout > *,
+.dl-main[data-active-section="activity"] .id-layout > *,
+.dl-main[data-active-section="status"] .md-grid > *,
+.dl-main[data-active-section="instructors"] .md-grid > *,
+.dl-main[data-active-section="deadlines"] .md-grid > * {
+  grid-column: 1;
+}

@@ -9,6 +9,30 @@ import InstructorDashboard from "./dashboard/InstructorDashboard";
 import ManagerDashboard from "./dashboard/manager/ManagerDashboard";
 import InstructorPerformance from "./dashboard/manager/InstructorPerformance";
 
+function PreviewPage() {
+  return (
+    <main className="preview-page">
+      <section className="preview-card">
+        <span className="preview-eyebrow">DASHBOARD PREVIEW</span>
+        <h1>Explore all three workspaces</h1>
+        <p>
+          These preview dashboards use local sample data and do not require an
+          account. This is separate from the protected API.
+        </p>
+        <div className="preview-links">
+          <a href="/student">Student dashboard</a>
+          <a href="/instructor">Instructor dashboard</a>
+          <a href="/manager">Manager dashboard</a>
+        </div>
+        <small>
+          To require login again, remove <code>preview</code> from the three
+          dashboard routes below.
+        </small>
+      </section>
+    </main>
+  );
+}
+
 function PlaceholderDashboard() {
   const { user, signOut } = useAuth();
   return <main className="auth-page atmo atmo-ember"><section className="result-card panel panel-xl glow-orange"><span className="auth-eyebrow">{user?.role} workspace</span><h1>Welcome, {user?.name}</h1><p>{user?.role} · {user?.domain}</p><p className="dashboard-soon">Your dashboard is coming soon.</p><button className="btn btn-outline" onClick={async () => { await signOut(); window.location.assign("/login"); }}>Log out</button></section></main>;
@@ -20,10 +44,11 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-      <Route path="/student" element={<ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>} />
-      <Route path="/instructor" element={<ProtectedRoute role="instructor"><InstructorDashboard /></ProtectedRoute>} />
+      <Route path="/preview" element={<PreviewPage />} />
+      <Route path="/student" element={<ProtectedRoute role="student" preview><StudentDashboard /></ProtectedRoute>} />
+      <Route path="/instructor" element={<ProtectedRoute role="instructor" preview><InstructorDashboard /></ProtectedRoute>} />
       <Route path="/manager/instructors/:id" element={<ProtectedRoute role="manager"><InstructorPerformance /></ProtectedRoute>} />
-      <Route path="/manager" element={<ProtectedRoute role="manager"><ManagerDashboard /></ProtectedRoute>} />
+      <Route path="/manager" element={<ProtectedRoute role="manager" preview><ManagerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<Navigate to="/manager" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
