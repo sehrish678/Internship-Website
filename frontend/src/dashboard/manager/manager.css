@@ -3,3 +3,20 @@
 @media(max-width:560px){.md-page .panel{padding:16px}.md-head{flex-direction:column}.md-head label,.md-head select{width:100%}.md-chart{min-height:160px}.md-legend{gap:12px;flex-wrap:wrap}.md-feed article{grid-template-columns:auto 1fr}.md-feed time{grid-column:2}.md-history p{grid-template-columns:1fr auto}.md-history time{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.md-skeleton{animation:none}.md-bar{transition:none}}
 .md-bar{transform-box:fill-box;transform-origin:center bottom;transform:scaleY(0);transition:transform .75s cubic-bezier(.2,.8,.2,1)}.md-chart.visible .md-bar{transform:scaleY(1)}
+.md-page .panel {
+  background: linear-gradient(145deg, rgba(31, 20, 22, .97), rgba(14, 11, 16, .98)) padding-box,
+    linear-gradient(135deg, rgba(255, 122, 0, .72), rgba(145, 72, 218, .55), rgba(255, 255, 255, .1)) border-box;
+  border-color: transparent;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 28px rgba(255, 91, 0, .08);
+}
+.md-stats, .md-grid { gap: 16px; align-items: stretch; }
+.md-stats { margin-bottom: 16px; }
+.md-stat { min-height: 108px; align-content: space-between; }
+.md-grid > .panel { height: 100%; margin: 0; }
+.md-panel { display: flex; flex-direction: column; }
+.md-head { align-items: flex-start; margin-bottom: 14px; }
+.md-head h2, .md-panel h2 { margin: 4px 0 6px; }
+.md-head label { flex-shrink: 0; }
+.md-feed, .md-notices, .md-table-scroll, .md-chart-wrap { flex: 1; }
+.md-table td:last-child, .md-table th:last-child { text-align: right; }
+.md-feed article, .md-notice { min-height: 56px; }

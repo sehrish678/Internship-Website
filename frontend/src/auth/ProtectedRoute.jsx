@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
-export default function ProtectedRoute({ role, children }) {
+export default function ProtectedRoute({ role, children, preview = false }) {
   const { user, refreshUser, authLoading } = useAuth();
   const [checked, setChecked] = useState(false);
 
@@ -12,6 +12,9 @@ export default function ProtectedRoute({ role, children }) {
 
     async function verifyAccount() {
       try {
+        if (preview) {
+          return;
+        }
         if (user) {
           await refreshUser();
         }
@@ -25,7 +28,11 @@ export default function ProtectedRoute({ role, children }) {
     return () => {
       alive = false;
     };
-  }, [user?.id]);
+  }, [user?.id, preview]);
+
+  if (preview) {
+    return children;
+  }
 
   if (authLoading || !checked) {
     return (

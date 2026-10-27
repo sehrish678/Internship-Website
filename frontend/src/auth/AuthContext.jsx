@@ -10,6 +10,50 @@ import * as db from "../data/db";
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
+function previewUserForPath() {
+  const path = window.location.pathname;
+
+  if (path === "/student") {
+    return {
+      id: "mock-student-02",
+      name: "Learner 02",
+      email: "learner02@example.test",
+      role: "student",
+      status: "enrolled",
+      accountStatus: "active",
+      domain: "Game Development",
+      preview: true,
+    };
+  }
+
+  if (path === "/instructor") {
+    return {
+      id: "mock-instructor-01",
+      name: "Instructor 01",
+      email: "instructor1@example.test",
+      role: "instructor",
+      status: "active",
+      accountStatus: "active",
+      domain: "Web Development",
+      preview: true,
+    };
+  }
+
+  if (path === "/manager") {
+    return {
+      id: "mock-manager-01",
+      name: "Manager 01",
+      email: "manager@example.test",
+      role: "manager",
+      status: "active",
+      accountStatus: "active",
+      preview: true,
+    };
+  }
+
+  return null;
+}
+
 function readSavedUser() {
   try {
     const saved =
@@ -31,7 +75,7 @@ function saveUser(user, remember = true) {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readSavedUser);
+  const [user, setUser] = useState(() => readSavedUser() || previewUserForPath());
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
@@ -46,6 +90,8 @@ export function AuthProvider({ children }) {
         if (current) {
           setUser(current);
           saveUser(current, Boolean(localStorage.getItem("synapse.session")));
+        } else if (previewUserForPath()) {
+          setUser(previewUserForPath());
         } else {
           localStorage.removeItem("synapse.session");
           sessionStorage.removeItem("synapse.session");
