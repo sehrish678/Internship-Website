@@ -1,0 +1,140 @@
+/* ===== Impact-style cards: thin gradient border, faint two-colour glow. Pick the colours with a g-* class ===== */
+.mg-card, .md-page .panel {
+  --g1: #ff6a00; --g2: #a78bfa;
+  position: relative; min-width: 0; padding: 24px; border: 0; border-radius: 22px;
+  background:
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--g1) 13%, transparent), transparent 60%),
+    linear-gradient(160deg, rgba(17, 18, 25, 0.95), rgba(8, 9, 13, 0.97));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 30px 80px -42px color-mix(in srgb, var(--g1) 55%, transparent),
+    0 20px 60px -40px color-mix(in srgb, var(--g2) 45%, transparent);
+  transition: translate 0.3s ease, box-shadow 0.3s ease;
+}
+.mg-card::before, .md-page .panel::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--g1) 75%, transparent),
+    color-mix(in srgb, var(--g2) 35%, transparent) 50%,
+    color-mix(in srgb, var(--g1) 45%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.mg-card:hover, .md-page .panel:hover {
+  translate: 0 -3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 34px 90px -40px color-mix(in srgb, var(--g1) 75%, transparent),
+    0 24px 70px -38px color-mix(in srgb, var(--g2) 60%, transparent);
+}
+.g-orange { --g1: #ff6a00; --g2: #ff4d6d; }
+.g-violet { --g1: #a78bfa; --g2: #22d3ee; }
+.g-green  { --g1: #34d399; --g2: #22d3ee; }
+.g-amber  { --g1: #ffb020; --g2: #ff6a00; }
+.g-red    { --g1: #ff4d6d; --g2: #ffb020; }
+.g-blue   { --g1: #60a5fa; --g2: #a78bfa; }
+.mg-amber { color: #ffb020; }
+
+/* ===== Layout ===== */
+.mg-two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: stretch; }
+.mg-gap { margin-top: 16px; }
+.mg-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.mg-span { grid-column: 1 / -1; }
+.md-notices { max-height: 320px; overflow: auto; }
+.md-small { text-decoration: none; display: inline-block; }
+.md-stat > b { font-size: 30px; }
+
+/* ===== Page tabs (Reports) ===== */
+.mg-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+.mg-tab { padding: 9px 16px; border: 0; border-radius: 10px; background: transparent; color: #aaa5b2; font: inherit; font-size: 12.5px; cursor: pointer; transition: color 0.2s, background 0.2s; }
+.mg-tab:hover { color: #fff; }
+.mg-tab.on { background: linear-gradient(95deg, #ff6a00, #ffb020); color: #160a00; font-weight: 600; }
+
+/* ===== Filters ===== */
+.mg-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 16px; }
+.mg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mg-chip { padding: 7px 14px; border-radius: 40px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #cfcad8; font: inherit; font-size: 12px; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.mg-chip b { margin-left: 7px; font-weight: 600; color: #fff; }
+.mg-chip:hover { transform: translateY(-2px); border-color: var(--c, #ff6a00); }
+.mg-chip.on { border-color: var(--c, #ff6a00); background: color-mix(in srgb, var(--c, #ff6a00) 16%, transparent); color: #fff; }
+.mg-search, .mg-select { padding: 9px 13px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; background: #101018; color: #eee; font: inherit; font-size: 12px; outline: none; }
+.mg-search:focus, .mg-select:focus { border-color: #ff6a00; box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.18); }
+.mg-search { min-width: 190px; }
+
+/* ===== Applications ===== */
+.mg-apps { list-style: none; max-height: 380px; overflow: auto; }
+.mg-app { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 13px 2px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.mg-app:first-child { border-top: 0; }
+.mg-av { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #ff6a00, #a78bfa); }
+.mg-av.sm { width: 30px; height: 30px; font-size: 11px; }
+.mg-av.lg { width: 56px; height: 56px; font-size: 18px; }
+.mg-app-info b, .mg-cell b { display: block; font-size: 13px; font-weight: 500; color: #f5f8fc; }
+.mg-app-info small, .mg-cell small { display: block; margin-top: 3px; font-size: 11px; color: #aaa5b2; }
+.mg-actions { display: flex; gap: 8px; }
+.mg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid; border-radius: 9px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: filter 0.2s, transform 0.2s; }
+.mg-btn:hover { filter: brightness(1.25); transform: translateY(-1px); }
+.mg-btn.ok   { color: #34d399; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.1); }
+.mg-btn.warn { color: #ff8a1f; border-color: rgba(255, 138, 31, 0.4); background: rgba(255, 138, 31, 0.1); }
+.mg-btn.bad  { color: #ff4d6d; border-color: rgba(255, 77, 109, 0.4); background: rgba(255, 77, 109, 0.1); }
+.mg-cell { display: flex; align-items: center; gap: 10px; }
+
+/* status badges for the new statuses */
+.md-status.pending  { border-color: rgba(255, 176, 32, 0.4); color: #ffb020; }
+.md-status.rejected { border-color: rgba(255, 138, 31, 0.4); color: #ff8a1f; }
+.md-status.enrolled { border-color: rgba(52, 211, 153, 0.35); color: #34d399; }
+
+/* ===== Domain bars (Reports) ===== */
+.mg-bars ul { list-style: none; display: grid; gap: 4px; }
+.mg-bars li { display: grid; grid-template-columns: 170px 1fr 34px; gap: 4px 14px; align-items: center; margin: 0 -10px; padding: 10px; border-radius: 12px; outline: none; transition: background 0.2s; }
+.mg-bars li.on, .mg-bars li:focus-visible { background: rgba(255, 255, 255, 0.05); }
+.mg-bars-name { font-size: 12.5px; color: #e4e0ea; }
+.mg-stack { display: flex; height: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.mg-stack i { display: block; height: 100%; width: 0; transition: width 1s ease; }
+.mg-bars.go .mg-stack i { width: var(--w); }
+.mg-bars li > b { text-align: right; font-size: 13px; color: #fff; }
+.mg-bars-detail { grid-column: 2; max-height: 0; overflow: hidden; opacity: 0; font-size: 11px; color: #aaa5b2; transition: max-height 0.25s, opacity 0.25s; }
+.mg-bars li.on .mg-bars-detail, .mg-bars li:focus-visible .mg-bars-detail { max-height: 20px; opacity: 1; }
+.mg-legend { display: flex; gap: 18px; justify-content: center; margin-top: 14px; font-size: 11px; color: #c5c1cb; text-transform: capitalize; }
+.mg-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+
+/* ===== Settings ===== */
+.mg-profile { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.mg-profile b { display: block; font-size: 15px; font-weight: 500; color: #f5f8fc; }
+.mg-profile small { color: #aaa5b2; font-size: 12px; }
+.mg-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; color: #cfcad8; }
+.mg-row b { color: #fff; font-weight: 500; }
+.mg-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; border: 0; border-radius: 20px; background: #3a3946; cursor: pointer; transition: background 0.2s; }
+.mg-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.mg-switch.on { background: #ff6a00; }
+.mg-switch.on::after { transform: translateX(20px); }
+
+/* ===== Compact tables (Settings) ===== */
+.md-page.compact .md-table td { padding-top: 6px; padding-bottom: 6px; }
+.md-page.compact .mg-app { padding-top: 8px; padding-bottom: 8px; }
+
+/* Sidebar styling is shared by all dashboard roles. */
+.dl-side nav a.active,
+.dl-side nav button.active {
+  color: #fff;
+  background: linear-gradient(100deg, rgba(255, 105, 0, .92), rgba(137, 68, 214, .92));
+  box-shadow: 0 8px 24px rgba(255, 105, 0, .2);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1000px) {
+  .mg-two, .mg-set { grid-template-columns: 1fr; }
+  .mg-bars li { grid-template-columns: 120px 1fr 30px; }
+}
+@media (max-width: 560px) {
+  .mg-app { grid-template-columns: auto 1fr; }
+  .mg-actions { grid-column: 1 / -1; }
+  .mg-bars li { grid-template-columns: 1fr 30px; }
+  .mg-bars-name { grid-column: 1 / -1; }
+  .mg-bars-detail { grid-column: 1 / -1; }
+  .mg-search { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-card, .md-page .panel, .mg-chip, .mg-btn { transition: none; }
+  .mg-stack i { transition: none; }
+}

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FiLogOut, FiMenu, FiBell } from "react-icons/fi";
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
@@ -22,8 +22,14 @@ export default function DashboardLayout({ links, title, subtitle, children }) {
       <aside className={`dl-side ${menu ? "open" : ""}`}>
         <Link to="/" className="dl-brand">Synapse<span>.</span></Link>
         <nav>
-          {links.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" className={activeSection === id ? "active" : ""} aria-current={activeSection === id ? "page" : undefined} onClick={() => { setActiveSection(id); setMenu(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Icon /> {label}</button>
+          {links.map(({ id, to, label, icon: Icon }) => (
+            to ? (
+              <NavLink key={id} to={to} end={to === "/manager"} className={({ isActive }) => (isActive ? "active" : "")} onClick={() => setMenu(false)}>
+                <Icon /> {label}
+              </NavLink>
+            ) : (
+              <button key={id} type="button" className={activeSection === id ? "active" : ""} aria-current={activeSection === id ? "page" : undefined} onClick={() => { setActiveSection(id); setMenu(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Icon /> {label}</button>
+            )
           ))}
         </nav>
         <button className="dl-out" onClick={out}><FiLogOut /> Log out</button>

@@ -6,7 +6,12 @@ import ProtectedRoute from "./auth/ProtectedRoute";
 import { useAuth } from "./auth/AuthContext";
 import StudentDashboard from "./dashboard/StudentDashboard";
 import InstructorDashboard from "./dashboard/InstructorDashboard";
-import ManagerDashboard from "./dashboard/manager/ManagerDashboard";
+import ManagerLayout from "./dashboard/manager/ManagerLayout";
+import Overview from "./dashboard/manager/Overview";
+import Reports from "./dashboard/manager/Reports";
+import Applications from "./dashboard/manager/Applications";
+import Students from "./dashboard/manager/Students";
+import Settings from "./dashboard/manager/Settings";
 import InstructorPerformance from "./dashboard/manager/InstructorPerformance";
 
 function PreviewPage() {
@@ -48,7 +53,13 @@ export default function App() {
       <Route path="/student" element={<ProtectedRoute role="student" preview><StudentDashboard /></ProtectedRoute>} />
       <Route path="/instructor" element={<ProtectedRoute role="instructor" preview><InstructorDashboard /></ProtectedRoute>} />
       <Route path="/manager/instructors/:id" element={<ProtectedRoute role="manager"><InstructorPerformance /></ProtectedRoute>} />
-      <Route path="/manager" element={<ProtectedRoute role="manager" preview><ManagerDashboard /></ProtectedRoute>} />
+      <Route path="/manager" element={<ProtectedRoute role="manager" preview><ManagerLayout /></ProtectedRoute>}>
+        <Route index element={<Overview />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="applications" element={<Applications />} />
+        <Route path="students" element={<Students />} />
+        <Route path="settings" element={<Settings />} />
+      </Route>
       <Route path="/admin" element={<Navigate to="/manager" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

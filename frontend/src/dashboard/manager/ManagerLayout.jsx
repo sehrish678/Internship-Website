@@ -1,0 +1,41 @@
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import DashboardLayout from "../DashboardLayout";
+import { ManagerProvider, useManager } from "./ManagerData";
+import { managerLinks } from "./links";
+import "./manager.css";
+import "./manager-pages.css";
+
+const META = {
+  "/manager": ["Manager overview", "Students, applications and instructor activity at a glance."],
+  "/manager/reports": ["Reports", "Monthly status, instructor performance and missed deadlines."],
+  "/manager/applications": ["Instructor applications", "Approve or reject instructors who want to join."],
+  "/manager/students": ["Students", "Every student across all five domains."],
+  "/manager/settings": ["Settings", "Your profile and how this dashboard behaves."],
+};
+
+function Shell() {
+  const { pathname } = useLocation();
+  const { message, prefs } = useManager();
+  const [title, subtitle] = META[pathname.replace(/\/$/, "")] || META["/manager"];
+
+  // Every new tab opens at the top of its page
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  return (
+    <DashboardLayout links={managerLinks} title={title} subtitle={subtitle}>
+      <main className={`md-page ${prefs.compact ? "compact" : ""}`}>
+        <div aria-live="polite">{message && <div className="md-toast">{message}</div>}</div>
+        <Outlet />
+      </main>
+    </DashboardLayout>
+  );
+}
+
+export default function ManagerLayout() {
+  return (
+    <ManagerProvider>
+      <Shell />
+    </ManagerProvider>
+  );
+}

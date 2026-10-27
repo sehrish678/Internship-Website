@@ -8,6 +8,151 @@
 @media(prefers-reduced-motion:reduce){.dl *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 .dl-notice-item{display:block;width:100%;padding:9px 0;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:transparent;color:#eee;font:inherit;font-size:12px;cursor:pointer}.dl-notice-item small{display:block;color:#aaa5b2;margin-top:3px}.dl-notice-item.read{opacity:.58}
 
+/* Shared dashboard polish */
+.dl-side nav a,
+.dl-side nav button {
+  width: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.dl-side nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b9aeb9;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+.dl-side nav a:hover,
+.dl-side nav a:focus-visible,
+.dl-side nav a.active {
+  color: #fff;
+  background: linear-gradient(100deg, rgba(255, 105, 0, .92), rgba(137, 68, 214, .92));
+  box-shadow: 0 8px 24px rgba(255, 105, 0, .2);
+}
+.dl-side nav a:hover,
+.dl-side nav button:hover { transform: translateX(2px); }
+.dl-side nav a:focus-visible,
+.dl-side nav button:focus-visible,
+.dl-out:focus-visible,
+.dl-bell:focus-visible,
+.dl-menu:focus-visible {
+  outline: 2px solid #ffb020;
+  outline-offset: 3px;
+}
+.dl-main > main {
+  animation: dashboard-enter .45s ease both;
+}
+.dl-top {
+  position: relative;
+}
+.dl-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -13px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 122, 0, .55), rgba(155, 92, 255, .18), transparent);
+}
+.sd-content .panel,
+.id-page .panel,
+.md-page .panel,
+.mg-card {
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.sd-content .panel:hover,
+.id-page .panel:hover,
+.md-page .panel:hover,
+.mg-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 174, 108, .48);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .38), 0 0 30px rgba(255, 91, 0, .1);
+}
+.sd-stat:nth-child(2) strong,
+.id-stat:nth-child(2) b { color: #34d399; }
+.sd-stat:nth-child(3) strong,
+.id-stat:nth-child(3) b { color: #ffb020; }
+.sd-stat:nth-child(4) strong,
+.id-stat:nth-child(4) b { color: #a78bfa; }
+.sd-form input,
+.sd-form textarea,
+.sd-form select,
+.id-search,
+.id-export,
+.mg-search,
+.mg-select,
+.md-head select {
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.sd-form input:hover,
+.sd-form textarea:hover,
+.sd-form select:hover,
+.id-search:hover,
+.id-export:hover,
+.mg-search:hover,
+.mg-select:hover,
+.md-head select:hover {
+  border-color: rgba(255, 174, 108, .42);
+  background-color: rgba(255, 255, 255, .06);
+}
+.sd-form input:focus-visible,
+.sd-form textarea:focus-visible,
+.sd-form select:focus-visible,
+.id-search:focus-within,
+.mg-search:focus-visible,
+.mg-select:focus-visible,
+.md-head select:focus-visible {
+  outline: 0;
+  border-color: #ff9a53;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, .16);
+}
+.sd-button,
+.id-actions button,
+.id-export,
+.mg-btn,
+.md-small,
+.md-modal-actions button {
+  transition: transform .2s, filter .2s, box-shadow .2s;
+}
+.sd-button:hover:not(:disabled),
+.id-actions button:hover,
+.id-export:hover,
+.mg-btn:hover,
+.md-small:hover,
+.md-modal-actions button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+@keyframes dashboard-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 800px) {
+  .dl-top::after { bottom: -9px; }
+  .dl-top-actions { gap: 7px; }
+}
+@media (max-width: 1050px) {
+  .dl-main[data-active-section="overview"] .id-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-main > main { animation: none; }
+  .sd-content .panel,
+  .id-page .panel,
+  .md-page .panel,
+  .mg-card,
+  .dl-side nav a,
+  .dl-side nav button { transition: none; }
+}
+
 /* Sidebar items switch dashboard views; only the selected workspace is shown. */
 .dl-main .sd-view { display: none; }
 .dl-main[data-active-section="overview"] .sd-view-overview,
@@ -16,7 +161,7 @@
 .dl-main[data-active-section="performance"] .sd-view-performance,
 .dl-main[data-active-section="settings"] .sd-view-settings { display: block; }
 
-.dl-main[data-active-section="overview"] .id-layout > :not(.id-chart-panel),
+.dl-main[data-active-section="overview"] .id-layout > :not(.id-chart-panel):not(.id-chart-card),
 .dl-main[data-active-section="requests"] .id-layout > :not(#requests),
 .dl-main[data-active-section="report"] .id-layout > :not(#report),
 .dl-main[data-active-section="tasks"] .id-layout > :not(#tasks),
@@ -126,6 +271,13 @@
 .dl-main[data-active-section="instructors"] .md-grid,
 .dl-main[data-active-section="deadlines"] .md-grid {
   grid-template-columns: minmax(0, 1fr);
+}
+.dl-main[data-active-section="overview"] .id-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.dl-main[data-active-section="overview"] .id-layout > .id-chart-panel,
+.dl-main[data-active-section="overview"] .id-layout > .id-chart-card {
+  grid-column: auto;
 }
 .dl-main[data-active-section="requests"] .id-layout > *,
 .dl-main[data-active-section="report"] .id-layout > *,

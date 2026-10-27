@@ -6,7 +6,9 @@ import {
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
+import { AreaChart } from "./charts";
 import "./student-dashboard.css";
+import "./charts.css";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const dateText = (date) => {
@@ -113,6 +115,12 @@ export default function StudentDashboard() {
     { label: "Next deadline", value: next ? dateText(next.deadline) : "—", note: next?.title || "No upcoming deadline" },
   ];
   const deadlineMin = useMemo(() => today(), []);
+  const progressChart = tasks.length
+    ? tasks.slice().sort((a, b) => a.deadline.localeCompare(b.deadline)).map((task, index) => ({
+      label: `T${index + 1}`,
+      value: Number(task.progress || 0),
+    }))
+    : [{ label: "Start", value: 0 }];
 
   return (
     <DashboardLayout title="Student workspace" subtitle="Stay on top of applications, tasks and your learning progress." links={links}>
@@ -125,6 +133,7 @@ export default function StudentDashboard() {
             <section className="panel sd-panel sd-wide"><div className="sd-heading"><div><span className="sd-kicker">[ PERFORMANCE OVERVIEW ]</span><h2>Progress at a glance</h2></div><b className="sd-completion">{average}%</b></div><div className="sd-overview-progress"><span style={{ width: `${average}%` }} /></div><div className="sd-overview-row"><span><FiActivity /> Average performance</span><b>{average}%</b></div><div className="sd-overview-row"><span><FiCheckCircle /> On-time submissions</span><b>{onTime}%</b></div><div className="sd-overview-row"><span><FiClock /> Current streak</span><b>{tasks.length ? "Active" : "Ready to start"}</b></div></section>
             <section className="panel sd-panel"><span className="sd-kicker">[ APPLICATION STATUS ]</span><h2>{applicationStatus}</h2><p className="sd-muted">Your {user?.domain || "program"} application is being tracked here.</p><div className="sd-status-track"><span className="is-done" /><span className={applicationStatus === "pending" ? "is-current" : "is-done"} /><span className={applicationStatus === "approved" || applicationStatus === "enrolled" ? "is-done" : ""} /></div><div className="sd-status-labels"><span>Submitted</span><span>Review</span><span>Decision</span></div></section>
             <section className="panel sd-panel"><span className="sd-kicker">[ TASKS OVERVIEW ]</span><h2>{openTasks.length ? `${openTasks.length} task${openTasks.length === 1 ? "" : "s"} in progress` : "All caught up"}</h2><p className="sd-muted">{submitted.length} submitted of {tasks.length} total tasks.</p><div className="sd-task-summary"><span><b>{completion}%</b><small>completion</small></span><span><b>{overdue.length}</b><small>overdue</small></span><span><b>{next ? dateText(next.deadline) : "—"}</b><small>next deadline</small></span></div></section>
+            <section className="panel sd-panel sd-wide sd-chart-card"><div className="sd-heading"><div><span className="sd-kicker">[ TASK MOMENTUM ]</span><h2>Progress by task</h2></div><span className="sd-muted">Hover the graph</span></div><AreaChart data={progressChart} unit="%" /></section>
           </div>
         </section>
 
