@@ -20,6 +20,8 @@ export default function Hero() {
           </div>
           <p className="hero-note"><span /> Researching today. Shaping tomorrow.</p>
         </div>
+        <div className="hero-visual"><ProgramsMap /></div>
+
         <div className="hero-visual"><ResearchMap /></div>
       </div>
     </section>
