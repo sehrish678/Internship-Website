@@ -457,6 +457,9 @@ export async function setStudentStatus(id, status, actor, reason = "") {
 
 
 export async function listInstructors(actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can view instructors.");
+  }
   const result = await request("/manager/instructor-applications?limit=100");
 
   const applications = Array.isArray(result)
@@ -503,8 +506,22 @@ export async function setInstructorStatus(id, status, actor) {
     throw new Error("Only managers can change instructor status.");
   }
 
-  if (!["active", "blocked"].includes(status)) {
+  if (!["active", "rejected", "blocked"].includes(status)) {
     throw new Error("Invalid instructor status.");
+  }
+
+  if (status === "active" || status === "rejected") {
+    const applications = await listInstructors(actor);
+    const application = applications.find((item) => item.id === id || item.applicationId === id);
+    if (application?.applicationId && application.applicationStatus === "pending") {
+      const result = await decideInstructorApplication(
+        application.applicationId,
+        status === "active" ? "approve" : "reject",
+        status === "rejected" ? "Application rejected by manager" : "",
+        actor
+      );
+      return result.application ?? result;
+    }
   }
 
   const result = await request(
@@ -550,4 +567,3 @@ export async function runChecks(actor) {
   if(actor?.role==="manager")for(const student of data.students.filter((s)=>s.status==="pending"&&Date.now()-new Date(s.requestedAt).getTime()>14*86400000)){const id=`waiting-${student.id}`;if(!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"request-waiting",studentId:student.id,domain:student.domain,instructorId:data.instructors.find((i)=>i.domain===student.domain)?.id,title:"Student request waiting",body:`${student.name}'s request in ${student.domain} has been pending for over two weeks.`,createdAt:new Date().toISOString(),read:false});}
   writeMock(data);return data.notifications;
 }
-
