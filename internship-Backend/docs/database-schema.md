@@ -20,6 +20,9 @@ PostgreSQL 13+. All primary keys are UUIDs (`gen_random_uuid()`), all timestamps
 | `attendance` | Check-in/out records | unique `(student_id, class_id)`; `checked_in_at`, `checked_out_at` (check: not before check-in), `status` present/late, `verification_status` unverified/verified/rejected, `verified_by/at`. |
 | `tasks` | Daily work | `instructor_id`, `domain_id`, `title`, `description`, `instructions`, `max_marks` > 0, `assigned_at`, `deadline` (check: after assignment). |
 | `submissions` | Student work (history kept) | `task_id`, `student_id`, either `storage_key` + file metadata **or** `repository_url` (check: exactly one), `submitted_at`, `status` submitted/late/reviewed. |
+| `student_project_tasks` | Student-owned project tasks | `student_id`, `domain_id`, `title`, `details`, date-only `deadline`, `progress`, optional submitted-file metadata and timestamp. Owner/domain are derived by the API; submitted tasks cannot be edited or deleted. |
+| `student_project_task_updates` | Daily progress entries for personal tasks | `task_id`, `update_date`, `work`, `hours`, `progress`, `created_at`; cascades with its task. |
+| `student_project_task_deadline_history` | Deadline edits for personal tasks | `task_id`, `old_date`, `new_date`, `created_at`; cascades with its task. |
 | `feedback` | Review of a submission | `submission_id` unique, `instructor_id`, `marks`, `max_marks` (checks: `0 <= marks <= max_marks`), `comments`, `reviewed_at`. |
 | `audit_logs` | Security-relevant actions | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata` (JSONB), `ip_address`. Written for approvals/rejections, instructor (de)activation, selection/rejection, block/unblock, CV downloads, manager bootstrap. |
 | `schema_migrations` | Migration tracking | name, SHA-256 checksum, applied time (created by the runner). |
@@ -34,6 +37,7 @@ users 1-1 student_applications    -> domains, instructor (users)
 instructor_applications / student_applications 1-n application_status_history
 users(instructor) 1-n classes 1-n attendance n-1 users(student)
 users(instructor) 1-n tasks   1-n submissions n-1 users(student)
+users(student) 1-n student_project_tasks 1-n student_project_task_updates
 submissions 1-1 feedback
 ```
 
@@ -57,4 +61,4 @@ Beyond primary keys and the unique constraints above: `users(role, account_statu
 
 ## Migrations
 
-Files in `src/db/migrations` run in filename order, once each, each inside a transaction, tracked with a checksum. Add `002_...sql` for changes; never edit an applied file. Nothing in the migration system drops or truncates data.
+Files in `src/db/migrations` run in filename order, once each, each inside a transaction, tracked with a checksum. Add a new numbered migration for changes; never edit an applied file. Nothing in the migration system drops or truncates data.

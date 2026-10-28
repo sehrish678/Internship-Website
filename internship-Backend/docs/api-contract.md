@@ -119,10 +119,17 @@ Visibility rules: pending applications of your assigned domains are visible to e
 | `GET /student/application` | no | `{ application: { id, status, accessStatus, decidedAt, appliedAt, domain, instructor (only when selected), history } }` |
 | `GET /student/classes` | yes | paginated classes with own `attendanceStatus`, `checkedInAt`, `checkedOutAt` |
 | `GET /student/tasks` | yes | paginated tasks (below); filters `workStatus`, `status` (open/closed), `today=true` |
+| `GET /student/project-tasks` | no | `{ tasks: [...] }` containing the student's own project tasks, updates and submission metadata |
+| `POST /student/project-tasks` | no | `{ title, details, deadline }`; domain and owner are derived from the authenticated student's application/session; 201 `{ task }` |
+| `PATCH /student/project-tasks/:id` | no | any of `title`, `details`, `deadline`; submitted tasks cannot be edited |
+| `DELETE /student/project-tasks/:id` | no | deletes an unsubmitted task and its daily updates |
+| `POST /student/project-tasks/:id/updates` | no | `{ date, work, hours, progress }`; appends a daily update and updates task progress |
+| `POST /student/project-tasks/:id/submission` | no | multipart file field `file` using the submission allowlist; marks the personal task submitted |
 | `GET /student/feedback` | yes | paginated `{ id, marks, maxMarks, comments, reviewedAt, taskId, taskTitle, submissionId, instructorName }` |
 | `GET /student/performance` | yes | `?period=weekly\|monthly&count=6` -> `{ studentId, period, points: [{ label, from, to, tasks, attendance }] }` |
 
 "Needs enrollment" = application selected and not blocked; otherwise 403 with `NOT_ENROLLED`, `ENROLLMENT_PENDING`, `APPLICATION_REJECTED` or `STUDENT_BLOCKED`.
+Personal project-task routes are student-only and always scope access to `req.user.id`; the owner is never accepted from request data. Project tasks are separate from instructor-assigned tasks at `/student/tasks` and `/tasks`.
 
 ## Attendance
 

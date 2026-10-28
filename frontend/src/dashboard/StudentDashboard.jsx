@@ -35,10 +35,11 @@ export default function StudentDashboard() {
   const refresh = async () => {
     setLoading(true);
     try {
-      await db.runChecks(user);
       const [studentTasks, studentLeaves] = await Promise.all([db.listTasks(user), db.listLeaves(user)]);
       setTasks(studentTasks);
       setLeaves(studentLeaves);
+    } catch (error) {
+      notify(error.message);
     } finally {
       setLoading(false);
     }
@@ -91,14 +92,16 @@ export default function StudentDashboard() {
     if (!window.confirm("Submit this task? You will not be able to edit it afterward.")) return;
     try {
       const file = upload[task.id];
-      const saved = await db.submitTask(task.id, { name: file.name, type: file.type, size: file.size, attachedAt: new Date().toISOString() }, user);
+      const saved = await db.submitTask(task.id, file, user);
       setTasks((all) => all.map((item) => item.id === saved.id ? saved : item)); notify("Task submitted");
     } catch (error) { notify(error.message); }
   };
   const deleteTask = async (task) => {
     if (!window.confirm(`Delete ${task.title}?`)) return;
-    await db.deleteTask(task.id, user);
-    setTasks((all) => all.filter((item) => item.id !== task.id)); notify("Task deleted");
+    try {
+      await db.deleteTask(task.id, user);
+      setTasks((all) => all.filter((item) => item.id !== task.id)); notify("Task deleted");
+    } catch (error) { notify(error.message); }
   };
 
   const links = [

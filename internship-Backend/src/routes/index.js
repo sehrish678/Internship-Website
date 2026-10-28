@@ -7,6 +7,7 @@ router.get('/domains', authController.listDomains); // public: needed by the reg
 router.use('/auth', require('./auth.routes'));
 router.use('/manager', require('./manager.routes'));
 router.use('/instructor', require('./instructor.routes'));
+router.use('/student/project-tasks', require('./studentProjectTask.routes'));
 router.use('/student', require('./student.routes'));
 router.use('/attendance', require('./attendance.routes'));
 router.use('/tasks', require('./task.routes'));

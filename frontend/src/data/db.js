@@ -309,38 +309,76 @@ function readMock() {
   catch { return { ...initialMock }; }
 }
 function writeMock(data) { localStorage.setItem(MOCK_KEY, JSON.stringify(data)); }
-export async function listTasks(actor) { await wait(); if (actor?.role !== "student") throw new Error("Only students can view their own tasks."); return readMock().tasks.filter((task) => task.studentId === actor.id); }
+function requireStudent(actor) {
+  if (actor?.role !== "student") throw new Error("Only students can manage their own tasks.");
+}
+
+export async function listTasks(actor) {
+  requireStudent(actor);
+  const result = await request("/student/project-tasks");
+  return result.tasks ?? [];
+}
+
 export async function createTask(task, actor) {
-  await wait(); if (!actor || actor.role !== "student" || !domains.includes(actor.domain)) throw new Error("Only students with a valid domain can create tasks.");
-  if(!task.title?.trim()||!task.details?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(task.deadline)||task.deadline<new Date().toISOString().slice(0,10))throw new Error("Add a title, details and a deadline that is not in the past.");
-  const data = readMock(); if (!data.students.some((student)=>student.id===actor.id)) data.students.push({ id:actor.id, name:actor.name||"Student", email:actor.email||"", role:"student", domain:actor.domain, status:"enrolled", requestedAt:new Date().toISOString() }); const created = { ...task, id: crypto.randomUUID(), studentId: actor.id, studentName:actor.name, domain: actor.domain, progress: 0, status: "todo", files: [], updates: [], deadlineHistory: [], createdAt: new Date().toISOString() };
-  data.tasks.push(created); writeMock(data); return created;
+  requireStudent(actor);
+  if (!task.title?.trim() || !task.details?.trim() ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(task.deadline) ||
+      task.deadline < new Date().toISOString().slice(0, 10)) {
+    throw new Error("Add a title, details and a deadline that is not in the past.");
+  }
+  const result = await request("/student/project-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      title: task.title,
+      details: task.details,
+      deadline: task.deadline,
+    }),
+  });
+  return result.task;
 }
+
 export async function updateTask(id, changes, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || !actor || actor.role !== "student" || task.studentId !== actor.id) throw new Error("You can only edit your own task.");
-  if (task.status === "submitted") throw new Error("Submitted tasks cannot be edited.");
-  const allowed={};for(const key of ["title","details","deadline"])if(Object.hasOwn(changes,key))allowed[key]=changes[key];
-  if(allowed.deadline&&(!/^\d{4}-\d{2}-\d{2}$/.test(allowed.deadline)||allowed.deadline<new Date().toISOString().slice(0,10)))throw new Error("Choose a valid future deadline.");
-  if (allowed.deadline && allowed.deadline !== task.deadline) task.deadlineHistory.push({ oldDate: task.deadline, newDate: allowed.deadline, timestamp: new Date().toISOString() });
-  Object.assign(task, allowed); writeMock(data); return task;
+  requireStudent(actor);
+  const result = await request(`/student/project-tasks/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+  return result.task;
 }
+
 export async function deleteTask(id, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || actor?.role !== "student" || task.studentId !== actor.id) throw new Error("You can only delete your own task.");
-  if (task.status === "submitted") throw new Error("Submitted tasks cannot be deleted."); data.tasks = data.tasks.filter((item) => item.id !== id); writeMock(data);
+  requireStudent(actor);
+  await request(`/student/project-tasks/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }
+
 export async function addDailyUpdate(id, update, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || actor?.role !== "student" || task.studentId !== actor.id || task.status === "submitted") throw new Error("This task cannot be updated.");
-  if(!update.work?.trim()||!Number.isFinite(Number(update.hours))||Number(update.hours)<=0||Number(update.hours)>24||!Number.isFinite(Number(update.progress))||Number(update.progress)<0||Number(update.progress)>100||!/^\d{4}-\d{2}-\d{2}$/.test(update.date)||update.date>new Date().toISOString().slice(0,10))throw new Error("Check the update text, date, hours and progress values.");
-  const entry = { ...update, id: crypto.randomUUID(), timestamp: new Date().toISOString() }; task.updates.push(entry); task.progress = Math.min(99, Number(update.progress)); task.status = task.progress > 0 ? "in progress" : "todo"; data.updates.push({ ...entry, taskId: id, studentId: actor.id, domain: actor.domain }); writeMock(data); return task;
+  requireStudent(actor);
+  const result = await request(`/student/project-tasks/${encodeURIComponent(id)}/updates`, {
+    method: "POST",
+    body: JSON.stringify({
+      date: update.date,
+      work: update.work,
+      hours: update.hours,
+      progress: update.progress,
+    }),
+  });
+  return result.task;
 }
+
 export async function submitTask(id, file, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || actor?.role !== "student" || task.studentId !== actor.id || task.status === "submitted") throw new Error("This task cannot be submitted.");
-  if (!file || !/\.(pdf|zip|docx|png|jpg)$/i.test(file.name) || file.size > 10 * 1024 * 1024) throw new Error("Attach a supported file up to 10 MB.");
-  task.files.push(file); task.status = "submitted"; task.submittedAt = new Date().toISOString(); task.progress = 100; writeMock(data); return task;
+  requireStudent(actor);
+  if (!file || !/\.(pdf|zip|docx|png|jpg)$/i.test(file.name) || file.size > 10 * 1024 * 1024) {
+    throw new Error("Attach a supported file up to 10 MB.");
+  }
+  const body = new FormData();
+  body.append("file", file);
+  const result = await request(`/student/project-tasks/${encodeURIComponent(id)}/submission`, {
+    method: "POST",
+    body,
+  });
+  return result.task;
 }
 export async function requestLeave(leave, actor) {
   await wait(); if (actor?.role !== "student") throw new Error("Only students can request leave.");
