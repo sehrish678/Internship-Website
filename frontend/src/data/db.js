@@ -47,16 +47,18 @@ async function request(path, options = {}) {
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const message =
-      result.message ||
-      result.error ||
-      result.errors?.[0]?.message ||
-      "Request failed. Please try again.";
-
+    const errors = result.errors || result.details?.errors || [];
+    const validationMessage = errors
+      .map((item) => item.field ? `${item.field}: ${item.message}` : item.message)
+      .filter(Boolean)
+      .join("; ");
+    const message = validationMessage
+      ? `${result.message || "Request failed"}: ${validationMessage}`
+      : result.message || result.error || "Request failed. Please try again.";
     const error = new Error(message);
     error.status = response.status;
     error.code = result.code || result.details?.code;
-    error.details = result.errors || result.details?.errors || [];
+    error.details = errors;
     throw error;
   }
 
@@ -309,38 +311,90 @@ function readMock() {
   catch { return { ...initialMock }; }
 }
 function writeMock(data) { localStorage.setItem(MOCK_KEY, JSON.stringify(data)); }
-export async function listTasks(actor) { await wait(); if (actor?.role !== "student") throw new Error("Only students can view their own tasks."); return readMock().tasks.filter((task) => task.studentId === actor.id); }
+async function requestAllPages(path) {
+  const items = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const separator = path.includes("?") ? "&" : "?";
+    const result = await request(`${path}${separator}page=${page}&limit=100`);
+    items.push(...(result.items ?? []));
+    totalPages = result.pagination?.totalPages ?? page;
+    page += 1;
+  } while (page <= totalPages);
+  return items;
+}
+
+function requireStudent(actor) {
+  if (actor?.role !== "student") throw new Error("Only students can manage their own tasks.");
+}
+
+export async function listTasks(actor) {
+  requireStudent(actor);
+  const result = await request("/student/project-tasks");
+  return result.tasks ?? [];
+}
+
 export async function createTask(task, actor) {
-  await wait(); if (!actor || actor.role !== "student" || !domains.includes(actor.domain)) throw new Error("Only students with a valid domain can create tasks.");
-  if(!task.title?.trim()||!task.details?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(task.deadline)||task.deadline<new Date().toISOString().slice(0,10))throw new Error("Add a title, details and a deadline that is not in the past.");
-  const data = readMock(); if (!data.students.some((student)=>student.id===actor.id)) data.students.push({ id:actor.id, name:actor.name||"Student", email:actor.email||"", role:"student", domain:actor.domain, status:"enrolled", requestedAt:new Date().toISOString() }); const created = { ...task, id: crypto.randomUUID(), studentId: actor.id, studentName:actor.name, domain: actor.domain, progress: 0, status: "todo", files: [], updates: [], deadlineHistory: [], createdAt: new Date().toISOString() };
-  data.tasks.push(created); writeMock(data); return created;
+  requireStudent(actor);
+  if (!task.title?.trim() || !task.details?.trim() ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(task.deadline) ||
+      task.deadline < new Date().toISOString().slice(0, 10)) {
+    throw new Error("Add a title, details and a deadline that is not in the past.");
+  }
+  const result = await request("/student/project-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      title: task.title,
+      details: task.details,
+      deadline: task.deadline,
+    }),
+  });
+  return result.task;
 }
+
 export async function updateTask(id, changes, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || !actor || actor.role !== "student" || task.studentId !== actor.id) throw new Error("You can only edit your own task.");
-  if (task.status === "submitted") throw new Error("Submitted tasks cannot be edited.");
-  const allowed={};for(const key of ["title","details","deadline"])if(Object.hasOwn(changes,key))allowed[key]=changes[key];
-  if(allowed.deadline&&(!/^\d{4}-\d{2}-\d{2}$/.test(allowed.deadline)||allowed.deadline<new Date().toISOString().slice(0,10)))throw new Error("Choose a valid future deadline.");
-  if (allowed.deadline && allowed.deadline !== task.deadline) task.deadlineHistory.push({ oldDate: task.deadline, newDate: allowed.deadline, timestamp: new Date().toISOString() });
-  Object.assign(task, allowed); writeMock(data); return task;
+  requireStudent(actor);
+  const result = await request(`/student/project-tasks/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+  return result.task;
 }
+
 export async function deleteTask(id, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || actor?.role !== "student" || task.studentId !== actor.id) throw new Error("You can only delete your own task.");
-  if (task.status === "submitted") throw new Error("Submitted tasks cannot be deleted."); data.tasks = data.tasks.filter((item) => item.id !== id); writeMock(data);
+  requireStudent(actor);
+  await request(`/student/project-tasks/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }
+
 export async function addDailyUpdate(id, update, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || actor?.role !== "student" || task.studentId !== actor.id || task.status === "submitted") throw new Error("This task cannot be updated.");
-  if(!update.work?.trim()||!Number.isFinite(Number(update.hours))||Number(update.hours)<=0||Number(update.hours)>24||!Number.isFinite(Number(update.progress))||Number(update.progress)<0||Number(update.progress)>100||!/^\d{4}-\d{2}-\d{2}$/.test(update.date)||update.date>new Date().toISOString().slice(0,10))throw new Error("Check the update text, date, hours and progress values.");
-  const entry = { ...update, id: crypto.randomUUID(), timestamp: new Date().toISOString() }; task.updates.push(entry); task.progress = Math.min(99, Number(update.progress)); task.status = task.progress > 0 ? "in progress" : "todo"; data.updates.push({ ...entry, taskId: id, studentId: actor.id, domain: actor.domain }); writeMock(data); return task;
+  requireStudent(actor);
+  const result = await request(`/student/project-tasks/${encodeURIComponent(id)}/updates`, {
+    method: "POST",
+    body: JSON.stringify({
+      date: update.date,
+      work: update.work,
+      hours: update.hours,
+      progress: update.progress,
+    }),
+  });
+  return result.task;
 }
+
 export async function submitTask(id, file, actor) {
-  await wait(); const data = readMock(); const task = data.tasks.find((item) => item.id === id);
-  if (!task || actor?.role !== "student" || task.studentId !== actor.id || task.status === "submitted") throw new Error("This task cannot be submitted.");
-  if (!file || !/\.(pdf|zip|docx|png|jpg)$/i.test(file.name) || file.size > 10 * 1024 * 1024) throw new Error("Attach a supported file up to 10 MB.");
-  task.files.push(file); task.status = "submitted"; task.submittedAt = new Date().toISOString(); task.progress = 100; writeMock(data); return task;
+  requireStudent(actor);
+  if (!file || !/\.(pdf|zip|docx|png|jpg)$/i.test(file.name) || file.size > 10 * 1024 * 1024) {
+    throw new Error("Attach a supported file up to 10 MB.");
+  }
+  const body = new FormData();
+  body.append("file", file);
+  const result = await request(`/student/project-tasks/${encodeURIComponent(id)}/submission`, {
+    method: "POST",
+    body,
+  });
+  return result.task;
 }
 export async function requestLeave(leave, actor) {
   await wait(); if (actor?.role !== "student") throw new Error("Only students can request leave.");
@@ -357,46 +411,22 @@ export async function listStudents(actor, filters = {}) {
     throw new Error("Only instructors can view their student roster.");
   }
 
-  const params = new URLSearchParams({
-    status: filters.status || "pending",
-    page: String(filters.page || 1),
-    limit: String(filters.limit || 100),
-  });
-
+  const params = new URLSearchParams({ status: filters.status || "pending" });
   if (filters.search?.trim()) {
     params.set("search", filters.search.trim());
   }
 
-  const result = await request(
-    `/instructor/students?${params.toString()}`
-  );
-
-  console.log(
-    "RAW INSTRUCTOR STUDENTS RESPONSE:",
-    JSON.stringify(result, null, 2)
-  );
-
-  const items = Array.isArray(result)
-    ? result
-    : result?.items ?? result?.data?.items ?? [];
+  const items = await requestAllPages(`/instructor/students?${params.toString()}`);
 
   return items.map((item) => ({
     id: item.studentId ?? item.student_id,
-    student_id: item.studentId ?? item.student_id,
-
     applicationId: item.applicationId ?? item.application_id,
-
     name: item.fullName ?? item.full_name ?? "",
-    fullName: item.fullName ?? item.full_name ?? "",
-
     email: item.email ?? "",
     contactNumber: item.contactNumber ?? item.contact_number ?? "",
-
     domainId: item.domainId ?? item.domain_id,
     domain: item.domainName ?? item.domain_name ?? "",
-
     role: "student",
-
     status:
       item.status === "selected"
         ? (item.accessStatus ?? item.access_status) === "blocked"
@@ -406,8 +436,8 @@ export async function listStudents(actor, filters = {}) {
 
     applicationStatus: item.status,
     accessStatus: item.accessStatus ?? item.access_status,
-
     appliedAt: item.appliedAt ?? item.applied_at,
+    requestedAt: item.appliedAt ?? item.applied_at,
     decidedAt: item.decidedAt ?? item.decided_at,
   }));
 }
@@ -550,14 +580,110 @@ export async function setInstructorStatus(id, status, actor) {
 export async function getStatusHistory(actor) { await wait(); if(actor?.role!=="manager")throw new Error("Only managers can view cross-domain status history."); return readMock().history; }
 export async function getMonthlyStatus(actor,month) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view monthly status.");const data=readMock();const months=Array.from({length:4},(_,i)=>{const date=new Date();date.setDate(1);date.setMonth(date.getMonth()-(3-i));return date.toISOString().slice(0,7);});const selected=month||months.at(-1);return {months,selected,domains:domains.map((domain)=>{const counts={enrolled:0,rejected:0,blocked:0};for(const student of data.students.filter((s)=>s.domain===domain)){const events=data.history.filter((h)=>h.entityId===student.id&&h.type==="student-status"&&h.timestamp.slice(0,7)<=selected).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));const status=events.at(-1)?.to||student.status;if(counts[status]!=null)counts[status]++;}return {domain,...counts};})}; }
 export async function getMissedDeadlineFeed(actor,domain="All") { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view the cross-domain deadline feed.");return readMock().tasks.filter((task)=>task.status!=="submitted"&&task.deadline<new Date().toISOString().slice(0,10)&&(domain==="All"||task.domain===domain)).map((task)=>({...task,studentName:task.studentName||readMock().students.find((s)=>s.id===task.studentId)?.name||"Student"})).sort((a,b)=>a.deadline.localeCompare(b.deadline)); }
-export async function getStudentDetails(id, actor) {
-  await wait(); if (actor?.role !== "instructor") throw new Error("Only instructors can view student details.");
-  const data = readMock(); const student = data.students.find((item) => item.id === id);
-  if (!student || student.domain !== actor.domain) throw new Error("Student is outside your domain.");
-  return { ...student, tasks: data.tasks.filter((task) => task.studentId === id), updates: data.updates.filter((item) => item.studentId === id), leaves: data.leaves.filter((item) => item.studentId === id) };
+export async function getInstructorDashboard(actor) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can view their dashboard.");
+  }
+  return request("/instructor/dashboard");
 }
-export async function listDomainTasks(actor) { await wait(); if (actor?.role !== "instructor") throw new Error("Only instructors can view domain tasks."); return readMock().tasks.filter((task) => task.domain === actor.domain && readMock().students.some((student) => student.id === task.studentId && student.status === "enrolled")); }
-export async function getInstructorReport(actor) { await wait(); if(actor?.role!=="instructor")throw new Error("Only instructors can view their student report.");const data=readMock();const students=data.students.filter((s)=>s.domain===actor.domain);return students.map((student)=>{const tasks=data.tasks.filter((task)=>task.studentId===student.id);const updates=data.updates.filter((update)=>update.studentId===student.id);const upcoming=tasks.filter((task)=>task.status!=="submitted").sort((a,b)=>a.deadline.localeCompare(b.deadline))[0];return {...student,tasksTotal:tasks.length,tasksSubmitted:tasks.filter((task)=>task.status==="submitted").length,nextDeadline:upcoming?.deadline||"â€”",lastUpdate:updates.sort((a,b)=>b.timestamp.localeCompare(a.timestamp))[0]?.date||"â€”",missedDeadlines:tasks.filter((task)=>task.status!=="submitted"&&task.deadline<new Date().toISOString().slice(0,10)).length,leaveDays:data.leaves.filter((item)=>item.studentId===student.id).reduce((total,item)=>total+Math.max(1,Math.ceil((new Date(item.to)-new Date(item.from))/86400000)+1),0),tasks};}); }
+
+export async function getStudentDetails(id, actor) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can view student details.");
+  }
+  const result = await request(`/instructor/students/${encodeURIComponent(id)}`);
+  return result.student;
+}
+
+export async function listDomainTasks(actor) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can view their assigned tasks.");
+  }
+  const tasks = await requestAllPages("/tasks");
+  return tasks.map((task) => ({
+    ...task,
+    domain: task.domainName ?? "",
+    studentCount: Number(task.studentsExpected || 0),
+    submissionCount: Number(task.studentsSubmitted || 0),
+  }));
+}
+
+export async function getInstructorReport(actor) {
+  await wait();
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can view their student report.");
+  }
+  const data = readMock();
+  const students = data.students.filter((student) => student.domain === actor.domain);
+  return students.map((student) => {
+    const tasks = data.tasks.filter((task) => task.studentId === student.id);
+    const updates = data.updates.filter((update) => update.studentId === student.id);
+    const upcoming = tasks
+      .filter((task) => task.status !== "submitted")
+      .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+    return {
+      ...student,
+      tasksTotal: tasks.length,
+      tasksSubmitted: tasks.filter((task) => task.status === "submitted").length,
+      nextDeadline: upcoming?.deadline || "—",
+      lastUpdate: updates.sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0]?.date || "—",
+      missedDeadlines: tasks.filter(
+        (task) => task.status !== "submitted" && task.deadline < new Date().toISOString().slice(0, 10)
+      ).length,
+      leaveDays: data.leaves
+        .filter((item) => item.studentId === student.id)
+        .reduce(
+          (total, item) =>
+            total + Math.max(1, Math.ceil((new Date(item.to) - new Date(item.from)) / 86400000) + 1),
+          0
+        ),
+      tasks,
+    };
+  });
+}
+
+export async function listInstructorSubmissions(taskId, actor) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can view submissions for their tasks.");
+  }
+  return requestAllPages(`/tasks/${encodeURIComponent(taskId)}/submissions`);
+}
+
+export async function createInstructorTask(task, actor) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can create assigned tasks.");
+  }
+  const result = await request("/tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      title: task.title,
+      description: task.description,
+      instructions: task.instructions || undefined,
+      deadline: task.deadline,
+      maxMarks: task.maxMarks,
+      ...(task.domainId ? { domainId: task.domainId } : {}),
+    }),
+  });
+  return result.task;
+}
+
+export async function reviewTaskSubmission(submissionId, feedback, actor) {
+  if (actor?.role !== "instructor") {
+    throw new Error("Only instructors can review task submissions.");
+  }
+  const result = await request(
+    `/tasks/submissions/${encodeURIComponent(submissionId)}/feedback`,
+    {
+      method: "PUT",
+      body: JSON.stringify(feedback),
+    }
+  );
+  return result.feedback;
+}
+
+export function getSubmissionFileUrl(submissionId) {
+  return `${API_BASE}/tasks/submissions/${encodeURIComponent(submissionId)}/file`;
+}
 export async function getManagerInstructorReports(actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor reports.");const data=readMock();return data.instructors.map((instructor)=>{const students=data.students.filter((s)=>s.domain===instructor.domain);const ids=new Set(students.map((s)=>s.id));const tasks=data.tasks.filter((t)=>ids.has(t.studentId));const submitted=tasks.filter((t)=>t.status==="submitted");const terminal=students.filter((s)=>["enrolled","rejected","blocked"].includes(s.status));const changes=data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status"&&h.from==="pending");const avgResponse=changes.length?Math.round(changes.reduce((total,h)=>{const request=data.history.find((r)=>r.entityId===h.entityId&&r.to==="pending");return total+(request?new Date(h.timestamp)-new Date(request.timestamp):0);},0)/changes.length/3600000):0;return {...instructor,studentsCount:students.length,enrollmentRate:terminal.length?Math.round(students.filter((s)=>s.status==="enrolled").length/terminal.length*100):0,onTimeRate:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0,avgResponseHours:avgResponse};}); }
 export async function getInstructorStudents(instructorId,actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor performance.");const data=readMock();const instructor=data.instructors.find((i)=>i.id===instructorId);if(!instructor)throw new Error("Instructor not found.");const students=data.students.filter((s)=>s.domain===instructor.domain);return {instructor,students:students.map((student)=>{const tasks=data.tasks.filter((t)=>t.studentId===student.id);const submitted=tasks.filter((t)=>t.status==="submitted");return {...student,tasksTotal:tasks.length,deadlineCompliance:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0};}),history:data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status")}; }
 export async function runChecks(actor) {

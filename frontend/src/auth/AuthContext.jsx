@@ -81,28 +81,35 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let alive = true;
 
-    async function restoreSession() {
-      try {
-        const current = await db.getUser();
+    
+async function restoreSession() {
+  try {
+    const current = await db.getUser();
 
-        if (!alive) return;
+    if (!alive) return;
 
-        if (current) {
-          setUser(current);
-          saveUser(current, Boolean(localStorage.getItem("synapse.session")));
-        } else if (previewUserForPath()) {
-          setUser(previewUserForPath());
-        } else {
-          localStorage.removeItem("synapse.session");
-          sessionStorage.removeItem("synapse.session");
-          setUser(null);
-        }
-      } catch {
-        // Keep the existing screen usable if the API is temporarily offline.
-      } finally {
-        if (alive) setAuthLoading(false);
-      }
+    if (current) {
+      setUser(current);
+      saveUser(
+        current,
+        Boolean(localStorage.getItem("synapse.session"))
+      );
+    } else {
+      localStorage.removeItem("synapse.session");
+      sessionStorage.removeItem("synapse.session");
+      setUser(null);
     }
+  } catch (error) {
+    if (!alive) return;
+
+    console.error("Session restoration failed:", error);
+    setUser(null);
+    localStorage.removeItem("synapse.session");
+    sessionStorage.removeItem("synapse.session");
+  } finally {
+    if (alive) setAuthLoading(false);
+  }
+}
 
     restoreSession();
 

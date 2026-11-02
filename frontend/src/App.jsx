@@ -50,10 +50,10 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/preview" element={<PreviewPage />} />
-      <Route path="/student" element={<ProtectedRoute role="student" preview><StudentDashboard /></ProtectedRoute>} />
-      <Route path="/instructor" element={<ProtectedRoute role="instructor" preview><InstructorDashboard /></ProtectedRoute>} />
-      <Route path="/manager/instructors/:id" element={<ProtectedRoute role="manager"><InstructorPerformance /></ProtectedRoute>} />
-      <Route path="/manager" element={<ProtectedRoute role="manager" preview><ManagerLayout /></ProtectedRoute>}>
+      <Route path="/student" element={<ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>} />
+      <Route path="/instructor" element={<ProtectedRoute role="instructor"><InstructorDashboard /></ProtectedRoute>} />
+      <Route path="/manager" element={<ProtectedRoute role="manager"><ManagerLayout /></ProtectedRoute>}>
+      
         <Route index element={<Overview />} />
         <Route path="reports" element={<Reports />} />
         <Route path="applications" element={<Applications />} />
