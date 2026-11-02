@@ -60,6 +60,7 @@ export default function App() {
         <Route path="students" element={<Students />} />
         <Route path="settings" element={<Settings />} />
       </Route>
+      <Route path="/manager" element={<ProtectedRoute role="manager" preview><ManagerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<Navigate to="/manager" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
