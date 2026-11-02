@@ -31,6 +31,12 @@ describe('task creation', () => {
     const res = await request(app).post('/api/tasks').set(auth(instr.token)).send({ title: 'Build a page', description: 'HTML + CSS', deadline, maxMarks: 10 });
     expect(res.status).toBe(201);
     openTask = res.body.data.task;
+    expect(openTask).toMatchObject({ instructorId: instr.user.id, maxMarks: 10 });
+
+    const ownTasks = await request(app).get('/api/tasks').set(auth(instr.token));
+    const otherTasks = await request(app).get('/api/tasks').set(auth(otherInstr.token));
+    expect(ownTasks.body.data.items.map((task) => task.id)).toContain(openTask.id);
+    expect(otherTasks.body.data.items.map((task) => task.id)).not.toContain(openTask.id);
 
     const past = await request(app).post('/api/tasks').set(auth(instr.token)).send({ title: 'x', description: 'y', deadline: new Date(Date.now() - 1000).toISOString() });
     expect(past.status).toBe(422);
@@ -231,6 +237,8 @@ describe('review, feedback and privacy', () => {
     expect(res.body.data.items.every((s) => s.studentId === s2.id)).toBe(true);
     const all = await request(app).get(`/api/tasks/${openTask.id}/submissions`).set(auth(instr.token));
     expect(all.body.data.pagination.total).toBe(2);
+    const otherInstructor = await request(app).get(`/api/tasks/${openTask.id}/submissions`).set(auth(otherInstr.token));
+    expect(otherInstructor.body.data.pagination.total).toBe(0);
   });
 });
 

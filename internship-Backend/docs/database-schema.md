@@ -61,4 +61,4 @@ Beyond primary keys and the unique constraints above: `users(role, account_statu
 
 ## Migrations
 
-Files in `src/db/migrations` run in filename order, once each, each inside a transaction, tracked with a checksum. Add a new numbered migration for changes; never edit an applied file. Nothing in the migration system drops or truncates data.
+Files in `src/db/migrations` run in filename order, once each, each inside a transaction, tracked with a checksum. Add a new numbered migration for changes; never edit an applied file. Migration `004_restore_classes_attendance.sql` restores the original classes and attendance schema if either table is missing. Nothing in the migration system drops or truncates data.
