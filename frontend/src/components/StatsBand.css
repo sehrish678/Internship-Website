@@ -20,7 +20,7 @@
 }
 .sb-bg i { position: absolute; border-radius: 50%; filter: blur(90px); }
 .sb-bg i:nth-child(1) { width: 460px; height: 460px; left: -120px; top: -140px; background: #a855f7; opacity: 0.26; animation: sb-a 18s ease-in-out infinite alternate; }
-.sb-bg i:nth-child(2) { width: 520px; height: 340px; left: 32%; bottom: -200px; background: #ff6a00; opacity: 0.24; animation: sb-b 22s ease-in-out infinite alternate; }
+.sb-bg i:nth-child(2) { width: 520px; height: 340px; left: 32%; bottom: -200px; background: #0147a3; opacity: 0.24; animation: sb-b 22s ease-in-out infinite alternate; }
 .sb-bg i:nth-child(3) { width: 440px; height: 440px; right: -120px; top: -80px; background: #22d3ee; opacity: 0.2; animation: sb-c 20s ease-in-out infinite alternate; }
 @keyframes sb-a { to { transform: translate(140px, 70px) scale(1.15); } }
 @keyframes sb-b { to { transform: translate(-160px, -40px) scale(1.2); } }
@@ -30,7 +30,7 @@
 .sb-list { position: relative; z-index: 1; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
 
 .sb-card {
-  --c: #ff7a1a;
+  --c: #5aa2fa;
   position: relative; overflow: hidden; padding: 26px 26px 24px; border-radius: 20px;
   background:
     radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--c) 18%, transparent), transparent 62%),

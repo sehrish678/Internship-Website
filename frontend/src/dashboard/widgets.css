@@ -7,17 +7,17 @@
 .dw-card {
   position: relative; min-width: 0; min-height: 170px; padding: 22px; scroll-margin-top: 20px;
   overflow: hidden; border-radius: 22px;
-  background: radial-gradient(circle at 0% 0%, rgba(255, 139, 43, 0.28), transparent 34%), linear-gradient(135deg, rgba(55, 39, 43, 0.98), rgba(30, 32, 54, 0.98) 62%, rgba(35, 34, 57, 0.98));
-  border: 1px solid rgba(144, 130, 178, 0.28);
+  background: radial-gradient(circle at 0% 0%, rgba(1, 71, 163, 0.35), transparent 34%), linear-gradient(135deg, rgba(29, 45, 77, 0.98), rgba(23, 38, 67, 0.98) 62%, rgba(28, 43, 73, 0.98));
+  border: 1px solid rgba(124, 163, 220, 0.28);
   box-shadow: 0 18px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.dw-card:hover { transform: translateY(-3px); border-color: rgba(255, 157, 62, 0.42); box-shadow: 0 22px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.dw-card:hover { transform: translateY(-3px); border-color: rgba(90, 162, 250, 0.6); box-shadow: 0 22px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
 .dw-card > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-.dw-card h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ffc46a; }
+.dw-card h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5aa2fa; }
 
 /* ----- Stat cards ----- */
-.dw-stat { --c: #ff922b; display: flex; align-items: center; gap: 16px; min-height: 142px; padding: 22px; border-radius: 22px; background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--c) 34%, transparent), transparent 38%), linear-gradient(135deg, #392d35, #252536 72%); border: 1px solid rgba(144, 130, 178, 0.28); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.dw-stat { --c: #5aa2fa; display: flex; align-items: center; gap: 16px; min-height: 142px; padding: 22px; border-radius: 22px; background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--c) 34%, transparent), transparent 38%), linear-gradient(135deg, #21365d, #182945 72%); border: 1px solid rgba(124, 163, 220, 0.28); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08); transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
 .dw-stat:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 65%, #a482b4); box-shadow: 0 22px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
 .dw-stat-ic { width: 48px; height: 48px; display: grid; place-items: center; flex: 0 0 48px; border-radius: 14px; font-size: 22px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 8px 20px color-mix(in srgb, var(--c) 28%, transparent); }
 .dw-stat strong { display: block; font-family: var(--font-display, "Sora", sans-serif); font-size: clamp(26px, 2.4vw, 36px); line-height: 1.1; color: #fff5ec; }
@@ -25,7 +25,7 @@
 
 /* ----- Progress bars ----- */
 .dw-row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; color: var(--ink); }
-.dw-bar { height: 9px; border-radius: 6px; background: #e9ecfa; overflow: hidden; }
+.dw-bar { height: 9px; border-radius: 6px; background: rgba(146, 181, 232, .2); overflow: hidden; }
 .dw-bar i { display: block; height: 100%; width: var(--w); border-radius: 6px; animation: dw-fill 1s ease both; }
 .dw-row b { text-align: right; font-size: 13px; }
 @keyframes dw-fill { from { width: 0; } }
@@ -35,7 +35,7 @@
 .dw-ring small { color: var(--muted); }
 
 /* ----- Leaderboard ----- */
-.dw-lb { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0f2fc; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.dw-lb { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(146, 181, 232, .16); font-size: 14px; color: var(--ink); white-space: nowrap; }
 .dw-lb:last-child { border-bottom: none; }
 .dw-lb em { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #e9ecfa; font-style: normal; font-size: 11px; font-weight: 700; }
 .dw-lb em.r1 { background: #fbbf24; } .dw-lb em.r2 { background: #cbd5e1; } .dw-lb em.r3 { background: #f0a56b; }
@@ -44,7 +44,7 @@
 
 /* ----- Activity ----- */
 .dw-act { list-style: none; }
-.dw-act li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 10px 18px; border-bottom: 1px solid #f0f2fc; font-size: 14px; color: var(--ink); }
+.dw-act li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 10px 18px; border-bottom: 1px solid rgba(146, 181, 232, .16); font-size: 14px; color: var(--ink); }
 .dw-act li:last-child { border-bottom: none; }
 .dw-act li::before { content: ""; position: absolute; left: 0; top: 1.05em; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #06b6d4); }
 .dw-act small { color: var(--muted); white-space: nowrap; }
@@ -65,8 +65,8 @@
 /* ----- Tables, badges, switch ----- */
 .dw-table-wrap { overflow-x: auto; }
 .dw-table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--ink); }
-.dw-table th { padding: 10px 12px; text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid #e9ecfa; }
-.dw-table td { padding: 12px; border-bottom: 1px solid #f0f2fc; white-space: nowrap; }
+.dw-table th { padding: 10px 12px; text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #aebfe0; border-bottom: 1px solid rgba(146, 181, 232, .2); }
+.dw-table td { padding: 12px; border-bottom: 1px solid rgba(146, 181, 232, .14); white-space: nowrap; }
 .dw-mini { display: inline-block; width: 90px; height: 7px; margin-right: 8px; border-radius: 5px; background: #e9ecfa; vertical-align: middle; overflow: hidden; }
 .dw-mini i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #6366f1, #06b6d4); }
 

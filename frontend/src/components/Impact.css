@@ -3,7 +3,7 @@
   position: relative; overflow: hidden; padding: 96px 0; color: #f5f8fc;
   background:
     radial-gradient(ellipse at 12% 40%, rgba(168, 85, 247, 0.10), transparent 50%),
-    radial-gradient(ellipse at 90% 70%, rgba(255, 106, 0, 0.09), transparent 46%),
+    radial-gradient(ellipse at 90% 70%, rgba(90, 162, 250, 0.09), transparent 46%),
     #08090d;
 }
 .impact .hero-bg { opacity: 0.8; }
@@ -13,13 +13,13 @@
 .im-head { max-width: 720px; margin-bottom: 52px; }
 .im-kicker { display: block; margin-bottom: 22px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: 0.16em; text-transform: uppercase; color: #aaa5b2; }
 .im-head h2 { font-family: "Inter", sans-serif; font-weight: 300; font-size: clamp(32px, 4vw, 54px); line-height: 1.08; letter-spacing: -0.04em; color: #f5f8fc; }
-.im-head h2 em { font-style: normal; background: linear-gradient(95deg, #ff6a00, #ff4d6d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.im-head h2 em { font-style: normal; background: linear-gradient(95deg, #5aa2fa, #0147a3); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .im-head p { margin-top: 16px; max-width: 540px; font-size: 15.5px; line-height: 1.75; color: #aaa5b2; }
 
 /* ----- Panels: thin gradient border + faint two-colour glow ----- */
 .im-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; }
 .im-panel {
-  --g1: #ff6a00; --g2: #ff4d6d;
+  --g1: #5aa2fa; --g2: #0147a3;
   position: relative; padding: 30px; border-radius: 24px;
   background: linear-gradient(160deg, rgba(15, 16, 23, 0.92), rgba(8, 9, 13, 0.95));
   backdrop-filter: blur(8px);
@@ -46,14 +46,14 @@
 .im-top p { margin-top: 5px; font-size: 14px; color: #908b98; }
 .im-pill {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 50px;
-  font: 600 12px/1 "Inter", sans-serif; color: #ffb020; background: rgba(255, 106, 0, 0.12); border: 1px solid rgba(255, 106, 0, 0.35);
+  font: 600 12px/1 "Inter", sans-serif; color: #5aa2fa; background: rgba(90, 162, 250, 0.12); border: 1px solid rgba(90, 162, 250, 0.35);
 }
-.im-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ff6a00; animation: im-blink 1.8s ease-in-out infinite; }
+.im-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #5aa2fa; animation: im-blink 1.8s ease-in-out infinite; }
 @keyframes im-blink { 50% { opacity: 0.25; } }
 
 /* ================= Line chart ================= */
 .im-plot { position: relative; border-radius: 12px; outline: none; cursor: crosshair; touch-action: pan-y; }
-.im-plot:focus-visible { outline: 2px solid rgba(255, 106, 0, 0.7); outline-offset: 6px; }
+.im-plot:focus-visible { outline: 2px solid rgba(90, 162, 250, 0.7); outline-offset: 6px; }
 .im-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 .im-xl { transition: fill 0.2s; }
@@ -90,12 +90,12 @@
   position: absolute; top: 0; z-index: 3; min-width: 176px; padding: 12px 14px; pointer-events: none;
   transform: translateX(-50%); border-radius: 12px;
   background: rgba(14, 15, 22, 0.95); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px -8px rgba(255, 106, 0, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px -8px rgba(90, 162, 250, 0.45);
   transition: left 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   animation: im-tip-in 0.2s ease;
 }
 @keyframes im-tip-in { from { opacity: 0; translate: 0 6px; } }
-.im-tip b { display: block; margin-bottom: 8px; font: 600 11px/1 var(--font-mono, monospace); letter-spacing: 0.14em; color: #ff8a3d; }
+.im-tip b { display: block; margin-bottom: 8px; font: 600 11px/1 var(--font-mono, monospace); letter-spacing: 0.14em; color: #5aa2fa; }
 .im-tip-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: #cfcad8; }
 .im-tip-row i { width: 8px; height: 8px; border-radius: 50%; }
 .im-tip-row strong { margin-left: auto; color: #fff; }
@@ -152,7 +152,7 @@
 }
 /* ================= ONE BIG CARD ================= */
 .im-card {
-  --g1: #ff6a00;   /* change these two colours to recolour the whole card */
+  --g1: #5aa2fa;   /* change these two colours to recolour the whole card */
   --g2: #a78bfa;
   position: relative; isolation: isolate;
   padding: 52px 48px 48px; border-radius: 32px;

@@ -2,15 +2,15 @@
 :root {
   --ink: #f5f0e8;
   --muted: #aaa5b2;
-  --bg: #08090d;
-  --card: #121119;
+  --bg: #040404;
+  --card: #090e18;
   --line: rgba(245,240,232,.12);
-  --night: #08090d;
-  --primary: #ff6a00;
-  --primary-dark: #ff8a00;
+  --night: #040404;
+  --primary: #5aa2fa;
+  --primary-dark: #0147a3;
   --soft: #191620;
-  --accent: #ffb000;
-  --rose: #ff4d6d;
+  --accent: #5aa2fa;
+  --rose: #0147a3;
   --font-mono: "IBM Plex Mono", monospace;
 
   --c-science: #17141d;
@@ -27,15 +27,15 @@
 .home-page {
   --ink: #f3f7fc;
   --muted: #aab8ca;
-  --bg: #071426;
-  --card: #0d2038;
+  --bg: #040404;
+  --card: #090e18;
   --line: #233750;
   --night: #071426;
-  --primary: #36c5df;
-  --primary-dark: #21a9c3;
+  --primary: #5aa2fa;
+  --primary-dark: #0147a3;
   --soft: #122944;
-  --accent: #58cfe4;
-  --rose: #58cfe4;
+  --accent: #5aa2fa;
+  --rose: #0147a3;
   --c-science: #122944;
   --c-tech: #173450;
   --c-eng: #1a3a55;

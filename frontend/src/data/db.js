@@ -1,4 +1,4 @@
-﻿
+
 import { WORKING_DAYS } from "../config";
 
 const API_BASE = (
@@ -566,4 +566,417 @@ export async function runChecks(actor) {
   if(actor?.role==="instructor"&&WORKING_DAYS.includes(now.getDay()))for(const student of target.filter((s)=>s.status==="enrolled")){const updated=data.updates.some((u)=>u.studentId===student.id&&u.date===day);const excused=data.leaves.some((l)=>l.studentId===student.id&&l.from<=day&&l.to>=day);const id=`absent-${student.id}-${day}`;if(!updated&&!excused&&!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"absence",studentId:student.id,domain:student.domain,title:"No daily update or leave",body:`${student.name} has no update recorded today.`,createdAt:new Date().toISOString(),read:false});}
   if(actor?.role==="manager")for(const student of data.students.filter((s)=>s.status==="pending"&&Date.now()-new Date(s.requestedAt).getTime()>14*86400000)){const id=`waiting-${student.id}`;if(!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"request-waiting",studentId:student.id,domain:student.domain,instructorId:data.instructors.find((i)=>i.domain===student.domain)?.id,title:"Student request waiting",body:`${student.name}'s request in ${student.domain} has been pending for over two weeks.`,createdAt:new Date().toISOString(),read:false});}
   writeMock(data);return data.notifications;
+}
+
+
+// ============================================================
+// CHAT — MOCK data layer (all MOCK, stored in localStorage)
+// ============================================================
+// Rules enforced in the data layer (not just UI):
+// - Only instructor↔student of the SAME domain.
+// - Instructors can only message ENROLLED students.
+// - Students can only message ACTIVE instructors of their domain.
+// - Pending / rejected / blocked participants cannot send or receive.
+// - Managers cannot access chat (CHAT_MANAGER_CAN_READ = false).
+
+const CHAT_KEY = "synapse.chat.mock.v1";
+const chatWait = () => new Promise((r) => setTimeout(r, 80));
+
+// ── Seed conversations ──────────────────────────────────────
+const SEED_THREADS = (() => {
+  const now = Date.now();
+  const d = (ms) => new Date(now - ms).toISOString();
+  return [
+    // Thread 1 – "Web Development" instructor ↔ Learner 02 (enrolled)
+    // This is an absence-inquiry thread (Learner 02 is enrolled & status lets them chat)
+    {
+      id: "thread-wd-01",
+      instructorId: "mock-instructor-1",
+      studentId: "mock-student-02",
+      domain: "Web Development",
+      messages: [
+        {
+          id: "msg-wd-01-a",
+          fromId: "mock-instructor-1",
+          toId: "mock-student-02",
+          text: "I noticed no update from you on " + new Date(now - 86400000).toISOString().slice(0, 10) + ". Is everything okay? Please share a reason or request leave.",
+          kind: "absence",
+          timestamp: d(86400000 * 1.5),
+          seenAt: d(86400000 * 1.2),
+        },
+        // Student has NOT replied yet — intentionally left open
+      ],
+      unreadForStudent: 1,
+      unreadForInstructor: 0,
+    },
+    // Thread 2 – "Game Development" instructor ↔ Learner 06 (enrolled)
+    {
+      id: "thread-gd-01",
+      instructorId: "mock-instructor-2",
+      studentId: "mock-student-06",
+      domain: "Game Development",
+      messages: [
+        {
+          id: "msg-gd-01-a",
+          fromId: "mock-instructor-2",
+          toId: "mock-student-06",
+          text: "Hi! How is the Game Dev project going? Need any clarification on the requirements?",
+          kind: "normal",
+          timestamp: d(86400000 * 3),
+          seenAt: d(86400000 * 2.8),
+        },
+        {
+          id: "msg-gd-01-b",
+          fromId: "mock-student-06",
+          toId: "mock-instructor-2",
+          text: "Going well! I am stuck on the collision detection part though. Could you point me to some resources?",
+          kind: "normal",
+          timestamp: d(86400000 * 2.7),
+          seenAt: d(86400000 * 2.5),
+        },
+        {
+          id: "msg-gd-01-c",
+          fromId: "mock-instructor-2",
+          toId: "mock-student-06",
+          text: "Sure — check the Unity docs on Physics.OverlapSphere. Happy to do a quick call too if that helps.",
+          kind: "normal",
+          timestamp: d(86400000 * 2.4),
+          seenAt: null,
+        },
+      ],
+      unreadForStudent: 1,
+      unreadForInstructor: 0,
+    },
+    // Thread 3 – "AI Agents" instructor ↔ Learner 10 (enrolled) — unread for instructor
+    {
+      id: "thread-ai-01",
+      instructorId: "mock-instructor-3",
+      studentId: "mock-student-10",
+      domain: "AI Agents",
+      messages: [
+        {
+          id: "msg-ai-01-a",
+          fromId: "mock-student-10",
+          toId: "mock-instructor-3",
+          text: "Hello! I missed yesterday's daily update because I was unwell. Should I submit a leave request?",
+          kind: "normal",
+          timestamp: d(3600000 * 5),
+          seenAt: null,
+        },
+      ],
+      unreadForStudent: 0,
+      unreadForInstructor: 1,
+    },
+    // Thread 4 – "Artificial Intelligence" instructor ↔ Learner 14 (enrolled)
+    {
+      id: "thread-artai-01",
+      instructorId: "mock-instructor-4",
+      studentId: "mock-student-14",
+      domain: "Artificial Intelligence",
+      messages: [
+        {
+          id: "msg-artai-01-a",
+          fromId: "mock-instructor-4",
+          toId: "mock-student-14",
+          text: "Your last submission was excellent! Keep it up. The deadline for the next milestone is coming up next week.",
+          kind: "normal",
+          timestamp: d(86400000 * 5),
+          seenAt: d(86400000 * 4.8),
+        },
+        {
+          id: "msg-artai-01-b",
+          fromId: "mock-student-14",
+          toId: "mock-instructor-4",
+          text: "Thank you! I already started working on it. Will submit well before the deadline.",
+          kind: "normal",
+          timestamp: d(86400000 * 4.6),
+          seenAt: d(86400000 * 4.4),
+        },
+      ],
+      unreadForStudent: 0,
+      unreadForInstructor: 0,
+    },
+  ];
+})();
+
+function readChat() {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    if (!raw) { writeChat(SEED_THREADS); return structuredClone(SEED_THREADS); }
+    const saved = JSON.parse(raw);
+    // Merge: keep seed threads, append any new ones
+    const seedIds = new Set(SEED_THREADS.map((t) => t.id));
+    return [
+      ...SEED_THREADS.map((seed) => {
+        const found = saved.find((t) => t.id === seed.id);
+        if (!found) return seed;
+        // merge messages: seed messages + any new user messages
+        const seedMsgIds = new Set(seed.messages.map((m) => m.id));
+        return {
+          ...seed,
+          ...found,
+          messages: [
+            ...seed.messages,
+            ...(found.messages || []).filter((m) => !seedMsgIds.has(m.id)),
+          ],
+        };
+      }),
+      ...(saved.filter((t) => !seedIds.has(t.id))),
+    ];
+  } catch { return structuredClone(SEED_THREADS); }
+}
+function writeChat(threads) { localStorage.setItem(CHAT_KEY, JSON.stringify(threads)); }
+
+/** Validate that `actor` can chat with `otherUserId` and return {thread,other,instructor,student} */
+function resolveThread(chatData, actor, otherUserId) {
+  if (!actor) throw new Error("You must be signed in to use chat.");
+  if (actor.role === "manager") throw new Error("Managers do not have access to the chat.");
+  if (actor.status === "blocked" || actor.status === "pending" || actor.status === "rejected") {
+    throw new Error("Your account does not have permission to send messages.");
+  }
+
+  const mockData = readMock();
+
+  let instructorId, studentId, domain;
+  if (actor.role === "instructor") {
+    instructorId = actor.id;
+    studentId = otherUserId;
+    domain = actor.domain;
+  } else {
+    // student
+    instructorId = otherUserId;
+    studentId = actor.id;
+    const instructor = mockData.instructors.find((i) => i.id === otherUserId);
+    if (!instructor) throw new Error("Instructor not found.");
+    domain = instructor.domain;
+  }
+
+  // Domain check
+  const instructor = mockData.instructors.find((i) => i.id === instructorId);
+  const student = mockData.students.find((s) => s.id === studentId);
+
+  if (!instructor) throw new Error("Instructor not found.");
+  if (!student) throw new Error("Student not found.");
+
+  if (instructor.domain !== student.domain) {
+    throw new Error("You can only message someone in your own domain.");
+  }
+  if (actor.role === "instructor" && actor.domain !== instructor.domain) {
+    throw new Error("You can only message students in your domain.");
+  }
+  if (actor.role === "student" && actor.domain && actor.domain !== instructor.domain) {
+    throw new Error("You can only message the instructor of your domain.");
+  }
+
+  // Status checks
+  if (instructor.status !== "active") {
+    throw new Error("The instructor account is not currently active.");
+  }
+  if (student.status !== "enrolled") {
+    throw new Error("Only enrolled students can participate in chat.");
+  }
+
+  const thread = chatData.find(
+    (t) => t.instructorId === instructorId && t.studentId === studentId
+  );
+
+  return { thread, instructor, student, instructorId, studentId, domain };
+}
+
+/**
+ * List all chat threads for the current user (instructor or student).
+ * Returns threads sorted by latest message desc.
+ */
+export async function listThreads(actor) {
+  await chatWait();
+  if (!actor) throw new Error("Not signed in.");
+  if (actor.role === "manager") throw new Error("Managers do not have access to chat.");
+
+  const chatData = readChat();
+  const mockData = readMock();
+
+  const threads = chatData.filter((t) =>
+    actor.role === "instructor"
+      ? t.instructorId === actor.id
+      : t.studentId === actor.id
+  );
+
+  return threads
+    .map((t) => {
+      const last = t.messages[t.messages.length - 1] || null;
+      const unread = actor.role === "instructor" ? t.unreadForInstructor : t.unreadForStudent;
+      const otherId = actor.role === "instructor" ? t.studentId : t.instructorId;
+      const otherUser =
+        actor.role === "instructor"
+          ? mockData.students.find((s) => s.id === t.studentId)
+          : mockData.instructors.find((i) => i.id === t.instructorId);
+      const student = mockData.students.find((s) => s.id === t.studentId);
+      // Risk flags for instructor view
+      const studentTasks = mockData.tasks.filter((task) => task.studentId === t.studentId);
+      const today = new Date().toISOString().slice(0, 10);
+      const missedDeadlines = studentTasks.filter((task) => task.status !== "submitted" && task.deadline < today).length;
+      const lastDailyUpdate = mockData.updates.filter((u) => u.studentId === t.studentId).sort((a, b) => b.date.localeCompare(a.date))[0];
+      const isAbsentToday = !mockData.updates.some((u) => u.studentId === t.studentId && u.date === today) && !mockData.leaves.some((l) => l.studentId === t.studentId && l.from <= today && l.to >= today);
+
+      return {
+        threadId: t.id,
+        otherId,
+        otherName: otherUser?.name || "Unknown",
+        otherRole: actor.role === "instructor" ? "student" : "instructor",
+        domain: t.domain,
+        otherStatus: otherUser?.status || "unknown",
+        lastMessage: last ? { text: last.text, timestamp: last.timestamp, fromSelf: last.fromId === actor.id } : null,
+        unreadCount: unread,
+        // Risk flags (only relevant when actor is instructor)
+        riskFlags: actor.role === "instructor" ? {
+          missedDeadlines,
+          lastDailyUpdate: lastDailyUpdate?.date || null,
+          absentToday: isAbsentToday,
+        } : null,
+      };
+    })
+    .sort((a, b) => {
+      const ta = a.lastMessage?.timestamp || "";
+      const tb = b.lastMessage?.timestamp || "";
+      return tb.localeCompare(ta);
+    });
+}
+
+/**
+ * Get all messages between actor and otherUserId.
+ * Also marks the thread as read for actor.
+ */
+export async function getMessages(actor, otherUserId) {
+  await chatWait();
+  const chatData = readChat();
+  const { thread, student, riskFlags: _rf } = resolveThread(chatData, actor, otherUserId);
+
+  if (!thread) return { messages: [], student };
+
+  // Mark read
+  const updated = chatData.map((t) => {
+    if (t.id !== thread.id) return t;
+    return {
+      ...t,
+      unreadForInstructor: actor.role === "instructor" ? 0 : t.unreadForInstructor,
+      unreadForStudent: actor.role === "student" ? 0 : t.unreadForStudent,
+      messages: t.messages.map((m) => {
+        if (m.toId === actor.id && !m.seenAt) return { ...m, seenAt: new Date().toISOString() };
+        return m;
+      }),
+    };
+  });
+  writeChat(updated);
+
+  return {
+    messages: thread.messages,
+    student,
+  };
+}
+
+/**
+ * Send a message from actor to toUserId.
+ * `kind` is "normal" | "absence" (default "normal").
+ */
+export async function sendMessage(actor, toUserId, text, kind = "normal") {
+  await chatWait();
+
+  const trimmed = (text || "").trim();
+  if (!trimmed) throw new Error("Message cannot be empty.");
+  if (trimmed.length > 1000) throw new Error("Message must be 1000 characters or fewer.");
+
+  const chatData = readChat();
+  const { thread, instructor, student, instructorId, studentId, domain } = resolveThread(chatData, actor, toUserId);
+
+  const newMsg = {
+    id: crypto.randomUUID(),
+    fromId: actor.id,
+    toId: toUserId,
+    text: trimmed,
+    kind,
+    timestamp: new Date().toISOString(),
+    seenAt: null,
+  };
+
+  let updatedThreads;
+  if (thread) {
+    updatedThreads = chatData.map((t) => {
+      if (t.id !== thread.id) return t;
+      return {
+        ...t,
+        messages: [...t.messages, newMsg],
+        unreadForInstructor: actor.role === "student" ? t.unreadForInstructor + 1 : t.unreadForInstructor,
+        unreadForStudent: actor.role === "instructor" ? t.unreadForStudent + 1 : t.unreadForStudent,
+      };
+    });
+  } else {
+    // Create new thread
+    const newThread = {
+      id: crypto.randomUUID(),
+      instructorId,
+      studentId,
+      domain,
+      messages: [newMsg],
+      unreadForInstructor: actor.role === "student" ? 1 : 0,
+      unreadForStudent: actor.role === "instructor" ? 1 : 0,
+    };
+    updatedThreads = [...chatData, newThread];
+  }
+
+  writeChat(updatedThreads);
+
+  // Create a notification for the receiver
+  const mockData = readMock();
+  const senderName = actor.role === "instructor" ? instructor.name : student.name;
+  const notifId = `chat-msg-${newMsg.id}`;
+  if (!mockData.notifications.some((n) => n.id === notifId)) {
+    mockData.notifications.push({
+      id: notifId,
+      kind: "message",
+      studentId: studentId,
+      domain,
+      title: `New message from ${senderName}`,
+      body: trimmed.length > 60 ? trimmed.slice(0, 57) + "…" : trimmed,
+      createdAt: newMsg.timestamp,
+      read: false,
+      chatFromId: actor.id,
+      chatToId: toUserId,
+    });
+    writeMock(mockData);
+  }
+
+  return newMsg;
+}
+
+/** Mark entire thread as read for actor */
+export async function markThreadRead(actor, otherUserId) {
+  await chatWait();
+  const chatData = readChat();
+  try {
+    const { thread } = resolveThread(chatData, actor, otherUserId);
+    if (!thread) return;
+    const updated = chatData.map((t) => {
+      if (t.id !== thread.id) return t;
+      return {
+        ...t,
+        unreadForInstructor: actor.role === "instructor" ? 0 : t.unreadForInstructor,
+        unreadForStudent: actor.role === "student" ? 0 : t.unreadForStudent,
+        messages: t.messages.map((m) => {
+          if (m.toId === actor.id && !m.seenAt) return { ...m, seenAt: new Date().toISOString() };
+          return m;
+        }),
+      };
+    });
+    writeChat(updated);
+  } catch { /* silent — thread may not exist yet */ }
+}
+
+/** Total unread message count for actor */
+export async function unreadMessageCount(actor) {
+  await chatWait();
+  if (!actor || actor.role === "manager") return 0;
+  const chatData = readChat();
+  return chatData
+    .filter((t) => actor.role === "instructor" ? t.instructorId === actor.id : t.studentId === actor.id)
+    .reduce((sum, t) => sum + (actor.role === "instructor" ? t.unreadForInstructor : t.unreadForStudent), 0);
 }

@@ -16,7 +16,7 @@
   position: absolute;
   top: -1px; left: 0; right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #ff6a00, #ff4d6d, #a78bfa, #22d3ee, transparent);
+  background: linear-gradient(90deg, transparent, #0147a3, #5aa2fa, #38bdf8, #ffffff, transparent);
   opacity: 0.85;
 }
 
@@ -24,7 +24,7 @@
 
 /* each item = glass card; --c is its own accent colour */
 .trust-row li {
-  --c: #ff7a1a;
+  --c: #5aa2fa;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -38,10 +38,10 @@
   border: 1px solid rgba(255, 255, 255, 0.09);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s, background 0.3s, color 0.3s;
 }
-.trust-row li:nth-child(1) { --c: #ff7a1a; }
+.trust-row li:nth-child(1) { --c: #5aa2fa; }
 .trust-row li:nth-child(2) { --c: #22d3ee; }
 .trust-row li:nth-child(3) { --c: #a78bfa; }
-.trust-row li:nth-child(4) { --c: #ff4d6d; }
+.trust-row li:nth-child(4) { --c: #0147a3; }
 .trust-row li:nth-child(5) { --c: #fbbf24; }
 .trust-row li:nth-child(6) { --c: #2dd4bf; }
 
@@ -75,7 +75,7 @@
 .marquee-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1100px; margin: 0 auto; list-style: none; }
 
 .marquee li {
-  --c: #ff7a1a;
+  --c: #5aa2fa;
   display: inline-flex;
   align-items: center;
   gap: 9px;

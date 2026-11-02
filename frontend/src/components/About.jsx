@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { about } from "../content";
+import aiNeuralTouchVideo from "../assets/ai-neural-touch.mp4";
 import useReducedMotion from "../hooks/useReducedMotion";
 import "./About.css";
 
-// Counts from 0 up to "to" the first time it scrolls into view.
 function Counter({ to, label }) {
   const ref = useRef(null);
   const reduced = useReducedMotion();
@@ -17,7 +17,7 @@ function Counter({ to, label }) {
       const start = performance.now();
       const tick = (now) => {
         const p = Math.min((now - start) / 1400, 1);
-        setN(Math.round(to * (1 - Math.pow(1 - p, 3)))); // ease-out
+        setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
         if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -43,8 +43,25 @@ export default function About() {
           <h2>{about.title} <span className="grad">{about.gradient}</span></h2>
           {about.text.map((t) => <p key={t}>{t}</p>)}
         </div>
-        <div className="counters reveal" style={{ "--d": "0.15s" }}>
-          {about.counters.map((c) => <Counter key={c.label} {...c} />)}
+        
+        <div className="about-interactive-side reveal" style={{ "--d": "0.15s" }}>
+          <div className="about-video-card">
+            <video
+              src={aiNeuralTouchVideo}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="about-ai-video"
+            />
+            <div className="about-video-overlay">
+              <span className="about-video-tag">[ NEURAL INTELLIGENCE INTERFACE ]</span>
+              <p className="about-video-caption">Pioneering deep learning, robotics & autonomous intelligence.</p>
+            </div>
+          </div>
+          <div className="counters">
+            {about.counters.map((c) => <Counter key={c.label} {...c} />)}
+          </div>
         </div>
       </div>
     </section>

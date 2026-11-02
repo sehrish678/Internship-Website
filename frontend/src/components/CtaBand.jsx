@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiLayers, FiTool, FiZap } from "react-icons/fi";
+import globeImg from "../assets/globe.jpg";
 import "./CtaBand.css";
 
 const chips = [
@@ -10,7 +11,7 @@ const chips = [
 
 export default function CtaBand() {
   return (
-    <section className="cta atmo atmo-ember" id="get-started">
+    <section className="cta atmo atmo-blue" id="get-started">
       <div className="cta-art" aria-hidden="true">
         <span className="cta-haze" />
         <svg className="cta-lines" viewBox="0 0 1000 500" preserveAspectRatio="none">
@@ -23,30 +24,32 @@ export default function CtaBand() {
       </div>
 
       <div className="container cta-inner">
-        <div className="cta-orb" aria-hidden="true">
-          <span className="cta-globe-surface" />
-          <span className="cta-globe-grid" />
-          <span className="cta-continent cta-continent-one" />
-          <span className="cta-continent cta-continent-two" />
+        <div className="cta-copy">
+          <span className="eyebrow">Start today</span>
+          <h2>Ready to build with <em>intelligence?</em></h2>
+          <p>Explore practical AI training, workshops, and projects designed to help you get started.</p>
+          <div className="cta-actions">
+            <Link to="/login" className="btn btn-primary">Start free <FiArrowRight aria-hidden="true" /></Link>
+            <a href="#programs" className="btn btn-glass">See programs</a>
+          </div>
+          <ul className="cta-chips">
+            {chips.map(({ icon: Icon, label }) => (
+              <li key={label}><span><Icon aria-hidden="true" /></span>{label}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="cta-globe-col" aria-hidden="true">
+          <div className="cta-globe-portal">
+            <img src={globeImg} alt="Cyber Global Intelligence Network" className="cta-globe-img" />
+            <span className="cta-globe-halo" />
+            <span className="cta-globe-ring" />
+          </div>
           <span className="cta-orbit cta-orbit-one"><i /></span>
           <span className="cta-orbit cta-orbit-two"><i /></span>
           <span className="cta-node cta-node-one" />
           <span className="cta-node cta-node-two" />
-          <span className="cta-node cta-node-three" />
-          <i className="cta-flare" />
         </div>
-        <span className="eyebrow">Start today</span>
-        <h2>Ready to build with <em>intelligence?</em></h2>
-        <p>Explore practical AI training, workshops, and projects designed to help you get started.</p>
-        <div className="cta-actions">
-          <Link to="/login" className="btn btn-primary">Start free <FiArrowRight aria-hidden="true" /></Link>
-          <a href="#programs" className="btn btn-glass">See programs</a>
-        </div>
-        <ul className="cta-chips">
-          {chips.map(({ icon: Icon, label }) => (
-            <li key={label}><span><Icon aria-hidden="true" /></span>{label}</li>
-          ))}
-        </ul>
       </div>
     </section>
   );

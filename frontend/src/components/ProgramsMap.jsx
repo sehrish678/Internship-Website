@@ -12,8 +12,8 @@ const HUB = { x: 326, y: 280 };
 
 // cx / cy = centre of each icon circle, c = control point that bends the connector.
 const programs = [
-  { name: "Web Development", tag: "Build. Design. Deploy.", icon: FiCode, color: "#ffb020", cx: 326, cy: 46, c: [326, 160] },
-  { name: "Game Development", tag: "Play. Create. Innovate.", icon: FaGamepad, color: "#ff8a1f", cx: 140, cy: 155, c: [205, 235] },
+  { name: "Web Development", tag: "Build. Design. Deploy.", icon: FiCode, color: "#5aa2fa", cx: 326, cy: 46, c: [326, 160] },
+  { name: "Game Development", tag: "Play. Create. Innovate.", icon: FaGamepad, color: "#0147a3", cx: 140, cy: 155, c: [205, 235] },
   { name: "AI Agent Development", tag: "Plan. Reason. Act.", icon: FaRobot, color: "#a855f7", cx: 512, cy: 155, c: [447, 235] },
   { name: "AI Development", tag: "Build Intelligent Solutions.", icon: FiCpu, color: "#38bdf8", cx: 140, cy: 322, c: [225, 335] },
   { name: "Cyber Security", tag: "Secure. Protect. Prevent.", icon: FiShield, color: "#2dd4bf", cx: 512, cy: 322, c: [427, 335] },
@@ -22,7 +22,7 @@ const programs = [
 const spoke = (p) => `M${HUB.x} ${HUB.y} Q${p.c[0]} ${p.c[1]} ${p.cx} ${p.cy}`;
 
 // Tiny twinkling dots in the background (fixed values, so they don't jump on re-render)
-const dustColors = ["#ff8a1f", "#38bdf8", "#a855f7", "#2dd4bf", "#ffb020"];
+const dustColors = ["#5aa2fa", "#38bdf8", "#0147a3", "#2dd4bf", "#ffffff"];
 const dust = Array.from({ length: 26 }, (_, i) => ({
   x: (i * 83 + 25) % W, y: (i * 47 + 20) % 430, r: 0.9 + (i % 3) * 0.6, d: (i % 7) * 0.5, c: dustColors[i % 5],
 }));

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiMenu, FiX } from "react-icons/fi";
-import { brand, navLinks } from "../content";
+import { navLinks } from "../content";
 import "./Navbar.css";
-import logo from "../assets/logo.png";
+import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);       // mobile menu
   const [active, setActive] = useState("home");  // which section is on screen
@@ -32,7 +33,10 @@ export default function Navbar() {
   return (
     <header className="nav">
       <div className="nav-inner">
-<a href="#home" className="nav-logo"><span className="nav-orb" />{brand.name}</a>
+        <a href="#home" className="nav-logo">
+          <img src={ncaiLogo} alt="NCAI Logo" className="nav-logo-img nav-ncai-logo" />
+          <span className="nav-logo-text">NCAI</span>
+        </a>
         <nav id="main-menu" className={`nav-links ${open ? "open" : ""}`} aria-label="Main">
           {navLinks.map((l) => (
             <a

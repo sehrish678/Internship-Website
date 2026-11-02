@@ -303,8 +303,8 @@ export default function Signup() {
 
   if (result) {
     return (
-      <main className="auth-page atmo atmo-ember">
-        <section className="result-card panel panel-xl glow-orange">
+      <main className="auth-page atmo atmo-blue">
+        <section className="result-card panel panel-xl glow-blue">
           <span className="auth-eyebrow">APPLICATION SUBMITTED</span>
 
           <div className="auth-mark">
@@ -335,13 +335,13 @@ export default function Signup() {
   }
 
   return (
-    <main className="auth-page atmo atmo-ember">
+    <main className="auth-page atmo atmo-blue">
       <Link to="/" className="auth-home">
         <span className="auth-orb" />
         Synapse Labs
       </Link>
 
-      <section className="signup-card panel panel-xl glow-orange auth-enter">
+      <section className="signup-card panel panel-xl glow-blue auth-enter">
         <span className="auth-eyebrow">CREATE YOUR ACCOUNT</span>
 
         <div className="step-head">

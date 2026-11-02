@@ -40,7 +40,7 @@ function PreviewPage() {
 
 function PlaceholderDashboard() {
   const { user, signOut } = useAuth();
-  return <main className="auth-page atmo atmo-ember"><section className="result-card panel panel-xl glow-orange"><span className="auth-eyebrow">{user?.role} workspace</span><h1>Welcome, {user?.name}</h1><p>{user?.role} · {user?.domain}</p><p className="dashboard-soon">Your dashboard is coming soon.</p><button className="btn btn-outline" onClick={async () => { await signOut(); window.location.assign("/login"); }}>Log out</button></section></main>;
+  return <main className="auth-page atmo atmo-blue"><section className="result-card panel panel-xl glow-blue"><span className="auth-eyebrow">{user?.role} workspace</span><h1>Welcome, {user?.name}</h1><p>{user?.role} · {user?.domain}</p><p className="dashboard-soon">Your dashboard is coming soon.</p><button className="btn btn-outline" onClick={async () => { await signOut(); window.location.assign("/login"); }}>Log out</button></section></main>;
 }
 
 export default function App() {

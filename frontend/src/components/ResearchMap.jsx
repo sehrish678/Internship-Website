@@ -10,7 +10,7 @@ const W = 600, H = 560;
 const CORE = { x: 333, y: 274 };
 
 const nodes = [
-  { name: "Machine Learning", icon: FaBrain, color: "#ff7a1a", x: 300, y: 44 },
+  { name: "Machine Learning", icon: FaBrain, color: "#5aa2fa", x: 300, y: 44 },
   { name: "Computer Vision", icon: FiEye, color: "#3b82f6", x: 489, y: 140 },
   { name: "NLP", icon: FiMessageSquare, color: "#a855f7", x: 542, y: 351 },
   { name: "Robotics", icon: FaRobot, color: "#22d3ee", x: 372, y: 487 },
@@ -33,7 +33,7 @@ const link = (a, b) => {
 };
 
 // Tiny glowing dots scattered around (fixed values, so they don't jump on re-render)
-const dustColors = ["#ff7a1a", "#ff4d6d", "#a78bfa", "#3b82f6", "#22d3ee"];
+const dustColors = ["#5aa2fa", "#0147a3", "#38bdf8", "#1e70e8", "#ffffff"];
 const dust = Array.from({ length: 24 }, (_, i) => ({
   x: (i * 97 + 20) % W,
   y: (i * 61 + 30) % H,
@@ -51,13 +51,13 @@ export default function ResearchMap() {
       <svg className="rm-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <defs>
           <radialGradient id="rm-aura" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#ff7a1a" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#ff7a1a" stopOpacity="0" />
+            <stop offset="0" stopColor="#5aa2fa" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#5aa2fa" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="rm-core" cx="35%" cy="30%" r="75%">
-            <stop offset="0" stopColor="#ffe3b8" />
-            <stop offset="0.45" stopColor="#ff8a1f" />
-            <stop offset="1" stopColor="#a63400" />
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.45" stopColor="#5aa2fa" />
+            <stop offset="1" stopColor="#0147a3" />
           </radialGradient>
         </defs>
 

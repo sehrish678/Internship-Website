@@ -56,8 +56,8 @@ function Momentum({ labels, series, sel }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="im-svg" aria-hidden="true">
         <defs>
           <linearGradient id={`${uid}b`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ff6a00" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#ff6a00" stopOpacity="0" />
+            <stop offset="0%" stopColor="#5aa2fa" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#5aa2fa" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -185,10 +185,10 @@ export default function Impact() {
   const [sel, setSel] = useState(null);     // series picked from the chart legend
   const [slice, setSlice] = useState(null); // donut slice under the cursor
   const { chart, donut } = impact;
-  const chartSeries = chart.series.map((series, i) => ({ ...series, color: i === 0 ? "#ff6a00" : "#a78bfa" }));
+  const chartSeries = chart.series.map((series, i) => ({ ...series, color: i === 0 ? "#5aa2fa" : "#0147a3" }));
   const donutSegments = donut.segments.map((segment, i) => ({
     ...segment,
-    color: ["#ff6a00", "#a78bfa", "#34d399", "#555560"][i % 4],
+    color: ["#5aa2fa", "#0147a3", "#38bdf8", "#6366f1"][i % 4],
   }));
 
   // Growth of the first series, first year to last year (calculated from the data)

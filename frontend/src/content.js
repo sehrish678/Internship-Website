@@ -35,7 +35,7 @@ export const impact = {
     sub: "Learners and active courses, 2021 to 2025",
     labels: ["2021", "2022", "2023", "2024", "2025"],
     series: [
-      { name: "Learners", color: "#ff7a1a", points: [40, 65, 110, 160, 220] },        // orange
+      { name: "Learners", color: "#5aa2fa", points: [40, 65, 110, 160, 220] },        // orange
       { name: "Active courses", color: "#22d3ee", points: [15, 28, 42, 58, 78] },     // cyan
     ],
   },
@@ -45,9 +45,9 @@ export const impact = {
     centerValue: "80+",
     centerLabel: "Active courses",
     segments: [
-      { name: "Training", pct: 55, color: "#ff7a1a" },       // orange
-      { name: "Workshops", pct: 20, color: "#ff4d6d" },      // pink-red
-      { name: "Collaboration", pct: 15, color: "#a78bfa" },  // violet
+      { name: "Training", pct: 55, color: "#5aa2fa" },       // orange
+      { name: "Workshops", pct: 20, color: "#0147a3" },      // pink-red
+      { name: "Collaboration", pct: 15, color: "#38bdf8" },  // violet
       { name: "Resources", pct: 10, color: "#22d3ee" },      // cyan
     ],
   },
@@ -221,8 +221,7 @@ export const about = {
   // these are facts about the product design, not invented stats
   counters: [
     { to: 5, label: "Subject areas" },
-    { to: 4, label: "Grades (9-12)" },
-    { to: 0, label: "Ads, ever" },
+    { to: 1000, label: "+ Students)" },
   ],
 };
 

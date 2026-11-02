@@ -1,5 +1,6 @@
 import { FiCheck } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import spellbookImg from "../assets/Glowing_Ornate_Open_Spellbook-removebg-preview.png";
 import { programs } from "../content";
 import "./Programs.css";
 

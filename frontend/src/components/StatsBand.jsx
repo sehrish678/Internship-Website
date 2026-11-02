@@ -5,7 +5,7 @@ import { stats } from "../content";
 import "./StatsBand.css";
 
 // One contrast colour per box, in the same order as the stats in content.js
-const COLORS = ["#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa"];
+const COLORS = ["#5aa2fa", "#0147a3", "#5aa2fa", "#0147a3", "#5aa2fa", "#0147a3"];
 
 // Counts from 0 up to "end" once the section is visible
 function Count({ end, suffix, run }) {

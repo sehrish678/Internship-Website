@@ -22,10 +22,10 @@ export default function Login() {
       else { attempts.current += 1; setError(result.error); if (attempts.current >= 5) { setLocked(30); attempts.current = 0; } }
     } finally { setLoading(false); }
   };
-  return <main className="auth-page login-page atmo atmo-ember">
+  return <main className="auth-page login-page atmo atmo-blue">
     <HeroBackground density={1.4} avoid={null} />
     <Link to="/" className="auth-home"><span className="auth-orb" />Synapse Labs</Link>
-    <div className="auth-shell panel panel-xl glow-orange auth-enter">
+    <div className="auth-shell panel panel-xl glow-blue auth-enter">
       <aside className="auth-aside"><span className="auth-eyebrow">SYNAPSE LABS</span><div className="auth-mark"><FiActivity /></div><p className="auth-kicker">RESEARCH · DEVELOPMENT · LEARNING</p><h2>Make room for<br /><em>what’s next.</em></h2><p className="auth-aside-copy">Explore ideas, develop practical skills, and keep your learning moving forward.</p>
         <div className="auth-chips"><span><FiZap /> Research <i>Explore new ideas</i></span><span><FiShield /> Projects <i>Build practical skills</i></span><span><FiActivity /> Learning <i>Make steady progress</i></span></div>
       </aside>
