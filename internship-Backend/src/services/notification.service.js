@@ -1,3 +1,4 @@
+
 'use strict';
 
 const { query } = require('../db/pool');
@@ -6,19 +7,31 @@ const ApiError = require('../utils/ApiError');
 async function listNotifications(userId) {
   const { rows } = await query(
     `SELECT
-       id,
-       COALESCE(metadata->>'kind', type) AS kind,
-       title,
-       body,
-       created_at,
-       (read_at IS NOT NULL) AS read,
-       metadata->>'instructorId' AS instructor_id,
-       metadata->>'domain' AS domain,
-       link,
-       actor_id
-     FROM notifications
-     WHERE recipient_id = $1
-     ORDER BY created_at DESC
+       n.id,
+       n.type,
+       COALESCE(n.metadata->>'kind', n.type) AS kind,
+       n.title,
+       n.body,
+       n.link,
+       n.metadata,
+       n.created_at,
+       (n.read_at IS NOT NULL) AS read,
+       CASE
+  WHEN n.metadata->>'kind' LIKE 'instructor-%'
+    THEN n.metadata->>'applicantId'
+  ELSE NULL
+END AS instructor_id,
+
+CASE
+  WHEN n.metadata->>'kind' LIKE 'student-%'
+    THEN n.metadata->>'applicantId'
+  ELSE NULL
+END AS student_id,
+       n.metadata->>'domain' AS domain,
+       n.actor_id
+     FROM notifications n
+     WHERE n.recipient_id = $1
+     ORDER BY n.created_at DESC
      LIMIT 100`,
     [userId]
   );
@@ -31,16 +44,7 @@ async function markNotificationRead(notificationId, userId) {
     `UPDATE notifications
      SET read_at = COALESCE(read_at, now())
      WHERE id = $1 AND recipient_id = $2
-     RETURNING
-       id,
-       COALESCE(metadata->>'kind', type) AS kind,
-       title,
-       body,
-       created_at,
-       (read_at IS NOT NULL) AS read,
-       metadata->>'instructorId' AS instructor_id,
-       metadata->>'domain' AS domain,
-       link`,
+     RETURNING id, read_at`,
     [notificationId, userId]
   );
 
@@ -54,14 +58,14 @@ async function markNotificationRead(notificationId, userId) {
 }
 
 async function markAllNotificationsRead(userId) {
-  const result = await query(
+  const { rowCount } = await query(
     `UPDATE notifications
      SET read_at = now()
      WHERE recipient_id = $1 AND read_at IS NULL`,
     [userId]
   );
 
-  return { updated: result.rowCount };
+  return { updatedCount: rowCount };
 }
 
 module.exports = {

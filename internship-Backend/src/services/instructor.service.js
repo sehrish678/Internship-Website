@@ -239,20 +239,21 @@ async function setBlocked(instructorId, studentId, { blocked, reason }, ip) {
     });
 
     await insertNotification(client, {
-      recipientId: studentId,
-      actorId: instructorId,
-      type: blocked ? 'student_access_blocked' : 'student_access_restored',
-      kind: blocked ? 'access-blocked' : 'access-restored',
-      title: blocked ? 'Student access restricted' : 'Student access restored',
-      body: blocked
-        ? `Your access has been blocked.${reason ? ` Reason: ${reason}` : ''}`
-        : 'Your student access has been restored.',
-      metadata: {
-        domain: app.domain_name,
-        studentId,
-        applicationId: app.id,
-      },
-    });
+  recipientId: studentId,
+  actorId: instructorId,
+  type: blocked ? 'student_access_blocked' : 'student_access_restored',
+  kind: blocked ? 'access-blocked' : 'access-restored',
+  title: blocked ? 'Student access restricted' : 'Student access restored',
+  body: blocked
+    ? `Your access has been blocked.${reason ? ` Reason: ${reason}` : ''}`
+    : 'Your student access has been restored.',
+  metadata: {
+    domain: app.domain_name,
+    studentId,
+    applicationId: app.id,
+    instructorId,
+  },
+});
 
     return {
       student_id: studentId,

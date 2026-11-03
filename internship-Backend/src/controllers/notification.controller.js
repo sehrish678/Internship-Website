@@ -1,26 +1,39 @@
+
 'use strict';
 
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
-const service = require('../services/notification.service');
+const notificationService = require('../services/notification.service');
 
-exports.list = asyncHandler(async (req, res) => {
-  const notifications = await service.listNotifications(req.user.id);
+const list = asyncHandler(async (req, res) => {
+  const notifications = await notificationService.listNotifications(req.user.id);
 
-  return sendSuccess(res, { notifications });
+  return sendSuccess(
+    res,
+    { notifications },
+    'Notifications retrieved successfully'
+  );
 });
 
-exports.markRead = asyncHandler(async (req, res) => {
-  const notification = await service.markNotificationRead(
+const markRead = asyncHandler(async (req, res) => {
+  const result = await notificationService.markNotificationRead(
     req.params.id,
     req.user.id
   );
 
-  return sendSuccess(res, { notification }, 'Notification marked as read');
+  return sendSuccess(res, result, 'Notification marked as read');
 });
 
-exports.markAllRead = asyncHandler(async (req, res) => {
-  const result = await service.markAllNotificationsRead(req.user.id);
+const markAllRead = asyncHandler(async (req, res) => {
+  const result = await notificationService.markAllNotificationsRead(
+    req.user.id
+  );
 
   return sendSuccess(res, result, 'All notifications marked as read');
 });
+
+module.exports = {
+  list,
+  markRead,
+  markAllRead,
+};
