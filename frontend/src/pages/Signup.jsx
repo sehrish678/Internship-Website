@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../auth/AuthContext";
 import { listDomains } from "../data/db";
 import "./Auth.css";
+import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
 const passwordScore = (value) =>
   [
@@ -337,8 +338,8 @@ export default function Signup() {
   return (
     <main className="auth-page atmo atmo-blue">
       <Link to="/" className="auth-home">
-        <span className="auth-orb" />
-        Synapse Labs
+        <img src={ncaiLogo} alt="NCAI logo" className="auth-logo-img" />
+        <span>NCAI</span>
       </Link>
 
       <section className="signup-card panel panel-xl glow-blue auth-enter">
