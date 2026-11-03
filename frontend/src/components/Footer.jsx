@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { FiActivity, FiArrowUpRight, FiMail } from "react-icons/fi";
+import { FiArrowUpRight, FiMail } from "react-icons/fi";
 import { FaTwitter, FaLinkedinIn, FaGithub, FaYoutube, FaFacebookF } from "react-icons/fa";
 import { brand } from "../content";
 import "./Footer.css";
+import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
 const columns = [
   { title: "Research", links: [["Research domains", "#subjects"], ["Our impact", "#impact"]] },
@@ -29,7 +30,9 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer-layout">
         <div className="footer-brand">
-          <a href="#home" className="footer-mark" aria-label={`${brand.name} home`}><FiActivity aria-hidden="true" /></a>
+          <a href="#home" className="footer-mark" aria-label={`${brand.name} home`}>
+            <img src={ncaiLogo} alt="NCAI logo" />
+          </a>
           <a href="#home" className="footer-brand-name">{brand.name}</a>
           <p>{brand.tagline}</p>
           <a className="footer-contact-link" href="#contact"><FiMail aria-hidden="true" /> Questions or collaboration? Contact us <FiArrowUpRight aria-hidden="true" /></a>

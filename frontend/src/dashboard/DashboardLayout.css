@@ -421,3 +421,5 @@
   border-color: rgba(90, 162, 250, 0.35);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92), 0 0 30px rgba(1, 71, 163, 0.28);
 }
+.dl-brand { display:flex; align-items:center; gap:12px; padding-bottom:34px; color:#fff; font-size:22px; font-weight:800; letter-spacing:.05em; text-shadow:0 0 20px rgba(90,162,250,.5); }
+.dl-brand img { display:block; width:auto; height:40px; padding:3px 6px; border:1px solid rgba(90,162,250,.4); border-radius:6px; background:#fff; object-fit:contain; box-shadow:0 0 16px rgba(90,162,250,.45); }

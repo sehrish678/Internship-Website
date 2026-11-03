@@ -8,6 +8,34 @@ const attendanceService = require('./attendance.service');
 const taskService = require('./task.service');
 const reportService = require('./report.service');
 
+async function insertNotification(client, {
+  recipientId,
+  actorId,
+  type,
+  kind,
+  title,
+  body,
+  metadata = {},
+  sourceKey = null,
+}) {
+  await client.query(
+    `INSERT INTO notifications
+       (recipient_id, actor_id, type, title, body, metadata, source_key)
+     VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
+     ON CONFLICT (recipient_id, source_key)
+       WHERE source_key IS NOT NULL
+     DO NOTHING`,
+    [
+      recipientId,
+      actorId || null,
+      type,
+      title,
+      body,
+      JSON.stringify({ ...metadata, kind }),
+      sourceKey,
+    ]
+  );
+}
 // What an instructor may see ($1 = instructor id): applications in the domains they are actively assigned to,
 // and only pending ones or those they decided themselves. Other instructors' students stay invisible.
 const VISIBLE = `sa.domain_id IN (SELECT ia.domain_id FROM instructor_assignments ia WHERE ia.instructor_id = $1 AND ia.status = 'active')
@@ -75,12 +103,23 @@ async function getStudent(instructorId, studentId) {
 
 async function lockAuthorizedApplication(client, instructorId, studentId) {
   const { rows } = await client.query(
-    `SELECT sa.id, sa.status, sa.access_status, sa.instructor_id
-     FROM student_applications sa WHERE ${VISIBLE} AND sa.student_id = $2 FOR UPDATE OF sa`,
+    `SELECT sa.id, sa.status, sa.access_status, sa.instructor_id,
+            u.full_name AS student_name,
+            d.name AS domain_name
+     FROM student_applications sa
+     JOIN users u ON u.id = sa.student_id
+     JOIN domains d ON d.id = sa.domain_id
+     WHERE ${VISIBLE} AND sa.student_id = $2
+     FOR UPDATE OF sa`,
     [instructorId, studentId]
   );
-  // Same 404 whether the student does not exist or belongs to another domain: nothing is revealed.
-  if (!rows[0]) throw new ApiError(404, 'Student not found', { code: 'STUDENT_NOT_FOUND' });
+
+  if (!rows[0]) {
+    throw new ApiError(404, 'Student not found', {
+      code: 'STUDENT_NOT_FOUND',
+    });
+  }
+
   return rows[0];
 }
 
@@ -94,15 +133,55 @@ const recordHistory = (client, applicationId, previous, next, actorId, reason) =
 async function decideStudent(instructorId, studentId, { decision, reason }, ip) {
   return withTransaction(async (client) => {
     const app = await lockAuthorizedApplication(client, instructorId, studentId);
-    if (app.status !== 'pending') throw new ApiError(409, `This application was already ${app.status}`, { code: 'ALREADY_DECIDED' });
+
+    if (app.status !== 'pending') {
+      throw new ApiError(409, `This application was already ${app.status}`, {
+        code: 'ALREADY_DECIDED',
+      });
+    }
+
     const newStatus = decision === 'select' ? 'selected' : 'rejected';
+
     await client.query(
-      'UPDATE student_applications SET status = $2, instructor_id = $3, decision_reason = $4, decided_at = now() WHERE id = $1',
+      `UPDATE student_applications
+       SET status = $2, instructor_id = $3,
+           decision_reason = $4, decided_at = now()
+       WHERE id = $1`,
       [app.id, newStatus, instructorId, reason || null]
     );
+
     await recordHistory(client, app.id, 'pending', newStatus, instructorId, reason);
-    await writeAudit(client, { actorId: instructorId, action: `student.application.${newStatus}`, entityType: 'student_application', entityId: app.id, ip });
-    return { student_id: studentId, status: newStatus, access_status: 'active' };
+
+    await writeAudit(client, {
+      actorId: instructorId,
+      action: `student.application.${newStatus}`,
+      entityType: 'student_application',
+      entityId: app.id,
+      ip,
+    });
+
+    await insertNotification(client, {
+      recipientId: studentId,
+      actorId: instructorId,
+      type: `student_application_${newStatus}`,
+      kind: newStatus === 'selected' ? 'application-approved' : 'application-rejected',
+      title: newStatus === 'selected' ? 'Student application approved' : 'Student application rejected',
+      body: newStatus === 'selected'
+        ? `Your application for ${app.domain_name} has been approved.`
+        : `Your application for ${app.domain_name} has been rejected.${reason ? ` Reason: ${reason}` : ''}`,
+      metadata: {
+        domain: app.domain_name,
+        studentId,
+        applicationId: app.id,
+      },
+      sourceKey: `student-application:${app.id}:${newStatus}`,
+    });
+
+    return {
+      student_id: studentId,
+      status: newStatus,
+      access_status: 'active',
+    };
   });
 }
 
@@ -111,18 +190,75 @@ async function decideStudent(instructorId, studentId, { decision, reason }, ip) 
 async function setBlocked(instructorId, studentId, { blocked, reason }, ip) {
   return withTransaction(async (client) => {
     const app = await lockAuthorizedApplication(client, instructorId, studentId);
-    if (app.status !== 'selected') throw new ApiError(409, 'Only selected students can be blocked or unblocked', { code: 'NOT_SELECTED' });
+
+    if (app.status !== 'selected') {
+      throw new ApiError(409, 'Only selected students can be blocked or unblocked', {
+        code: 'NOT_SELECTED',
+      });
+    }
+
     const isBlocked = app.access_status === 'blocked';
-    if (blocked && isBlocked) throw new ApiError(409, 'This student is already blocked', { code: 'ALREADY_BLOCKED' });
-    if (!blocked && !isBlocked) throw new ApiError(409, 'This student is not blocked', { code: 'NOT_BLOCKED' });
+
+    if (blocked && isBlocked) {
+      throw new ApiError(409, 'This student is already blocked', {
+        code: 'ALREADY_BLOCKED',
+      });
+    }
+
+    if (!blocked && !isBlocked) {
+      throw new ApiError(409, 'This student is not blocked', {
+        code: 'NOT_BLOCKED',
+      });
+    }
+
+    const nextAccessStatus = blocked ? 'blocked' : 'active';
 
     await client.query(
-      `UPDATE student_applications SET access_status = $2::text, blocked_at = CASE WHEN $2::text = 'blocked' THEN now() ELSE NULL END WHERE id = $1`,
-      [app.id, blocked ? 'blocked' : 'active']
+      `UPDATE student_applications
+       SET access_status = $2::text,
+           blocked_at = CASE WHEN $2::text = 'blocked' THEN now() ELSE NULL END
+       WHERE id = $1`,
+      [app.id, nextAccessStatus]
     );
-    await recordHistory(client, app.id, blocked ? 'selected' : 'blocked', blocked ? 'blocked' : 'selected', instructorId, reason);
-    await writeAudit(client, { actorId: instructorId, action: blocked ? 'student.block' : 'student.unblock', entityType: 'student_application', entityId: app.id, ip });
-    return { student_id: studentId, status: 'selected', access_status: blocked ? 'blocked' : 'active' };
+
+    await recordHistory(
+      client,
+      app.id,
+      blocked ? 'selected' : 'blocked',
+      blocked ? 'blocked' : 'selected',
+      instructorId,
+      reason
+    );
+
+    await writeAudit(client, {
+      actorId: instructorId,
+      action: blocked ? 'student.block' : 'student.unblock',
+      entityType: 'student_application',
+      entityId: app.id,
+      ip,
+    });
+
+    await insertNotification(client, {
+      recipientId: studentId,
+      actorId: instructorId,
+      type: blocked ? 'student_access_blocked' : 'student_access_restored',
+      kind: blocked ? 'access-blocked' : 'access-restored',
+      title: blocked ? 'Student access restricted' : 'Student access restored',
+      body: blocked
+        ? `Your access has been blocked.${reason ? ` Reason: ${reason}` : ''}`
+        : 'Your student access has been restored.',
+      metadata: {
+        domain: app.domain_name,
+        studentId,
+        applicationId: app.id,
+      },
+    });
+
+    return {
+      student_id: studentId,
+      status: 'selected',
+      access_status: nextAccessStatus,
+    };
   });
 }
 

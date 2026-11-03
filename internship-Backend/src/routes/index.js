@@ -12,5 +12,5 @@ router.use('/student', require('./student.routes'));
 router.use('/attendance', require('./attendance.routes'));
 router.use('/tasks', require('./task.routes'));
 router.use('/reports', require('./report.routes'));
-
+router.use('/notifications', require('./notification.routes'));
 module.exports = router;
