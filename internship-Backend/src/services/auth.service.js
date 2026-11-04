@@ -17,13 +17,19 @@ function mapDuplicateEmail(err) {
 }
 
 async function assertActiveDomain(client, domainId) {
-  const { rows } = await client.query('SELECT id FROM domains WHERE id = $1 AND is_active = true', [domainId]);
+  const { rows } = await client.query(
+    'SELECT id, name FROM domains WHERE id = $1 AND is_active = true',
+    [domainId]
+  );
+
   if (!rows[0]) {
     throw new ApiError(422, 'Selected domain does not exist', {
       code: 'INVALID_DOMAIN',
       errors: [{ field: 'domainId', message: 'Choose a valid domain' }],
     });
   }
+
+  return rows[0];
 }
 
 async function insertUser(client, { fullName, email, passwordHash, role, accountStatus }) {
@@ -34,27 +40,110 @@ async function insertUser(client, { fullName, email, passwordHash, role, account
   );
   return rows[0];
 }
+async function notifyManagers(client, {
+  actorId,
+  type,
+  kind,
+  title,
+  body,
+  applicationId,
+  applicantId,
+  domain,
+  sourceKey,
+}) {
+  const { rows: managers } = await client.query(
+    `SELECT id
+     FROM users
+     WHERE role = 'manager'
+       AND account_status = 'active'`
+  );
 
+  if (managers.length === 0) {
+    throw new ApiError(500, 'No active manager account is available to receive notifications');
+  }
+
+  for (const manager of managers) {
+    await client.query(
+      `INSERT INTO notifications
+        (recipient_id, actor_id, type, title, body, metadata, source_key)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
+       ON CONFLICT (recipient_id, source_key)
+         WHERE source_key IS NOT NULL
+       DO NOTHING`,
+      [
+        manager.id,
+        actorId,
+        type,
+        title,
+        body,
+        JSON.stringify({
+          kind,
+          applicationId,
+          applicantId,
+          domain,
+        }),
+        sourceKey,
+      ]
+    );
+  }
+}
 async function registerStudent(data) {
   const passwordHash = await hashPassword(data.password);
+
   try {
     return await withTransaction(async (client) => {
-      await assertActiveDomain(client, data.domainId);
-      const user = await insertUser(client, { fullName: data.fullName, email: data.email, passwordHash, role: 'student', accountStatus: 'active' });
+      const domain = await assertActiveDomain(client, data.domainId);
+
+      const user = await insertUser(client, {
+        fullName: data.fullName,
+        email: data.email,
+        passwordHash,
+        role: 'student',
+        accountStatus: 'active',
+      });
+
       await client.query(
-        'INSERT INTO student_profiles (user_id, father_name, contact_number, education) VALUES ($1, $2, $3, $4)',
-        [user.id, data.fatherName, data.contactNumber, data.education || null]
+        `INSERT INTO student_profiles
+          (user_id, father_name, contact_number, education)
+         VALUES ($1, $2, $3, $4)`,
+        [
+          user.id,
+          data.fatherName,
+          data.contactNumber,
+          data.education || null,
+        ]
       );
+
       const { rows } = await client.query(
-        'INSERT INTO student_applications (student_id, domain_id) VALUES ($1, $2) RETURNING id, status, domain_id',
+        `INSERT INTO student_applications
+          (student_id, domain_id)
+         VALUES ($1, $2)
+         RETURNING id, status, domain_id`,
         [user.id, data.domainId]
       );
+
+      const application = rows[0];
+
       await client.query(
-        `INSERT INTO application_status_history (student_application_id, previous_status, new_status, actor_id, reason)
+        `INSERT INTO application_status_history
+          (student_application_id, previous_status, new_status, actor_id, reason)
          VALUES ($1, NULL, 'pending', $2, 'Application submitted')`,
-        [rows[0].id, user.id]
+        [application.id, user.id]
       );
-      return { user, application: rows[0] };
+
+      await notifyManagers(client, {
+        actorId: user.id,
+        type: 'application_submitted',
+        kind: 'student-application-submitted',
+        title: 'New Student Application',
+        body: `${data.fullName} submitted an application for ${domain.name}.`,
+        applicationId: application.id,
+        applicantId: user.id,
+        domain: domain.name,
+        sourceKey: `student-application:${application.id}:submitted`,
+      });
+
+      return { user, application };
     });
   } catch (err) {
     throw mapDuplicateEmail(err);
@@ -63,31 +152,74 @@ async function registerStudent(data) {
 
 async function registerInstructor(data, file) {
   const passwordHash = await hashPassword(data.password);
+
   try {
     return await withTransaction(async (client) => {
-      await assertActiveDomain(client, data.domainId);
-      // Instructors stay 'pending' (no instructor permissions) until the manager approves.
-      const user = await insertUser(client, { fullName: data.fullName, email: data.email, passwordHash, role: 'instructor', accountStatus: 'pending' });
+      const domain = await assertActiveDomain(client, data.domainId);
+
+      // Instructor account remains pending until manager approval.
+      const user = await insertUser(client, {
+        fullName: data.fullName,
+        email: data.email,
+        passwordHash,
+        role: 'instructor',
+        accountStatus: 'pending',
+      });
+
       await client.query(
-        `INSERT INTO instructor_profiles (user_id, father_name, contact_number, qualifications, cv_storage_key, cv_original_name, cv_mime_type, cv_size_bytes)
+        `INSERT INTO instructor_profiles
+          (user_id, father_name, contact_number, qualifications,
+           cv_storage_key, cv_original_name, cv_mime_type, cv_size_bytes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [user.id, data.fatherName, data.contactNumber, data.qualifications || null, file ? `cvs/${file.filename}` : null, file?.safeOriginalName ?? null, file?.mimetype ?? null, file?.size ?? null]
+        [
+          user.id,
+          data.fatherName,
+          data.contactNumber,
+          data.qualifications || null,
+          file ? `cvs/${file.filename}` : null,
+          file?.safeOriginalName ?? null,
+          file?.mimetype ?? null,
+          file?.size ?? null,
+        ]
       );
+
       const { rows } = await client.query(
-        'INSERT INTO instructor_applications (instructor_id, domain_id) VALUES ($1, $2) RETURNING id, status, domain_id',
+        `INSERT INTO instructor_applications
+          (instructor_id, domain_id)
+         VALUES ($1, $2)
+         RETURNING id, status, domain_id`,
         [user.id, data.domainId]
       );
+
+      const application = rows[0];
+
       await client.query(
-        `INSERT INTO application_status_history (instructor_application_id, previous_status, new_status, actor_id, reason)
+        `INSERT INTO application_status_history
+          (instructor_application_id, previous_status, new_status, actor_id, reason)
          VALUES ($1, NULL, 'pending', $2, 'Application submitted')`,
-        [rows[0].id, user.id]
+        [application.id, user.id]
       );
-      return { user, application: rows[0] };
+
+      // Save a real notification for every active manager.
+      await notifyManagers(client, {
+        actorId: user.id,
+        type: 'application_submitted',
+        kind: 'instructor-application-submitted',
+        title: 'New Instructor Application',
+        body: `${data.fullName} submitted an instructor application for ${domain.name}.`,
+        applicationId: application.id,
+        applicantId: user.id,
+        domain: domain.name,
+        sourceKey: `instructor-application:${application.id}:submitted`,
+      });
+
+      return { user, application };
     });
   } catch (err) {
     throw mapDuplicateEmail(err);
   }
 }
+
 
 async function getCurrentUser(userId) {
   const { rows } = await query(

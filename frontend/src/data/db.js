@@ -1,4 +1,4 @@
-
+﻿
 import { WORKING_DAYS } from "../config";
 
 const API_BASE = (
@@ -304,10 +304,10 @@ const initialMock = {
     files: index % 3 === 2 ? [{ name: "project-notes.pdf", size: 86000, type: "application/pdf" }] : [],
     updates: MOCK_DAILY_UPDATES.filter((update)=>update.studentId===student.id), deadlineHistory: index%2===0?[{oldDate:new Date(Date.now()+(index+3)*86400000).toISOString().slice(0,10),newDate:new Date(Date.now()+(index+4)*86400000).toISOString().slice(0,10),timestamp:new Date(Date.now()-5*86400000).toISOString()}]:[],
   })),
-  manager: { id:"mock-manager-01",name:"Manager 01",email:"manager@example.test",role:"manager" }, students: MOCK_STUDENTS, instructors: MOCK_INSTRUCTORS, updates: MOCK_DAILY_UPDATES, leaves: MOCK_LEAVES, notifications: MOCK_STUDENTS.filter((s) => s.status === "pending").map((s) => ({ id: `request-${s.id}`, kind: "request", studentId: s.id, domain: s.domain, title: "New student request", body: `${s.name} requested to join ${s.domain}`, createdAt: s.requestedAt, read: false })), history: SEED_HISTORY,
+  manager: { id:"mock-manager-01",name:"Manager 01",email:"manager@example.test",role:"manager" }, students: MOCK_STUDENTS, instructors: MOCK_INSTRUCTORS, updates: MOCK_DAILY_UPDATES, leaves: MOCK_LEAVES, history: SEED_HISTORY,
 };
 function readMock() {
-  try { const raw = localStorage.getItem(MOCK_KEY); if (!raw) { writeMock(initialMock); return structuredClone(initialMock); } const saved=JSON.parse(raw); const seedIds=new Set(initialMock.tasks.map((task)=>task.id)); return { ...initialMock, ...saved, students:saved.students?.length?saved.students:initialMock.students, instructors:saved.instructors?.length?saved.instructors:initialMock.instructors, history:saved.history?.length?saved.history:initialMock.history, updates:saved.updates?.length?saved.updates:initialMock.updates, leaves:saved.leaves?.length?saved.leaves:initialMock.leaves, tasks:[...initialMock.tasks,...(saved.tasks||[]).filter((task)=>!seedIds.has(task.id))], notifications:[...initialMock.notifications,...(saved.notifications||[]).filter((item)=>!initialMock.notifications.some((seed)=>seed.id===item.id))] }; }
+  try { const raw = localStorage.getItem(MOCK_KEY); if (!raw) { writeMock(initialMock); return structuredClone(initialMock); } const saved=JSON.parse(raw); const seedIds=new Set(initialMock.tasks.map((task)=>task.id)); return { ...initialMock, ...saved, students:saved.students?.length?saved.students:initialMock.students, instructors:saved.instructors?.length?saved.instructors:initialMock.instructors, history:saved.history?.length?saved.history:initialMock.history, updates:saved.updates?.length?saved.updates:initialMock.updates, leaves:saved.leaves?.length?saved.leaves:initialMock.leaves, tasks:[...initialMock.tasks,...(saved.tasks||[]).filter((task)=>!seedIds.has(task.id))], }; }
   catch { return { ...initialMock }; }
 }
 function writeMock(data) { localStorage.setItem(MOCK_KEY, JSON.stringify(data)); }
@@ -399,10 +399,37 @@ export async function submitTask(id, file, actor) {
 export async function requestLeave(leave, actor) {
   await wait(); if (actor?.role !== "student") throw new Error("Only students can request leave.");
   if (!leave.reason?.trim() || leave.reason.trim().length < 10) throw new Error("Please provide a reason of at least 10 characters.");
-  const data = readMock(); const entry = { ...leave, id: crypto.randomUUID(), studentId: actor.id, domain: actor.domain, createdAt: new Date().toISOString() }; data.leaves.push(entry); data.notifications.push({ id: crypto.randomUUID(), kind: "leave", studentId:actor.id, domain:actor.domain, title: "Leave request recorded", body: `${leave.from} to ${leave.to}`, createdAt: entry.createdAt, read: false }); writeMock(data); return entry;
+  const data = readMock(); const entry = { ...leave, id: crypto.randomUUID(), studentId: actor.id, domain: actor.domain, createdAt: new Date().toISOString() }; data.leaves.push(entry); writeMock(data); return entry;
 }
 export async function listLeaves(actor) { await wait();if(actor?.role!=="student")throw new Error("Only students can view their own leave requests.");return readMock().leaves.filter((leave)=>leave.studentId===actor.id); }
-export async function listNotifications(user) { await wait(); return readMock().notifications.filter((item) => !user || user.role === "manager" || (user.role === "instructor" && item.domain === user.domain) || (user.role === "student" && (item.studentId === user.id || item.studentId == null))); }
+export async function listNotifications(user) {
+  if (!user || !["manager", "instructor", "student"].includes(user.role)) {
+    throw new Error("You must be signed in to view notifications.");
+  }
+
+  const result = await request("/notifications");
+
+  const notifications = Array.isArray(result)
+    ? result
+    : result.notifications ?? result.items ?? [];
+
+  return notifications.map((item) => ({
+    ...item,
+    id: item.id,
+    kind: item.kind ?? item.type ?? "general",
+    title: item.title,
+    body: item.body,
+    createdAt: item.createdAt ?? item.created_at,
+    read: Boolean(item.read),
+    instructorId: item.instructorId ?? item.instructor_id,
+    studentId: item.studentId ?? item.student_id,
+    domain: item.domain,
+    link: item.link,
+  }));
+}
+
+
+
 export async function markRead(id, actor) { await wait(); const data = readMock(); const item=data.notifications.find((notice)=>notice.id===id); if(!item) return; if(actor?.role==="instructor"&&item.domain!==actor.domain)throw new Error("Notification is outside your domain."); if(actor?.role==="student"&&item.studentId!==actor.id)throw new Error("This notification belongs to another student."); data.notifications = data.notifications.map((notice) => notice.id === id ? { ...notice, read: true } : notice); writeMock(data); }
 export async function markAllRead(actor) { await wait(); if(!actor||!["student","instructor","manager"].includes(actor.role))throw new Error("Not authorized."); const data = readMock(); data.notifications = data.notifications.map((item) => ((actor.role==="manager"||(actor.role==="instructor"&&item.domain===actor.domain)||(actor.role==="student"&&item.studentId===actor.id)) ? {...item,read:true}:item)); writeMock(data); }
 

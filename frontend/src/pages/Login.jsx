@@ -4,6 +4,7 @@ import { FiActivity, FiEye, FiEyeOff, FiLock, FiMail, FiShield, FiZap } from "re
 import HeroBackground from "../components/HeroBackground";
 import { useAuth } from "../auth/AuthContext";
 import "./Auth.css";
+import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
 const statusText = { pending: "Your request is waiting for an instructor to enrol you.", rejected: "Your request was not accepted.", blocked: "Your instructor has blocked your access." };
 export default function Login() {
@@ -24,9 +25,9 @@ export default function Login() {
   };
   return <main className="auth-page login-page atmo atmo-blue">
     <HeroBackground density={1.4} avoid={null} />
-    <Link to="/" className="auth-home"><span className="auth-orb" />Synapse Labs</Link>
+    <Link to="/" className="auth-home"><img src={ncaiLogo} alt="NCAI logo" className="auth-logo-img" /><span>NCAI</span></Link>
     <div className="auth-shell panel panel-xl glow-blue auth-enter">
-      <aside className="auth-aside"><span className="auth-eyebrow">SYNAPSE LABS</span><div className="auth-mark"><FiActivity /></div><p className="auth-kicker">RESEARCH · DEVELOPMENT · LEARNING</p><h2>Make room for<br /><em>what’s next.</em></h2><p className="auth-aside-copy">Explore ideas, develop practical skills, and keep your learning moving forward.</p>
+      <aside className="auth-aside"><span className="auth-eyebrow">SYNAPSE LABS</span><div className="auth-mark"><img src={ncaiLogo} alt="NCAI logo" /></div><p className="auth-kicker">RESEARCH · DEVELOPMENT · LEARNING</p><h2>Make room for<br /><em>what’s next.</em></h2><p className="auth-aside-copy">Explore ideas, develop practical skills, and keep your learning moving forward.</p>
         <div className="auth-chips"><span><FiZap /> Research <i>Explore new ideas</i></span><span><FiShield /> Projects <i>Build practical skills</i></span><span><FiActivity /> Learning <i>Make steady progress</i></span></div>
       </aside>
       <section className="auth-content"><span className="auth-eyebrow">ACCOUNT ACCESS</span><h1>Welcome back</h1><p className="auth-intro">Sign in to continue to your workspace.</p>

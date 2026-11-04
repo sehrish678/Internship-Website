@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import "./DashboardLayout.css";
+import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
 export default function DashboardLayout({ links, title, subtitle, children, onSectionChange, defaultSection }) {
   const { user, signOut } = useAuth();
@@ -52,7 +53,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
   return (
     <div className={`dl dl-${user?.role || "user"}`}>
       <aside className={`dl-side ${menu ? "open" : ""}`}>
-        <Link to="/" className="dl-brand">Synapse<span>.</span></Link>
+        <Link to="/" className="dl-brand"><img src={ncaiLogo} alt="NCAI logo" /><span>NCAI</span></Link>
         <nav>
           {links.map((link) => {
             const { id, to, label, icon: Icon } = link;
