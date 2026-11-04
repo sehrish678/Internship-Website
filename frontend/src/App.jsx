@@ -12,6 +12,7 @@ import Reports from "./dashboard/manager/Reports";
 import Applications from "./dashboard/manager/Applications";
 import Students from "./dashboard/manager/Students";
 import Settings from "./dashboard/manager/Settings";
+import ManagerDashboard from "./dashboard/manager/ManagerDashboard";
 import InstructorPerformance from "./dashboard/manager/InstructorPerformance";
 
 function PreviewPage() {
