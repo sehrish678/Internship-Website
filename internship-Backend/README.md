@@ -107,7 +107,7 @@ All routes are under `/api`. Full details: [docs/api-contract.md](docs/api-contr
 | Auth | `POST /auth/register/student`, `POST /auth/register/instructor`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Manager | `GET /manager/dashboard`, `GET /manager/domains`, `GET /manager/instructor-applications[/:id[/cv]]`, `PATCH /manager/instructor-applications/:id/decision`, `PATCH /manager/instructors/:id/status`, `GET /manager/instructors/:id/students`, `GET /manager/students`, `GET /manager/missing-work` |
 | Instructor | `GET /instructor/dashboard`, `GET /instructor/students[/:id]`, `PATCH /instructor/students/:id/decision`, `PATCH /instructor/students/:id/block`, `GET /instructor/performance` |
-| Student | `GET /student/dashboard`, `/application`, `/classes`, `/tasks`, `/feedback`, `/performance` |
+| Student | `GET /student/dashboard`, `/application`, `/classes`, `/tasks`, `/feedback`, `/performance`, `/leave-requests`; `POST /student/leave-requests` |
 | Attendance | `POST/PATCH/GET /attendance/classes`, `POST /attendance/check-in`, `POST /attendance/check-out`, `GET /attendance`, `GET /attendance/summary`, `PATCH /attendance/:id/verify` |
 | Tasks | `POST/GET /tasks`, `GET /tasks/:id`, `POST/GET /tasks/:id/submissions`, `GET /tasks/submissions/:id/file`, `PUT /tasks/submissions/:id/feedback`, `GET /tasks/missing-work` |
 | Reports | `GET /reports/monthly`, `GET /reports/students/:studentId/performance` |

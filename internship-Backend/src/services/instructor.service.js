@@ -7,6 +7,8 @@ const { monthBounds } = require('../utils/dates');
 const attendanceService = require('./attendance.service');
 const taskService = require('./task.service');
 const reportService = require('./report.service');
+const studentProjectTaskService = require('./studentProjectTask.service');
+const leaveService = require('./leave.service');
 
 async function insertNotification(client, {
   recipientId,
@@ -98,7 +100,11 @@ async function getStudent(instructorId, studentId) {
     const { from, to } = monthBounds();
     performance = (await reportService.monthlyStats(from, to, { studentId, instructorId })).rows[0] || null;
   }
-  return { ...student, history: history.rows, current_month_performance: performance };
+  const [tasks, leaves] = await Promise.all([
+    studentProjectTaskService.listPersonalTasks(studentId),
+    leaveService.listStudentProfileLeaveRequests(studentId, instructorId),
+  ]);
+  return { ...student, history: history.rows, current_month_performance: performance, tasks, leaves };
 }
 
 async function lockAuthorizedApplication(client, instructorId, studentId) {

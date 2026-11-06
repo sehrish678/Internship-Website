@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FiHome,
   FiUsers,
@@ -454,7 +455,16 @@ function TopLearnersTable({ report, onSelectStudent, onNavigate }) {
           <div
             key={idx}
             className="id-ref-table-row"
+            role={row.student ? "button" : undefined}
+            tabIndex={row.student ? 0 : undefined}
+            aria-label={row.student ? `Open ${row.name}'s student profile` : undefined}
             onClick={() => row.student && onSelectStudent(row.student)}
+            onKeyDown={(event) => {
+              if (row.student && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                onSelectStudent(row.student);
+              }
+            }}
             title="Click to view learner details"
           >
             <div className="id-ref-item-col">
@@ -778,13 +788,13 @@ function KpiMetricsWidget({ studentsCount, tasksCount, completedCount, pendingCo
    ========================================================================== */
 export default function InstructorDashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [students, setStudents] = useState([]);
   const [report, setReport] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [taskFilter, setTaskFilter] = useState("All");
-  const [selected, setSelected] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(true);
@@ -793,11 +803,8 @@ export default function InstructorDashboard() {
   const [messageTarget, setMessageTarget] = useState(null);
 
   const confirmRef = useRef(null);
-  const drawerRef = useRef(null);
   const closeConfirm = useCallback(() => setConfirm(null), []);
-  const closeDrawer = useCallback(() => setSelected(null), []);
   useModalKeyboard(Boolean(confirm), closeConfirm, confirmRef);
-  useModalKeyboard(Boolean(selected), closeDrawer, drawerRef);
 
   const refresh = async () => {
     setLoading(true);
@@ -905,12 +912,12 @@ export default function InstructorDashboard() {
     }
   };
 
-  const openStudent = async (student) => {
-    try {
-      setSelected(await db.getStudentDetails(student.id, user));
-    } catch (e) {
-      toastMsg(e.message);
+  const openStudent = (student) => {
+    if (!student?.id) {
+      toastMsg("Student ID is missing. Please refresh the student list.");
+      return;
     }
+    navigate(`/instructor/students/${encodeURIComponent(student.id)}`);
   };
 
   const markNotification = async (item) => {
@@ -975,12 +982,6 @@ export default function InstructorDashboard() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
-  };
-
-  const chatWithStudent = (student) => {
-    setMessageTarget(student.id);
-    setSelected(null);
-    navigateSection("messages");
   };
 
   const completedTasksCount = activeTasks.filter((t) => t.status === "submitted").length;
@@ -1436,93 +1437,6 @@ export default function InstructorDashboard() {
           </div>
         )}
 
-        {selected && (
-          <div
-            className="id-backdrop"
-            onMouseDown={(e) => e.target === e.currentTarget && setSelected(null)}
-          >
-            <aside
-              ref={drawerRef}
-              className="id-drawer"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="id-drawer-title"
-            >
-              <button
-                className="id-close"
-                aria-label="Close student details"
-                onClick={() => setSelected(null)}
-              >
-                <FiX />
-              </button>
-              <span className="id-kicker">[ STUDENT DETAILS ]</span>
-              <h2 id="id-drawer-title">{selected.name}</h2>
-              <p>
-                {selected.email} · {selected.domain}
-              </p>
-              <span className={`id-badge ${selected.status}`}>
-                {selected.status}
-              </span>
-              <button
-                type="button"
-                className="id-drawer-chat"
-                onClick={() => chatWithStudent(selected)}
-              >
-                <FiMessageSquare />
-                Chat with {selected.name}
-              </button>
-
-              <h3>Tasks and deadline history</h3>
-              {selected.tasks.length ? (
-                selected.tasks.map((task) => (
-                  <article className="id-detail-card" key={task.id}>
-                    <b>{task.title}</b>
-                    <p>
-                      Due {task.deadline} · {task.status} · {task.progress}%
-                    </p>
-                    {task.deadlineHistory?.map((h, i) => (
-                      <small key={i}>
-                        Deadline: {h.oldDate} → {h.newDate} ({ago(h.timestamp)})
-                      </small>
-                    ))}
-                    {task.updates?.map((u) => (
-                      <small key={u.id}>
-                        Update {u.date}: {u.work} · {u.hours}h · {u.progress}%
-                      </small>
-                    ))}
-                  </article>
-                ))
-              ) : (
-                <p className="id-muted">No tasks yet.</p>
-              )}
-
-              <h3>Daily update log</h3>
-              {selected.updates.length ? (
-                selected.updates.map((u) => (
-                  <p className="id-detail-line" key={u.id}>
-                    {u.date}: {u.work}
-                  </p>
-                ))
-              ) : (
-                <p className="id-muted">No daily updates.</p>
-              )}
-
-              <h3>Leave requests</h3>
-              {selected.leaves.length ? (
-                selected.leaves.map((l) => (
-                  <article className="id-detail-card" key={l.id}>
-                    <b>
-                      {l.from} to {l.to}
-                    </b>
-                    <p>{l.reason}</p>
-                  </article>
-                ))
-              ) : (
-                <p className="id-muted">No leave requests.</p>
-              )}
-            </aside>
-          </div>
-        )}
       </main>
     </DashboardLayout>
   );

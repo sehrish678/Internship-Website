@@ -362,6 +362,16 @@
   margin-bottom: 10px;
 }
 
+.dl-notification-group {
+  display: block;
+  padding: 8px 0 3px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .dl-notice-item {
   display: block;
   width: 100%;
@@ -389,7 +399,11 @@
 }
 
 .dl-notice-item.read {
-  opacity: 0.5;
+  color: #64748b;
+}
+
+.dl-notice-item.read small {
+  color: #475569;
 }
 
 .dl-menu {

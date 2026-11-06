@@ -9,6 +9,13 @@ const paginationFields = {
 };
 const search = z.string().trim().max(100).optional();
 const reason = z.string().trim().max(1000).optional();
+const dateOnly = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, 'Use a valid calendar date');
 
 module.exports = {
   uuid,
@@ -48,4 +55,15 @@ module.exports = {
   }),
   studentDecision: z.object({ decision: z.enum(['select', 'reject']), reason }),
   studentBlock: z.object({ blocked: z.boolean({ required_error: 'blocked (true/false) is required', invalid_type_error: 'blocked must be true or false' }), reason }),
+  leaveRequest: z
+    .object({
+      from: dateOnly,
+      to: dateOnly,
+      reason: z.string().trim().min(10).max(2000),
+      clientRequestId: uuid.optional(),
+    })
+    .refine((value) => value.to >= value.from, {
+      path: ['to'],
+      message: 'to must be on or after from',
+    }),
 };

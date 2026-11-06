@@ -14,6 +14,8 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
   const [notifications, setNotifications] = useState([]);
   const [notificationError, setNotificationError] = useState("");
   const [activeSection, setActiveSection] = useState(defaultSection || links[0]?.id || "overview");
+  const unreadNotifications = notifications.filter((notification) => !notification.read);
+  const readNotifications = notifications.filter((notification) => notification.read);
 
   // Allow parent to control section (e.g. "Message student" button navigates to messages)
   useEffect(() => {
@@ -69,6 +71,8 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
 
     if (user?.role === "manager" && notification.instructorId) {
       navigate(`/manager/instructors/${notification.instructorId}`);
+    } else if (user?.role === "instructor" && notification.studentId) {
+      navigate(`/instructor/students/${notification.studentId}`);
     } else if (notification.link?.startsWith("/")) {
       navigate(notification.link);
     }
@@ -136,15 +140,38 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                   <b>Notifications</b>
                   {notificationError && <p role="alert">{notificationError}</p>}
                   {notifications.length
-                    ? notifications.map((n) => (
-                        <button
-                          className={`dl-notice-item ${n.read ? "read" : ""}`}
-                          key={n.id}
-                          onClick={() => openNotification(n)}
-                        >
-                          {n.title}<small>{n.body}</small>
-                        </button>
-                      ))
+                    ? (
+                      <>
+                        {unreadNotifications.length > 0 && (
+                          <>
+                            <span className="dl-notification-group">New</span>
+                            {unreadNotifications.map((n) => (
+                              <button
+                                className="dl-notice-item"
+                                key={n.id}
+                                onClick={() => openNotification(n)}
+                              >
+                                {n.title}<small>{n.body}</small>
+                              </button>
+                            ))}
+                          </>
+                        )}
+                        {readNotifications.length > 0 && (
+                          <>
+                            <span className="dl-notification-group">Earlier</span>
+                            {readNotifications.map((n) => (
+                              <button
+                                className="dl-notice-item read"
+                                key={n.id}
+                                onClick={() => openNotification(n)}
+                              >
+                                {n.title}<small>{n.body}</small>
+                              </button>
+                            ))}
+                          </>
+                        )}
+                      </>
+                    )
                     : <p>No notifications yet.</p>
                   }
                 </div>

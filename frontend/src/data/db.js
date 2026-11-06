@@ -439,12 +439,78 @@ export async function submitTask(id, file, actor) {
   });
   return result.task;
 }
-export async function requestLeave(leave, actor) {
-  await wait(); if (actor?.role !== "student") throw new Error("Only students can request leave.");
-  if (!leave.reason?.trim() || leave.reason.trim().length < 10) throw new Error("Please provide a reason of at least 10 characters.");
-  const data = readMock(); const entry = { ...leave, id: crypto.randomUUID(), studentId: actor.id, domain: actor.domain, createdAt: new Date().toISOString() }; data.leaves.push(entry); writeMock(data); return entry;
+function normalizeLeave(leave) {
+  return {
+    ...leave,
+    id: leave.id,
+    from: leave.from ?? leave.fromDate ?? leave.from_date,
+    to: leave.to ?? leave.toDate ?? leave.to_date,
+    reason: leave.reason,
+    status: leave.status ?? "pending",
+    createdAt: leave.createdAt ?? leave.created_at,
+  };
 }
-export async function listLeaves(actor) { await wait();if(actor?.role!=="student")throw new Error("Only students can view their own leave requests.");return readMock().leaves.filter((leave)=>leave.studentId===actor.id); }
+
+async function syncLegacyLeaveRequests(actor) {
+  const data = readMock();
+  const legacy = data.leaves.filter((leave) => leave.studentId === actor.id);
+  for (const leave of legacy) {
+    await request("/student/leave-requests", {
+      method: "POST",
+      body: JSON.stringify({
+        from: leave.from,
+        to: leave.to,
+        reason: leave.reason,
+        clientRequestId: leave.id,
+      }),
+    });
+  }
+  if (legacy.length) {
+    const legacyIds = new Set(legacy.map((leave) => leave.id));
+    data.leaves = data.leaves.filter((leave) => !legacyIds.has(leave.id));
+    writeMock(data);
+  }
+}
+
+export async function requestLeave(leave, actor) {
+  if (actor?.role !== "student") throw new Error("Only students can request leave.");
+  if (!leave.reason?.trim() || leave.reason.trim().length < 10) {
+    throw new Error("Please provide a reason of at least 10 characters.");
+  }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const entry = {
+      ...leave,
+      id: crypto.randomUUID(),
+      studentId: actor.id,
+      domain: actor.domain,
+      createdAt: new Date().toISOString(),
+      status: "pending",
+    };
+    data.leaves.push(entry);
+    writeMock(data);
+    return entry;
+  }
+  const result = await request("/student/leave-requests", {
+    method: "POST",
+    body: JSON.stringify({ ...leave, clientRequestId: crypto.randomUUID() }),
+  });
+  return normalizeLeave(result.leave ?? result);
+}
+
+export async function listLeaves(actor) {
+  if (actor?.role !== "student") {
+    throw new Error("Only students can view their own leave requests.");
+  }
+  if (actor.preview) {
+    await wait();
+    return readMock().leaves.filter((leave) => leave.studentId === actor.id).map(normalizeLeave);
+  }
+  await syncLegacyLeaveRequests(actor);
+  const result = await request("/student/leave-requests");
+  return (result.leaves ?? []).map(normalizeLeave);
+}
 export async function listNotifications(user) {
   if (!user || !["manager", "instructor", "student"].includes(user.role)) {
     throw new Error("You must be signed in to view notifications.");
@@ -930,6 +996,11 @@ export async function getStudentDetails(id, actor) {
   }
   const result = await request(`/instructor/students/${encodeURIComponent(id)}`);
   const student = result.student ?? result;
+  const savedLeaves = Array.isArray(student.leaves) ? student.leaves.map(normalizeLeave) : [];
+  const savedLeaveIds = new Set(savedLeaves.map((leave) => leave.id));
+  const legacyLeaves = readMock().leaves
+    .filter((leave) => leave.studentId === id && !savedLeaveIds.has(leave.id))
+    .map(normalizeLeave);
   return {
     ...student,
     id: student.id ?? student.studentId ?? student.student_id,
@@ -944,7 +1015,7 @@ export async function getStudentDetails(id, actor) {
         : student.status,
     tasks: Array.isArray(student.tasks) ? student.tasks : [],
     updates: Array.isArray(student.updates) ? student.updates : [],
-    leaves: Array.isArray(student.leaves) ? student.leaves : [],
+    leaves: [...savedLeaves, ...legacyLeaves],
   };
 }
 

@@ -6,6 +6,7 @@ import ProtectedRoute from "./auth/ProtectedRoute";
 import { useAuth } from "./auth/AuthContext";
 import StudentDashboard from "./dashboard/StudentDashboard";
 import InstructorDashboard from "./dashboard/InstructorDashboard";
+import InstructorStudentProfile from "./dashboard/InstructorStudentProfile";
 import ManagerLayout from "./dashboard/manager/ManagerLayout";
 import Overview from "./dashboard/manager/Overview";
 import Reports from "./dashboard/manager/Reports";
@@ -54,6 +55,7 @@ export default function App() {
       <Route path="/preview" element={<PreviewPage />} />
       <Route path="/student" element={<ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>} />
       <Route path="/instructor" element={<ProtectedRoute role="instructor"><InstructorDashboard /></ProtectedRoute>} />
+      <Route path="/instructor/students/:id" element={<ProtectedRoute role="instructor"><InstructorStudentProfile /></ProtectedRoute>} />
       <Route path="/manager" element={<ProtectedRoute role="manager"><ManagerLayout /></ProtectedRoute>}>
       
         <Route index element={<Overview />} />

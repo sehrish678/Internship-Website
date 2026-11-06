@@ -104,7 +104,7 @@ Password rule: 8-128 chars with lowercase, uppercase and a digit. `contactNumber
 |---|---|---|
 | `GET /instructor/dashboard` | none | `{ students: { totalApplications, pending, selected, unblocked, rejected, blocked }, domains: [], todayAttendance, missingWorkCount, currentMonthPerformance }` |
 | `GET /instructor/students` | `status` = `pending` (default) \| `selected` (selected **and not blocked**) \| `rejected` \| `blocked` \| `all`; `search`, paging | paginated `{ applicationId, studentId, fullName, email, contactNumber, domainId, domainName, status, accessStatus, decidedAt, appliedAt }` |
-| `GET /instructor/students/:id` | none | `{ student: { …, fatherName, education, decisionReason, blockedAt, history: [], currentMonthPerformance } }`; 404 if not in your domain/students |
+| `GET /instructor/students/:id` | none | `{ student: { …, fatherName, education, decisionReason, blockedAt, history: [], currentMonthPerformance, tasks: [{ …, updates: [] }], leaves: [] } }`; 404 if not in your domain/students |
 | `PATCH /instructor/students/:id/decision` | `{ decision: "select"\|"reject", reason? }` | `{ student: { studentId, status, accessStatus } }`; 404; 409 `ALREADY_DECIDED` |
 | `PATCH /instructor/students/:id/block` | `{ blocked: true\|false, reason? }` | `{ student: { studentId, status: "selected", accessStatus } }`; 409 `NOT_SELECTED` / `ALREADY_BLOCKED` / `NOT_BLOCKED` |
 | `GET /instructor/performance` | same as `/reports/monthly` | monthly report for **your** students |
@@ -125,6 +125,8 @@ Visibility rules: pending applications of your assigned domains are visible to e
 | `DELETE /student/project-tasks/:id` | no | deletes an unsubmitted task and its daily updates |
 | `POST /student/project-tasks/:id/updates` | no | `{ date, work, hours, progress }`; appends a daily update and updates task progress |
 | `POST /student/project-tasks/:id/submission` | no | multipart file field `file` using the submission allowlist; marks the personal task submitted |
+| `GET /student/leave-requests` | no | `{ leaves: [...] }` for the authenticated student |
+| `POST /student/leave-requests` | active enrollment | `{ from, to, reason, clientRequestId? }`; stores a pending request and notifies the assigned instructor |
 | `GET /student/feedback` | yes | paginated `{ id, marks, maxMarks, comments, reviewedAt, taskId, taskTitle, submissionId, instructorName }` |
 | `GET /student/performance` | yes | `?period=weekly\|monthly&count=6` -> `{ studentId, period, points: [{ label, from, to, tasks, attendance }] }` |
 

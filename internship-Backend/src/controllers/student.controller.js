@@ -5,6 +5,7 @@ const service = require('../services/student.service');
 const attendanceService = require('../services/attendance.service');
 const taskService = require('../services/task.service');
 const reportService = require('../services/report.service');
+const leaveService = require('../services/leave.service');
 
 exports.dashboard = asyncHandler(async (req, res) => sendSuccess(res, await service.getDashboard(req.user.id)));
 exports.application = asyncHandler(async (req, res) =>
@@ -14,3 +15,7 @@ exports.tasks = asyncHandler(async (req, res) => sendSuccess(res, await taskServ
 exports.feedback = asyncHandler(async (req, res) => sendSuccess(res, await service.getFeedback(req.user.id, req.query)));
 exports.performance = asyncHandler(async (req, res) =>
   sendSuccess(res, await reportService.getPerformanceSeries(req.user, req.user.id, req.query)));
+exports.requestLeave = asyncHandler(async (req, res) =>
+  sendSuccess(res, { leave: await leaveService.requestLeave(req.user.id, req.body) }, 'Leave request submitted', 201));
+exports.listLeaveRequests = asyncHandler(async (req, res) =>
+  sendSuccess(res, { leaves: await leaveService.listStudentLeaveRequests(req.user.id) }));
