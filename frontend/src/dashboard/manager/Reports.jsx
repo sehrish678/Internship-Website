@@ -6,6 +6,7 @@ import { useManager } from "./ManagerData";
 import { DomainBars } from "./charts";
 import ConfirmModal from "./ConfirmModal";
 import { monthLong, sumRows } from "./helpers";
+import { Avatar } from "../shared/index";
 
 const TABS = [["monthly", "Monthly status"], ["performance", "Instructor performance"], ["missed", "Missed deadlines"]];
 
@@ -36,7 +37,7 @@ export default function Reports() {
       </div>
 
       {tab === "monthly" && (
-        <section className="mg-card g-orange" role="tabpanel">
+        <section className="vx-card" role="tabpanel">
           <div className="md-head">
             <div>
               <span className="md-kicker">[ ALL DOMAINS ]</span>
@@ -54,7 +55,7 @@ export default function Reports() {
       )}
 
       {tab === "performance" && (
-        <section className="mg-card g-violet" role="tabpanel">
+        <section className="vx-card" role="tabpanel">
           <div className="md-head">
             <div><span className="md-kicker">[ TEAM PERFORMANCE ]</span><h2>Instructor reports</h2><p>Click a name to open that instructor's students.</p></div>
           </div>
@@ -66,7 +67,12 @@ export default function Reports() {
               <tbody>
                 {loading ? <tr><td colSpan="8">Loading reports…</td></tr> : reviewed.map((i) => (
                   <tr key={i.id}>
-                    <td><Link className="md-link" to={`/manager/instructors/${i.id}`}>{i.name}</Link></td>
+                    <td>
+                      <span className="mg-cell">
+                        <Avatar name={i.name} size="sm" />
+                        <Link className="md-link" to={`/manager/instructors/${i.id}`}>{i.name}</Link>
+                      </span>
+                    </td>
                     <td>{i.domain}</td>
                     <td>{i.studentsCount}</td>
                     <td>{i.enrollmentRate}%</td>
@@ -88,7 +94,7 @@ export default function Reports() {
       )}
 
       {tab === "missed" && (
-        <section className="mg-card g-red" role="tabpanel">
+        <section className="vx-card" role="tabpanel">
           <div className="md-head">
             <div><span className="md-kicker">[ CROSS-DOMAIN ]</span><h2>Missed deadlines</h2><p>{feed.length} tasks passed their deadline without a submission.</p></div>
             <label>Domain
@@ -115,9 +121,9 @@ export default function Reports() {
 
       <ConfirmModal
         open={!!target}
-        kicker="[ SECURITY ACTION ]"
-        title={`${target?.status === "blocked" ? "Block" : "Unblock"} ${target?.instructor.name || ""}?`}
-        body={target?.status === "blocked" ? "The instructor will lose access on their next request." : "The instructor will be able to sign in again."}
+        kicker="[ ACCESS ]"
+        title={`${target?.status === "blocked" ? "Block" : "Unblock"} ${target?.instructor?.name}?`}
+        body={target?.status === "blocked" ? "They won't be able to sign in or review student requests." : "They will be able to sign in again."}
         confirmLabel={target?.status === "blocked" ? "Block instructor" : "Unblock instructor"}
         tone={target?.status === "blocked" ? "danger" : "primary"}
         onCancel={() => setTarget(null)}

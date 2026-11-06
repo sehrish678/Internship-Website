@@ -13,24 +13,24 @@ export const useAuth = () => useContext(AuthContext);
 function previewUserForPath() {
   const path = window.location.pathname;
 
-  if (path === "/student") {
+  if (path === "/student" || path.startsWith("/student/")) {
     return {
-      id: "mock-student-02",
-      name: "Learner 02",
-      email: "learner02@example.test",
+      id: "mock-student-06",
+      name: "Learner 06",
+      email: "learner06@example.test",
       role: "student",
       status: "enrolled",
       accountStatus: "active",
-      domain: "Game Development",
+      domain: "Web Development",
       preview: true,
     };
   }
 
-  if (path === "/instructor") {
+  if (path === "/instructor" || path.startsWith("/instructor/")) {
     return {
-      id: "mock-instructor-01",
-      name: "Instructor 01",
-      email: "instructor1@example.test",
+      id: "mock-instructor-1",
+      name: "Ayesha Khan",
+      email: "ayesha.khan@example.test",
       role: "instructor",
       status: "active",
       accountStatus: "active",
@@ -39,7 +39,7 @@ function previewUserForPath() {
     };
   }
 
-  if (path === "/manager") {
+  if (path === "/manager" || path.startsWith("/manager/")) {
     return {
       id: "mock-manager-01",
       name: "Manager 01",
@@ -83,6 +83,11 @@ export function AuthProvider({ children }) {
 
     
 async function restoreSession() {
+  if (user?.preview && !readSavedUser()) {
+    setAuthLoading(false);
+    return;
+  }
+
   try {
     const current = await db.getUser();
 

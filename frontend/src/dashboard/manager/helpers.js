@@ -1,4 +1,4 @@
-export const STATUS_COLORS = { enrolled: "#34d399", rejected: "#ff8a1f", blocked: "#ff4d6d", pending: "#ffb020" };
+export const STATUS_COLORS = { enrolled: "#34d399", rejected: "#f97316", blocked: "#ff4d6d", pending: "#5aa2fa" };
 
 export const monthShort = (m) => new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: "short" });
 export const monthLong = (m) => new Date(`${m}-01T12:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });

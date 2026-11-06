@@ -12,6 +12,7 @@ const META = {
   "/manager/applications": ["Instructor applications", "Approve or reject instructors who want to join."],
   "/manager/students": ["Students", "Every student across all five domains."],
   "/manager/settings": ["Settings", "Your profile and how this dashboard behaves."],
+  "/manager/messages": ["Messages", "Chat with active instructors across the organization."],
 };
 
 function Shell() {

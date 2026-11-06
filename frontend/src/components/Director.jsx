@@ -1,46 +1,35 @@
-import { Link } from "react-router-dom";
-import { FiArrowRight } from "react-icons/fi";
-import directorPhoto from "../assets/director.jpg"; // keep your exact file name
+import directorPhoto from "../assets/director.jpg";
 import { director } from "../content";
 import "./Director.css";
 
 export default function Director() {
   return (
-    <section className="director atmo atmo-violet flip" id="director">
+    <section className="director" id="director">
       <div className="container">
-        <div className="dm-card reveal">
-          <div className="dm-photo">
+        <div className="dm-layout reveal">
+          <div className="dm-photo-wrap">
+            <div className="dm-photo-shadow" aria-hidden="true" />
+            <div className="dm-photo">
             <img src={directorPhoto} alt={`${director.name}, ${director.role}`} />
-            <div className="dm-tag">
-              <small>{director.tagLabel}</small>
-              <strong>{director.tagText}</strong>
             </div>
           </div>
 
           <div className="dm-body">
-            <span className="eyebrow">{director.eyebrow}</span>
-            <h2>
-              <span className="dm-lead">{director.lead}</span>
-              <em>{director.bold}</em>
-            </h2>
-            <p className="dm-sub">{director.paragraphs[0]}</p>
+            <div className="dm-title-band">
+              <span className="dm-eyebrow">DIRECTOR'S VISION</span>
+            </div>
+            <p className="dm-sub">
+              {director.paragraphs?.[0] || "A connected programme across leading institutions to advance practical artificial intelligence, research, and applied robotics."}
+            </p>
 
-            {/* the big quote mark is drawn by CSS, so no quote marks here */}
-            <blockquote className="dm-quote">{director.quote}</blockquote>
-
-            <div className="dm-foot">
-              <div className="dm-who">
-                <strong>{director.name}</strong>
-                <span>{director.role}</span>
-              </div>
-              <p className="dm-bio">{director.paragraphs[1]}</p>
+            <div className="dm-byline">
+              <strong>By {director.name}</strong>
+              <span>{director.role}</span>
             </div>
 
-            {/* {director.cta && (
-              <Link to="/login" className="btn btn-primary dm-cta">
-                {director.cta} <FiArrowRight />
-              </Link>
-            )} */}
+            <blockquote className="dm-quote">
+              {director.quote || "Researching today to shape tomorrow’s autonomous intelligence."}
+            </blockquote>
           </div>
         </div>
       </div>

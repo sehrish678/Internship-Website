@@ -14,10 +14,13 @@ import {
   FiUserCheck,
   FiArrowUpRight,
   FiRefreshCw,
+  FiMessageSquare,
 } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
+import { Avatar } from "./shared/index";
+import MessagesPage from "./shared/MessagesPage";
 import useInView from "../hooks/useInView";
 import "./instructor-dashboard.css";
 
@@ -455,7 +458,7 @@ function TopLearnersTable({ report, onSelectStudent, onNavigate }) {
             title="Click to view learner details"
           >
             <div className="id-ref-item-col">
-              <span className="id-ref-avatar">{row.name.slice(0, 2).toUpperCase()}</span>
+              <Avatar name={row.name} size="sm" />
               <div className="id-ref-item-info">
                 <b>{row.name}</b>
                 <small>{row.sub}</small>
@@ -787,6 +790,7 @@ export default function InstructorDashboard() {
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [chartViewFilter, setChartViewFilter] = useState("All charts");
+  const [messageTarget, setMessageTarget] = useState(null);
 
   const confirmRef = useRef(null);
   const drawerRef = useRef(null);
@@ -845,15 +849,26 @@ export default function InstructorDashboard() {
     () =>
       report.filter(
         (s) =>
+          s.status === "enrolled" &&
           (filter === "All" || s.status === filter.toLowerCase()) &&
           s.name.toLowerCase().includes(query.toLowerCase())
       ),
     [report, filter, query]
   );
 
+  const activeStudentIds = useMemo(
+    () => new Set(students.filter((student) => student.status === "enrolled").map((student) => student.id)),
+    [students]
+  );
+
+  const activeTasks = useMemo(
+    () => tasks.filter((task) => activeStudentIds.has(task.studentId)),
+    [tasks, activeStudentIds]
+  );
+
   const visibleTasks = useMemo(
     () =>
-      tasks.filter(
+      activeTasks.filter(
         (t) =>
           taskFilter === "All" ||
           (taskFilter === "Submitted" && t.status === "submitted") ||
@@ -866,7 +881,7 @@ export default function InstructorDashboard() {
             t.deadline <
               new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10))
       ),
-    [tasks, taskFilter]
+    [activeTasks, taskFilter]
   );
 
   const toastMsg = (message) => {
@@ -951,7 +966,7 @@ export default function InstructorDashboard() {
   };
 
   const navigateSection = (sectionId) => {
-    const linkIds = ["overview", "requests", "report", "tasks", "activity"];
+    const linkIds = ["overview", "requests", "report", "tasks", "activity", "messages"];
     const idx = linkIds.indexOf(sectionId);
     if (idx !== -1) {
       const navButtons = document.querySelectorAll(".dl-side nav button");
@@ -962,15 +977,21 @@ export default function InstructorDashboard() {
     }
   };
 
-  const completedTasksCount = tasks.filter((t) => t.status === "submitted").length;
-  const submissionRateVal = tasks.length
-    ? Math.round((completedTasksCount / tasks.length) * 100)
+  const chatWithStudent = (student) => {
+    setMessageTarget(student.id);
+    setSelected(null);
+    navigateSection("messages");
+  };
+
+  const completedTasksCount = activeTasks.filter((t) => t.status === "submitted").length;
+  const submissionRateVal = activeTasks.length
+    ? Math.round((completedTasksCount / activeTasks.length) * 100)
     : 94;
-  const overdueCount = tasks.filter(
+  const overdueCount = activeTasks.filter(
     (t) => t.status !== "submitted" && t.deadline < today()
   ).length;
-  const overdueRateVal = tasks.length
-    ? ((overdueCount / tasks.length) * 100).toFixed(1)
+  const overdueRateVal = activeTasks.length
+    ? ((overdueCount / activeTasks.length) * 100).toFixed(1)
     : "3.2";
 
   const links = [
@@ -979,6 +1000,7 @@ export default function InstructorDashboard() {
     { id: "report", label: "Student report", icon: FiBarChart2 },
     { id: "tasks", label: "Student tasks", icon: FiFileText },
     { id: "activity", label: "Activity", icon: FiClock },
+    { id: "messages", label: "Messages", icon: FiMessageSquare },
   ];
 
   return (
@@ -1037,7 +1059,7 @@ export default function InstructorDashboard() {
                   <h3>Charts</h3>
                 </div>
               </div>
-              <StackedAreaChart studentsCount={students.length} />
+              <StackedAreaChart studentsCount={activeStudentIds.size} />
             </section>
 
             {/* Card 2: Donut chart */}
@@ -1071,7 +1093,7 @@ export default function InstructorDashboard() {
           <div className="id-overview-grid-bottom">
             {/* Card 4: Combined Data tables + Line graph */}
             <CombinedTableAndLineGraph
-              tasks={tasks}
+              tasks={activeTasks}
               onSelectTask={(task) => {
                 const s = students.find((st) => st.id === task.studentId);
                 if (s) openStudent(s);
@@ -1081,8 +1103,8 @@ export default function InstructorDashboard() {
 
             {/* Card 5: KPI metrics */}
             <KpiMetricsWidget
-              studentsCount={students.length}
-              tasksCount={tasks.length}
+              studentsCount={activeStudentIds.size}
+              tasksCount={activeTasks.length}
               completedCount={completedTasksCount}
               pendingCount={counts.Pending}
               submissionRate={submissionRateVal}
@@ -1142,9 +1164,7 @@ export default function InstructorDashboard() {
                       className="id-student-main"
                       onClick={() => openStudent(student)}
                     >
-                      <span className="id-avatar">
-                        {student.name.split(" ").at(-1)}
-                      </span>
+<Avatar name={student.name} size="md" />
                       <span>
                         <b>{student.name}</b>
                         <small>
@@ -1364,6 +1384,17 @@ export default function InstructorDashboard() {
               </div>
             )}
           </section>
+
+          <section className="panel id-panel id-messages-panel" id="messages">
+            <div className="id-section-head">
+              <div>
+                <span className="id-kicker">[ INBOX ]</span>
+                <h2>Messages</h2>
+                <p className="id-muted">Message students assigned to your domain.</p>
+              </div>
+            </div>
+            <MessagesPage user={user} preOpenUserId={messageTarget} />
+          </section>
         </div>
 
         {/* CONFIRM MODAL & DETAILS DRAWER */}
@@ -1431,6 +1462,14 @@ export default function InstructorDashboard() {
               <span className={`id-badge ${selected.status}`}>
                 {selected.status}
               </span>
+              <button
+                type="button"
+                className="id-drawer-chat"
+                onClick={() => chatWithStudent(selected)}
+              >
+                <FiMessageSquare />
+                Chat with {selected.name}
+              </button>
 
               <h3>Tasks and deadline history</h3>
               {selected.tasks.length ? (

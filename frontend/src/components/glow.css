@@ -100,11 +100,11 @@
 
 /* ---------- Buttons ---------- */
 .btn-primary {
-  background: linear-gradient(95deg, #ff6a00, #ffb020); color: #160a00; border: 0;
-  box-shadow: 0 10px 30px -8px rgba(255, 106, 0, 0.55);
+  background: var(--c-amber, #FFB020); color: #0B1B33; border: 0;
+  box-shadow: none;
 }
-.btn-primary:hover { box-shadow: 0 14px 38px -6px rgba(255, 106, 0, 0.75); }
+.btn-primary:hover { background: #e69d19; color: #0B1B33; box-shadow: none; }
 .btn-glass, .btn-outline { background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.2); }
-.btn-glass:hover, .btn-outline:hover { border-color: var(--orange); background: rgba(255, 106, 0, 0.08); }
+.btn-glass:hover, .btn-outline:hover { border-color: var(--c-blue, #1D6FE9); background: rgba(29, 111, 233, 0.12); }
 
 @media (prefers-reduced-motion: reduce) { .panel:hover { translate: none; } }

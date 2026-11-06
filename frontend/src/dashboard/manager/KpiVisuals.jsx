@@ -1,8 +1,8 @@
 const COLORS = {
   active: "#34d399",
   enrolled: "#34d399",
-  pending: "#ffb020",
-  rejected: "#ff8a1f",
+  pending: "#5aa2fa",
+  rejected: "#f97316",
   blocked: "#ff4d6d",
 };
 
@@ -18,7 +18,7 @@ export function PeopleStrip({ items }) {
         <span
           key={`${person.name}-${index}`}
           className="kv-dot"
-          style={{ "--c": COLORS[person.status] || "#aaa5b2", "--i": index }}
+          style={{ "--c": COLORS[person.status] || "#5aa2fa", "--i": index }}
           title={`${person.name} · ${person.status}`}
         >
           {initials(person.name)}
@@ -48,7 +48,7 @@ export function MiniDonut({ parts }) {
               r={radius}
               fill="none"
               stroke={part.color}
-              strokeWidth="9"
+              strokeWidth="8"
               strokeDasharray={`${Math.max(length - 2, 0.5)} ${circumference}`}
               strokeDashoffset={-offset}
               transform="rotate(-90 36 36)"
@@ -93,16 +93,14 @@ export function HalfGauge({ value, max, label = "" }) {
           d="M10 50 A40 40 0 0 1 90 50"
           fill="none"
           stroke="#ff4d6d"
-          strokeWidth="9"
+          strokeWidth="8"
           strokeLinecap="round"
           pathLength="1"
           strokeDasharray={`${percentage} 1`}
           className="kv-arc"
-        >
-          <title>{`${value} of ${max}`}</title>
-        </path>
+        />
       </svg>
-      <b>{Math.round(percentage * 100)}%</b>
+      <b>{value}</b>
       <small>{label}</small>
     </div>
   );

@@ -1,3 +1,7 @@
+/* ==========================================================================
+   KPI VISUALS — VOXA Electric Cobalt & Cyber Blue Theme
+   ========================================================================== */
+
 .kv {
   display: grid;
   justify-items: end;
@@ -7,45 +11,218 @@
   max-height: 84px;
   overflow: hidden;
 }
+
 .md-stat {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(120px, 150px);
   align-items: center;
   min-height: 150px;
-  gap: 12px;
+  gap: 14px;
 }
-.md-stat-copy { min-width: 0; }
+
+.md-stat-copy {
+  min-width: 0;
+}
+
 .md-stat-copy span,
-.md-stat-copy small { display: block; max-width: 100%; }
-.md-stat-copy small { white-space: normal; line-height: 1.35; }
-.md-stat > .kv { width: 120px; justify-self: end; }
-.kv svg { display: block; overflow: visible; }
-.kv-track { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 9; }
-.kv ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; margin-top: 6px; font-size: 10px; color: #cfcad8; }
-.kv li { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.kv li i { width: 7px; height: 7px; border-radius: 50%; }
-.kv-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.kv-dot { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 10px; font-weight: 600; color: #fff; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 45%, transparent); animation: kv-pop .5s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * .07s) backwards; }
-.kv-more { align-self: center; font-size: 11px; color: #aaa5b2; }
-@keyframes kv-pop { from { transform: scale(0); opacity: 0; } }
-.kv-donut { grid-auto-flow: column; align-items: center; justify-content: end; gap: 8px; }
-.kv-donut svg { width: 62px; height: 62px; }
-.kv-donut ul { flex-direction: column; margin: 0; gap: 3px; }
-.kv-seg { animation: kv-seg .9s ease backwards; }
-@keyframes kv-seg { from { stroke-dasharray: 0 200; } }
-.kv-stack { width: 100%; }
-.kv-bar { display: flex; gap: 2px; height: 12px; width: 100%; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.08); }
-.kv-bar i { display: block; height: 100%; animation: kv-bar .9s ease backwards; }
-@keyframes kv-bar { from { flex-grow: 0; } }
-.kv-empty { width: 100%; gap: 8px; font-size: 11px; color: #aaa5b2; justify-items: end; }
-.kv-ghost { width: 100%; height: 12px; border-radius: 8px; border: 1px dashed rgba(255,255,255,.25); }
-.kv-gauge { position: relative; justify-items: center; width: 118px; margin-left: auto; }
-.kv-gauge svg { width: 118px; height: 68px; }
-.kv-gauge b { position: absolute; bottom: 12px; font-size: 17px; font-weight: 500; color: #fff; }
-.kv-gauge small { margin-top: 2px; font-size: 10px; color: #aaa5b2; }
-.kv-arc { animation: kv-arc 1s ease backwards; }
-@keyframes kv-arc { from { stroke-dasharray: 0 1; } }
-@media (prefers-reduced-motion: reduce) { .kv-dot, .kv-seg, .kv-bar i, .kv-arc { animation: none; } }
+.md-stat-copy small {
+  display: block;
+  max-width: 100%;
+}
+
+.md-stat-copy small {
+  white-space: normal;
+  line-height: 1.4;
+  color: #94A3B8;
+}
+
+.md-stat > .kv {
+  width: 130px;
+  justify-self: end;
+}
+
+.kv svg {
+  display: block;
+  overflow: visible;
+}
+
+.kv-track {
+  fill: none;
+  stroke: rgba(90, 162, 250, 0.15);
+  stroke-width: 8;
+}
+
+.kv ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #94A3B8;
+}
+
+.kv li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.kv li i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.kv-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.kv-dot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  border: 1.5px solid var(--c);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c) 40%, transparent);
+  animation: kv-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.07s) backwards;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.kv-dot:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.kv-more {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #94A3B8;
+}
+
+@keyframes kv-pop {
+  from { transform: scale(0); opacity: 0; }
+}
+
+.kv-donut {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+}
+
+.kv-donut svg {
+  width: 64px;
+  height: 64px;
+}
+
+.kv-donut ul {
+  flex-direction: column;
+  margin: 0;
+  gap: 4px;
+}
+
+.kv-seg {
+  animation: kv-seg 0.9s ease backwards;
+}
+
+@keyframes kv-seg {
+  from { stroke-dasharray: 0 200; }
+}
+
+.kv-stack {
+  width: 100%;
+}
+
+.kv-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(90, 162, 250, 0.12);
+}
+
+.kv-bar i {
+  display: block;
+  height: 100%;
+  animation: kv-bar 0.9s ease backwards;
+}
+
+@keyframes kv-bar {
+  from { flex-grow: 0; }
+}
+
+.kv-empty {
+  width: 100%;
+  gap: 8px;
+  font-size: 12px;
+  color: #94A3B8;
+  justify-items: end;
+}
+
+.kv-ghost {
+  width: 100%;
+  height: 12px;
+  border-radius: 8px;
+  border: 1px dashed rgba(90, 162, 250, 0.3);
+}
+
+.kv-gauge {
+  position: relative;
+  justify-items: center;
+  width: 124px;
+  margin-left: auto;
+}
+
+.kv-gauge svg {
+  width: 124px;
+  height: 72px;
+}
+
+.kv-gauge b {
+  position: absolute;
+  bottom: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(255, 77, 109, 0.5);
+}
+
+.kv-gauge small {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #94A3B8;
+}
+
+.kv-arc {
+  animation: kv-arc 1s ease backwards;
+  filter: drop-shadow(0 0 8px rgba(255, 77, 109, 0.6));
+}
+
+@keyframes kv-arc {
+  from { stroke-dasharray: 0 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-dot, .kv-seg, .kv-bar i, .kv-arc { animation: none; }
+}
+
 @media (max-width: 420px) {
   .md-stat { grid-template-columns: 1fr; min-height: 170px; }
   .md-stat > .kv { justify-self: stretch; justify-items: start; width: 100%; }

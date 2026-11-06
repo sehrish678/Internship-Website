@@ -663,6 +663,25 @@
    TAB VIEWS (Requests, Report, Tasks, Activity)
    ========================================================================== */
 
+/* Section switching by data-active-section */
+.id-page .id-overview-view,
+.id-page .id-tab-view > section {
+  display: none;
+}
+
+.dl-main[data-active-section="overview"] .id-page .id-overview-view,
+.dl-main:not([data-active-section]) .id-page .id-overview-view {
+  display: block;
+}
+
+.dl-main[data-active-section="requests"] .id-page #requests,
+.dl-main[data-active-section="report"] .id-page #report,
+.dl-main[data-active-section="tasks"] .id-page #tasks,
+.dl-main[data-active-section="activity"] .id-page #activity,
+.dl-main[data-active-section="messages"] .id-page #messages {
+  display: block;
+}
+
 .id-tab-view {
   display: grid;
   gap: 16px;
@@ -1058,6 +1077,27 @@
   margin: -8px 0 14px;
   color: #8eaecf;
   font-size: 13px;
+}
+
+.id-drawer-chat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 2px;
+  padding: 9px 13px;
+  border: 1px solid rgba(90, 162, 250, 0.55);
+  border-radius: 8px;
+  background: rgba(1, 71, 163, 0.3);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.id-drawer-chat:hover {
+  border-color: #5aa2fa;
+  background: rgba(1, 71, 163, 0.52);
 }
 
 .id-drawer h3 {

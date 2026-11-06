@@ -287,7 +287,16 @@ const MOCK_STUDENTS = Array.from({ length: 16 }, (_, index) => ({
   status: ["pending", "enrolled", "rejected", "blocked"][index % 4],
   requestedAt: new Date(Date.now() - (index + 1) * 86400000 * 3).toISOString(),
 }));
-const MOCK_INSTRUCTORS = domains.map((domain,index)=>({id:`mock-instructor-${index+1}`,name:`Instructor ${String(index+1).padStart(2,"0")}`,email:`instructor${index+1}@example.test`,role:"instructor",domain,status:"active",requestedAt:new Date(Date.now()-150*86400000).toISOString()}));
+const MOCK_INSTRUCTOR_NAMES = ["Ayesha Khan", "Hamza Ali", "Sara Ahmed", "Mariam Noor", "Usman Tariq"];
+const MOCK_INSTRUCTORS = domains.map((domain, index) => ({
+  id: `mock-instructor-${index + 1}`,
+  name: MOCK_INSTRUCTOR_NAMES[index],
+  email: `${MOCK_INSTRUCTOR_NAMES[index].toLowerCase().replaceAll(" ", ".")}@example.test`,
+  role: "instructor",
+  domain,
+  status: "active",
+  requestedAt: new Date(Date.now() - 150 * 86400000).toISOString(),
+}));
 const SEED_HISTORY=MOCK_STUDENTS.flatMap((student,index)=>[
   {id:`history-${index}-4`,entityId:student.id,domain:student.domain,type:"student-status",who:"MOCK seed",from:null,to:"pending",timestamp:new Date(Date.now()-110*86400000).toISOString()},
   ...(["enrolled","rejected","blocked"].includes(student.status)?[{id:`history-${index}-3`,entityId:student.id,domain:student.domain,type:"student-status",who:"MOCK seed",from:"pending",to:student.status,timestamp:new Date(Date.now()-[88,58,28,4][index%4]*86400000).toISOString()}]:[]),
@@ -295,19 +304,49 @@ const SEED_HISTORY=MOCK_STUDENTS.flatMap((student,index)=>[
 const MOCK_DAILY_UPDATES=MOCK_STUDENTS.filter((s)=>s.status==="enrolled").map((student,index)=>({id:`mock-update-${index+1}`,studentId:student.id,domain:student.domain,taskId:`mock-task-${index+1}`,date:new Date(Date.now()-(index+1)*86400000).toISOString().slice(0,10),work:"MOCK: documented a small project milestone.",hours:1+index,timestamp:new Date(Date.now()-(index+1)*86400000).toISOString(),progress:25+index*10}));
 const MOCK_LEAVES=MOCK_STUDENTS.filter((s)=>s.status==="enrolled").slice(0,2).map((student,index)=>({id:`mock-leave-${index+1}`,studentId:student.id,domain:student.domain,from:new Date(Date.now()-(22+index*5)*86400000).toISOString().slice(0,10),to:new Date(Date.now()-(21+index*5)*86400000).toISOString().slice(0,10),reason:"MOCK: scheduled personal appointment."}));
 const initialMock = {
-  tasks: MOCK_STUDENTS.filter((s) => s.status === "enrolled").map((student, index) => ({
-    id: `mock-task-${index + 1}`, studentId: student.id, studentName: student.name, domain: student.domain,
-    title: ["Prototype a small feature", "Document the project flow", "Build a first iteration"][index % 3],
-    details: "MOCK project task for the dashboard preview.", deadline: new Date(Date.now() + (index % 4 - 1) * 86400000 * 2).toISOString().slice(0, 10),
-    progress: index % 3 === 0 ? 0 : 35 + index * 8, status: index % 3 === 2 ? "submitted" : index % 3 ? "in progress" : "todo",
-    submittedAt: index % 3 === 2 ? new Date().toISOString() : null,
-    files: index % 3 === 2 ? [{ name: "project-notes.pdf", size: 86000, type: "application/pdf" }] : [],
-    updates: MOCK_DAILY_UPDATES.filter((update)=>update.studentId===student.id), deadlineHistory: index%2===0?[{oldDate:new Date(Date.now()+(index+3)*86400000).toISOString().slice(0,10),newDate:new Date(Date.now()+(index+4)*86400000).toISOString().slice(0,10),timestamp:new Date(Date.now()-5*86400000).toISOString()}]:[],
-  })),
-  manager: { id:"mock-manager-01",name:"Manager 01",email:"manager@example.test",role:"manager" }, students: MOCK_STUDENTS, instructors: MOCK_INSTRUCTORS, updates: MOCK_DAILY_UPDATES, leaves: MOCK_LEAVES, history: SEED_HISTORY,
+  tasks: MOCK_STUDENTS.filter((s) => s.status === "enrolled").flatMap((student, studentIndex) =>
+    ["Prototype a small feature", "Document the project flow", "Build a first iteration"].map((title, taskIndex) => {
+      const index = studentIndex * 3 + taskIndex;
+      const submitted = taskIndex === 2;
+      return {
+        id: `mock-task-${index + 1}`, studentId: student.id, studentName: student.name, domain: student.domain,
+        title, details: "MOCK project task for the dashboard preview.",
+        deadline: new Date(Date.now() + (taskIndex + 1) * 86400000 + studentIndex * 86400000).toISOString().slice(0, 10),
+        progress: submitted ? 100 : taskIndex * 25, status: submitted ? "submitted" : taskIndex ? "in progress" : "todo",
+        submittedAt: submitted ? new Date().toISOString() : null,
+        files: submitted ? [{ name: "project-notes.pdf", size: 86000, type: "application/pdf" }] : [],
+        updates: MOCK_DAILY_UPDATES.filter((update) => update.studentId === student.id),
+        deadlineHistory: index % 2 === 0
+          ? [{ oldDate: new Date(Date.now() + (index + 3) * 86400000).toISOString().slice(0, 10), newDate: new Date(Date.now() + (index + 4) * 86400000).toISOString().slice(0, 10), timestamp: new Date(Date.now() - 5 * 86400000).toISOString() }]
+          : [],
+      };
+    })
+  ),
+  manager: { id:"mock-manager-01",name:"Manager 01",email:"manager@example.test",role:"manager" }, students: MOCK_STUDENTS, instructors: MOCK_INSTRUCTORS, updates: MOCK_DAILY_UPDATES, leaves: MOCK_LEAVES, history: SEED_HISTORY, notifications: [],
 };
 function readMock() {
-  try { const raw = localStorage.getItem(MOCK_KEY); if (!raw) { writeMock(initialMock); return structuredClone(initialMock); } const saved=JSON.parse(raw); const seedIds=new Set(initialMock.tasks.map((task)=>task.id)); return { ...initialMock, ...saved, students:saved.students?.length?saved.students:initialMock.students, instructors:saved.instructors?.length?saved.instructors:initialMock.instructors, history:saved.history?.length?saved.history:initialMock.history, updates:saved.updates?.length?saved.updates:initialMock.updates, leaves:saved.leaves?.length?saved.leaves:initialMock.leaves, tasks:[...initialMock.tasks,...(saved.tasks||[]).filter((task)=>!seedIds.has(task.id))], }; }
+  try {
+    const raw = localStorage.getItem(MOCK_KEY);
+    if (!raw) { writeMock(initialMock); return structuredClone(initialMock); }
+    const saved = JSON.parse(raw);
+    const seedIds = new Set(initialMock.tasks.map((task) => task.id));
+    const savedInstructors = new Map((saved.instructors || []).map((item) => [item.id, item]));
+    return {
+      ...initialMock,
+      ...saved,
+      students: saved.students?.length ? saved.students : initialMock.students,
+      instructors: initialMock.instructors.map((seed) => ({
+        ...seed,
+        ...savedInstructors.get(seed.id),
+        name: seed.name,
+        email: seed.email,
+      })),
+      history: saved.history?.length ? saved.history : initialMock.history,
+      updates: saved.updates?.length ? saved.updates : initialMock.updates,
+      leaves: saved.leaves?.length ? saved.leaves : initialMock.leaves,
+      tasks: [...initialMock.tasks, ...(saved.tasks || []).filter((task) => !seedIds.has(task.id))],
+    };
+  }
   catch { return { ...initialMock }; }
 }
 function writeMock(data) { localStorage.setItem(MOCK_KEY, JSON.stringify(data)); }
@@ -331,6 +370,10 @@ function requireStudent(actor) {
 
 export async function listTasks(actor) {
   requireStudent(actor);
+  if (actor.preview) {
+    await wait();
+    return readMock().tasks.filter((task) => task.studentId === actor.id);
+  }
   const result = await request("/student/project-tasks");
   return result.tasks ?? [];
 }
@@ -407,13 +450,25 @@ export async function listNotifications(user) {
     throw new Error("You must be signed in to view notifications.");
   }
 
+  if (user.preview) {
+    await wait();
+    return readMock().notifications.filter((item) => {
+      if (item.kind === "message") return item.chatToId === user.id;
+      if (user.role === "manager") return true;
+      return user.role === "student"
+        ? item.studentId === user.id
+        : item.domain === user.domain;
+    });
+  }
+
   const result = await request("/notifications");
 
   const notifications = Array.isArray(result)
     ? result
     : result.notifications ?? result.items ?? [];
 
-  return notifications.map((item) => ({
+  return notifications
+    .map((item) => ({
     ...item,
     id: item.id,
     kind: item.kind ?? item.type ?? "general",
@@ -424,18 +479,94 @@ export async function listNotifications(user) {
     instructorId: item.instructorId ?? item.instructor_id,
     studentId: item.studentId ?? item.student_id,
     domain: item.domain,
-    link: item.link,
-  }));
+      chatFromId: item.chatFromId ?? item.chat_from_id ?? item.metadata?.chatFromId,
+      chatToId: item.chatToId ?? item.chat_to_id ?? item.metadata?.chatToId,
+      link: item.link,
+    }))
+    .filter((item) => user.role !== "manager" || item.kind !== "message" || item.chatToId === user.id);
 }
 
 
 
-export async function markRead(id, actor) { await wait(); const data = readMock(); const item=data.notifications.find((notice)=>notice.id===id); if(!item) return; if(actor?.role==="instructor"&&item.domain!==actor.domain)throw new Error("Notification is outside your domain."); if(actor?.role==="student"&&item.studentId!==actor.id)throw new Error("This notification belongs to another student."); data.notifications = data.notifications.map((notice) => notice.id === id ? { ...notice, read: true } : notice); writeMock(data); }
-export async function markAllRead(actor) { await wait(); if(!actor||!["student","instructor","manager"].includes(actor.role))throw new Error("Not authorized."); const data = readMock(); data.notifications = data.notifications.map((item) => ((actor.role==="manager"||(actor.role==="instructor"&&item.domain===actor.domain)||(actor.role==="student"&&item.studentId===actor.id)) ? {...item,read:true}:item)); writeMock(data); }
+export async function markRead(id, actor) {
+  if (!actor?.preview) {
+    await request(`/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" });
+    return;
+  }
+  await wait();
+  const data = readMock();
+  const item = data.notifications.find((notice) => notice.id === id);
+  if (!item) return;
+  if (item.kind === "message" && item.chatToId !== actor?.id) {
+    throw new Error("This notification belongs to another user.");
+  }
+  if (actor?.role === "instructor" && item.kind !== "message" && item.domain !== actor.domain) {
+    throw new Error("Notification is outside your domain.");
+  }
+  if (actor?.role === "student" && item.kind !== "message" && item.studentId !== actor.id) {
+    throw new Error("This notification belongs to another student.");
+  }
+  data.notifications = data.notifications.map((notice) =>
+    notice.id === id ? { ...notice, read: true } : notice
+  );
+  writeMock(data);
+}
+
+export async function markAllRead(actor) {
+  if (!actor?.preview) {
+    await request("/notifications/read-all", { method: "PATCH" });
+    return;
+  }
+  await wait();
+  if (!actor || !["student", "instructor", "manager"].includes(actor.role)) {
+    throw new Error("Not authorized.");
+  }
+  const data = readMock();
+  data.notifications = data.notifications.map((item) => {
+    const ownsMessage = item.kind === "message" && item.chatToId === actor.id;
+    const ownsOther = item.kind !== "message" && (
+      actor.role === "manager" ||
+      (actor.role === "instructor" && item.domain === actor.domain) ||
+      (actor.role === "student" && item.studentId === actor.id)
+    );
+    return ownsMessage || ownsOther ? { ...item, read: true } : item;
+  });
+  writeMock(data);
+}
 
 export async function listStudents(actor, filters = {}) {
+  if (actor?.role === "manager" && !actor.preview) {
+    const params = new URLSearchParams();
+    if (filters.status && filters.status !== "all") params.set("status", filters.status === "enrolled" ? "selected" : filters.status);
+    if (filters.search?.trim()) params.set("search", filters.search.trim());
+    const items = await requestAllPages(`/manager/students?${params.toString()}`);
+    return items.map((item) => ({
+      id: item.studentId ?? item.student_id,
+      applicationId: item.applicationId ?? item.application_id,
+      name: item.fullName ?? item.full_name ?? "",
+      email: item.email ?? "",
+      domain: item.domainName ?? item.domain_name ?? "",
+      instructorId: item.instructorId ?? item.instructor_id,
+      instructorName: item.instructorName ?? item.instructor_name ?? "",
+      status:
+        item.status === "selected"
+          ? (item.accessStatus ?? item.access_status) === "blocked" ? "blocked" : "enrolled"
+          : item.status,
+      accessStatus: item.accessStatus ?? item.access_status,
+      requestedAt: item.appliedAt ?? item.applied_at,
+    }));
+  }
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can view their student roster.");
+  }
+
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    return data.students
+      .filter((student) => student.domain === actor.domain)
+      .filter((student) => !filters.search?.trim() || student.name.toLowerCase().includes(filters.search.trim().toLowerCase()))
+      .map((student) => ({ ...student, role: "student", applicationStatus: student.status }));
   }
 
   const params = new URLSearchParams({ status: filters.status || "pending" });
@@ -517,24 +648,96 @@ export async function listInstructors(actor) {
   if (actor?.role !== "manager") {
     throw new Error("Only managers can view instructors.");
   }
-  const result = await request("/manager/instructor-applications?limit=100");
+  if (actor.preview) {
+    await wait();
+    return readMock().instructors.map((item) => ({
+      ...item,
+      applicationId: item.id,
+      applicationStatus: item.status,
+    }));
+  }
+  const [applicationsResult, activeResult] = await Promise.all([
+    request("/manager/instructor-applications?limit=100"),
+    request("/manager/instructors"),
+  ]);
+  const applications = Array.isArray(applicationsResult)
+    ? applicationsResult
+    : applicationsResult.items ?? applicationsResult.data?.items ?? [];
+  const activeInstructors = Array.isArray(activeResult)
+    ? activeResult
+    : activeResult.instructors ?? activeResult.items ?? activeResult.data?.instructors ?? [];
 
-  const applications = Array.isArray(result)
-    ? result
-    : result.items ?? result.data?.items ?? [];
-
-  return applications.map((item) => ({
-  id: item.instructor_id ?? item.instructorId,
-  applicationId: item.id,
-  name: item.full_name ?? item.fullName ?? "",
-  email: item.email ?? "",
-  role: "instructor",
-  domain: item.domain_name ?? item.domainName ?? "",
-  status: item.account_status ?? item.accountStatus ?? "pending",
-  applicationStatus: item.status ?? "pending",
-}));
+  const normalizedApplications = applications.map((item) => ({
+    id: item.instructor_id ?? item.instructorId,
+    applicationId: item.applicationId ?? item.application_id ?? item.id,
+    name: item.full_name ?? item.fullName ?? "",
+    email: item.email ?? "",
+    role: "instructor",
+    domain: item.domain_name ?? item.domainName ?? "",
+    status:
+      item.account_status === "deactivated"
+        ? "blocked"
+        : item.account_status === "active" || item.status === "approved"
+          ? "active"
+          : item.status ?? "pending",
+    applicationStatus: item.status ?? "pending",
+    createdAt: item.submitted_at ?? item.createdAt ?? item.created_at,
+    decidedAt: item.decided_at ?? item.decidedAt,
+  }));
+  const byId = new Map(normalizedApplications.map((item) => [item.id, item]));
+  for (const item of activeInstructors) {
+    const id = item.id ?? item.instructorId ?? item.instructor_id;
+    if (!id) continue;
+    const existing = byId.get(id);
+    byId.set(id, {
+      ...existing,
+      id,
+      applicationId: existing?.applicationId ?? item.applicationId ?? item.application_id,
+      name: existing?.name || item.full_name || item.fullName || "",
+      email: existing?.email || item.email || "",
+      role: "instructor",
+      domain: existing?.domain || item.domain_name || item.domainName || "",
+      status: "active",
+      applicationStatus: existing?.applicationStatus || "approved",
+    });
+  }
+  return [...byId.values()];
 }
 
+export async function getManagerDashboard(actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can view the manager dashboard.");
+  }
+  if (actor.preview) return null;
+  return request("/manager/dashboard");
+}
+
+export async function getManagerStudentDetails(id, actor) {
+  if (actor?.role !== "manager") throw new Error("Only managers can view student details.");
+  if (actor.preview) {
+    const student = readMock().students.find((item) => item.id === id);
+    if (!student) throw new Error("Student not found.");
+    return {
+      ...student,
+      instructorName: readMock().instructors.find((item) => item.domain === student.domain)?.name || "",
+      tasks: readMock().tasks.filter((task) => task.studentId === id),
+    };
+  }
+  const result = await request(`/manager/students/${encodeURIComponent(id)}`);
+  const student = result.student ?? result;
+  return {
+    ...student,
+    id: student.id ?? student.studentId ?? student.student_id,
+    name: student.name ?? student.fullName ?? student.full_name ?? "",
+    domain: student.domain ?? student.domainName ?? student.domain_name ?? "",
+    status:
+      student.status === "selected"
+        ? student.accessStatus === "blocked" || student.access_status === "blocked" ? "blocked" : "enrolled"
+        : student.status,
+    instructorName: student.instructorName ?? student.instructor_name ?? "",
+    tasks: Array.isArray(student.tasks) ? student.tasks : [],
+  };
+}
 
 export async function decideInstructorApplication(id, decision, note = "", actor) {
   if (actor?.role !== "manager") {
@@ -604,9 +807,75 @@ export async function setInstructorStatus(id, status, actor) {
   };
 }
 
-export async function getStatusHistory(actor) { await wait(); if(actor?.role!=="manager")throw new Error("Only managers can view cross-domain status history."); return readMock().history; }
-export async function getMonthlyStatus(actor,month) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view monthly status.");const data=readMock();const months=Array.from({length:4},(_,i)=>{const date=new Date();date.setDate(1);date.setMonth(date.getMonth()-(3-i));return date.toISOString().slice(0,7);});const selected=month||months.at(-1);return {months,selected,domains:domains.map((domain)=>{const counts={enrolled:0,rejected:0,blocked:0};for(const student of data.students.filter((s)=>s.domain===domain)){const events=data.history.filter((h)=>h.entityId===student.id&&h.type==="student-status"&&h.timestamp.slice(0,7)<=selected).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));const status=events.at(-1)?.to||student.status;if(counts[status]!=null)counts[status]++;}return {domain,...counts};})}; }
-export async function getMissedDeadlineFeed(actor,domain="All") { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view the cross-domain deadline feed.");return readMock().tasks.filter((task)=>task.status!=="submitted"&&task.deadline<new Date().toISOString().slice(0,10)&&(domain==="All"||task.domain===domain)).map((task)=>({...task,studentName:task.studentName||readMock().students.find((s)=>s.id===task.studentId)?.name||"Student"})).sort((a,b)=>a.deadline.localeCompare(b.deadline)); }
+export async function getStatusHistory(actor) {
+  if (actor?.role !== "manager") throw new Error("Only managers can view cross-domain status history.");
+  if (!actor.preview) return [];
+  await wait();
+  return readMock().history;
+}
+
+export async function getMonthlyStatus(actor, month) {
+  if (actor?.role !== "manager") throw new Error("Only managers can view monthly status.");
+  if (!actor.preview) {
+    const result = await request("/manager/domains");
+    const rows = result.domains ?? result.items ?? [];
+    const current = new Date().toISOString().slice(0, 7);
+    return {
+      months: [current],
+      selected: month || current,
+      domains: rows.map((row) => ({
+        domain: row.name ?? row.domain,
+        enrolled: Number(row.studentsSelected ?? row.students_selected ?? 0),
+        rejected: Number(row.studentsRejected ?? row.students_rejected ?? 0),
+        blocked: Number(row.studentsBlocked ?? row.students_blocked ?? 0),
+      })),
+    };
+  }
+  await wait();
+  const data = readMock();
+  const months = Array.from({ length: 4 }, (_, i) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - (3 - i));
+    return date.toISOString().slice(0, 7);
+  });
+  const selected = month || months.at(-1);
+  return {
+    months,
+    selected,
+    domains: domains.map((domain) => {
+      const counts = { enrolled: 0, rejected: 0, blocked: 0 };
+      for (const student of data.students.filter((s) => s.domain === domain)) {
+        const events = data.history
+          .filter((h) => h.entityId === student.id && h.type === "student-status" && h.timestamp.slice(0, 7) <= selected)
+          .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+        const status = events.at(-1)?.to || student.status;
+        if (counts[status] != null) counts[status]++;
+      }
+      return { domain, ...counts };
+    }),
+  };
+}
+
+export async function getMissedDeadlineFeed(actor, domain = "All") {
+  if (actor?.role !== "manager") throw new Error("Only managers can view the cross-domain deadline feed.");
+  if (!actor.preview) {
+    const result = await request("/manager/missing-work?limit=100");
+    const items = result.items ?? result.data?.items ?? [];
+    return items.map((item) => ({
+      ...item,
+      studentName: item.studentName ?? item.student_name ?? "Student",
+      title: item.title ?? item.taskTitle ?? "Task",
+      deadline: item.deadline,
+      domain: item.domainName ?? item.domain ?? "",
+    }));
+  }
+  await wait();
+  return readMock().tasks
+    .filter((task) => task.status !== "submitted" && task.deadline < new Date().toISOString().slice(0, 10) && (domain === "All" || task.domain === domain))
+    .map((task) => ({ ...task, studentName: task.studentName || readMock().students.find((s) => s.id === task.studentId)?.name || "Student" }))
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+}
 export async function getInstructorDashboard(actor) {
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can view their dashboard.");
@@ -618,13 +887,51 @@ export async function getStudentDetails(id, actor) {
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can view student details.");
   }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const student = data.students.find((item) => item.id === id && item.domain === actor.domain);
+    if (!student) throw new Error("Student not found.");
+    return {
+      ...student,
+      tasks: data.tasks.filter((task) => task.studentId === id),
+      updates: data.updates.filter((update) => update.studentId === id),
+      leaves: data.leaves.filter((leave) => leave.studentId === id),
+    };
+  }
   const result = await request(`/instructor/students/${encodeURIComponent(id)}`);
-  return result.student;
+  const student = result.student ?? result;
+  return {
+    ...student,
+    id: student.id ?? student.studentId ?? student.student_id,
+    name: student.name ?? student.fullName ?? student.full_name ?? "",
+    email: student.email ?? "",
+    domain: student.domain ?? student.domainName ?? student.domain_name ?? "",
+    status:
+      student.status === "selected"
+        ? student.accessStatus === "blocked" || student.access_status === "blocked"
+          ? "blocked"
+          : "enrolled"
+        : student.status,
+    tasks: Array.isArray(student.tasks) ? student.tasks : [],
+    updates: Array.isArray(student.updates) ? student.updates : [],
+    leaves: Array.isArray(student.leaves) ? student.leaves : [],
+  };
 }
 
 export async function listDomainTasks(actor) {
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can view their assigned tasks.");
+  }
+  if (actor.preview) {
+    await wait();
+    return readMock().tasks
+      .filter((task) => task.domain === actor.domain)
+      .map((task) => ({
+        ...task,
+        studentCount: 1,
+        submissionCount: task.status === "submitted" ? 1 : 0,
+      }));
   }
   const tasks = await requestAllPages("/tasks");
   return tasks.map((task) => ({
@@ -636,10 +943,28 @@ export async function listDomainTasks(actor) {
 }
 
 export async function getInstructorReport(actor) {
-  await wait();
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can view their student report.");
   }
+  if (!actor.preview) {
+    const result = await request("/reports/monthly?limit=100");
+    const rows = result.items ?? result.data?.items ?? [];
+    return rows.map((item) => ({
+      id: item.studentId ?? item.student_id,
+      name: item.studentName ?? item.student_name ?? "",
+      email: item.email ?? "",
+      domain: item.domain?.name ?? item.domainName ?? "",
+      status: "enrolled",
+      tasksTotal: Number(item.tasks?.assigned ?? 0),
+      tasksSubmitted: Number(item.tasks?.submitted ?? 0),
+      nextDeadline: item.nextDeadline ?? "—",
+      lastUpdate: item.lastUpdate ?? "—",
+      missedDeadlines: Number(item.tasks?.missing ?? 0),
+      leaveDays: Number(item.leaveDays ?? 0),
+      tasks: [],
+    }));
+  }
+  await wait();
   const data = readMock();
   const students = data.students.filter((student) => student.domain === actor.domain);
   return students.map((student) => {
@@ -714,6 +1039,7 @@ export function getSubmissionFileUrl(submissionId) {
 export async function getManagerInstructorReports(actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor reports.");const data=readMock();return data.instructors.map((instructor)=>{const students=data.students.filter((s)=>s.domain===instructor.domain);const ids=new Set(students.map((s)=>s.id));const tasks=data.tasks.filter((t)=>ids.has(t.studentId));const submitted=tasks.filter((t)=>t.status==="submitted");const terminal=students.filter((s)=>["enrolled","rejected","blocked"].includes(s.status));const changes=data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status"&&h.from==="pending");const avgResponse=changes.length?Math.round(changes.reduce((total,h)=>{const request=data.history.find((r)=>r.entityId===h.entityId&&r.to==="pending");return total+(request?new Date(h.timestamp)-new Date(request.timestamp):0);},0)/changes.length/3600000):0;return {...instructor,studentsCount:students.length,enrollmentRate:terminal.length?Math.round(students.filter((s)=>s.status==="enrolled").length/terminal.length*100):0,onTimeRate:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0,avgResponseHours:avgResponse};}); }
 export async function getInstructorStudents(instructorId,actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor performance.");const data=readMock();const instructor=data.instructors.find((i)=>i.id===instructorId);if(!instructor)throw new Error("Instructor not found.");const students=data.students.filter((s)=>s.domain===instructor.domain);return {instructor,students:students.map((student)=>{const tasks=data.tasks.filter((t)=>t.studentId===student.id);const submitted=tasks.filter((t)=>t.status==="submitted");return {...student,tasksTotal:tasks.length,deadlineCompliance:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0};}),history:data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status")}; }
 export async function runChecks(actor) {
+  if (!actor?.preview) return [];
   await wait(); const data=readMock(); const now=new Date(); const day=now.toISOString().slice(0,10); const target=actor?.role==="instructor"?data.students.filter((s)=>s.domain===actor.domain):data.students;
   for(const task of data.tasks){const inScope=!actor||actor.role==="manager"||(actor.role==="instructor"&&task.domain===actor.domain)||(actor.role==="student"&&task.studentId===actor.id);if(inScope&&task.status!=="submitted"&&task.deadline<day){const id=`missed-${task.id}`;if(!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"missed-deadline",studentId:task.studentId,domain:task.domain,title:"Student missed a deadline",body:`${task.studentName||data.students.find((s)=>s.id===task.studentId)?.name||"Student"}: ${task.title}`,createdAt:new Date().toISOString(),read:false,taskId:task.id});}else if(actor?.role==="student"&&task.studentId===actor.id&&task.status!=="submitted"&&task.deadline>=day&&task.deadline<=new Date(Date.now()+2*86400000).toISOString().slice(0,10)){const id=`due-${task.id}`;if(!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"due-soon",studentId:task.studentId,domain:task.domain,title:"Task due soon",body:`${task.title} is due ${task.deadline}`,createdAt:new Date().toISOString(),read:false,taskId:task.id});}}
   if(actor?.role==="instructor"&&WORKING_DAYS.includes(now.getDay()))for(const student of target.filter((s)=>s.status==="enrolled")){const updated=data.updates.some((u)=>u.studentId===student.id&&u.date===day);const excused=data.leaves.some((l)=>l.studentId===student.id&&l.from<=day&&l.to>=day);const id=`absent-${student.id}-${day}`;if(!updated&&!excused&&!data.notifications.some((n)=>n.id===id))data.notifications.push({id,kind:"absence",studentId:student.id,domain:student.domain,title:"No daily update or leave",body:`${student.name} has no update recorded today.`,createdAt:new Date().toISOString(),read:false});}
@@ -740,12 +1066,12 @@ const SEED_THREADS = (() => {
   const now = Date.now();
   const d = (ms) => new Date(now - ms).toISOString();
   return [
-    // Thread 1 – "Web Development" instructor ↔ Learner 02 (enrolled)
-    // This is an absence-inquiry thread (Learner 02 is enrolled & status lets them chat)
+    // Thread 1 – "Web Development" instructor ↔ Learner 06 (enrolled)
+    // This is an absence-inquiry thread.
     {
       id: "thread-wd-01",
       instructorId: "mock-instructor-1",
-      studentId: "mock-student-02",
+      studentId: "mock-student-06",
       domain: "Web Development",
       messages: [
         {
@@ -867,11 +1193,16 @@ function readChat() {
         const seedMsgIds = new Set(seed.messages.map((m) => m.id));
         return {
           ...seed,
-          ...found,
           messages: [
             ...seed.messages,
-            ...(found.messages || []).filter((m) => !seedMsgIds.has(m.id)),
+            ...(found.messages || []).filter((m) =>
+              !seedMsgIds.has(m.id) &&
+              ((m.fromId === seed.instructorId && m.toId === seed.studentId) ||
+                (m.fromId === seed.studentId && m.toId === seed.instructorId))
+            ),
           ],
+          unreadForStudent: found.unreadForStudent ?? seed.unreadForStudent,
+          unreadForInstructor: found.unreadForInstructor ?? seed.unreadForInstructor,
         };
       }),
       ...(saved.filter((t) => !seedIds.has(t.id))),
@@ -936,6 +1267,18 @@ function resolveThread(chatData, actor, otherUserId) {
   return { thread, instructor, student, instructorId, studentId, domain };
 }
 
+async function resolveManagerThread(chatData, actor, otherUserId) {
+  const instructors = await listInstructors(actor);
+  const instructor = instructors.find(
+    (item) => item.id === otherUserId && item.status === "active"
+  );
+  if (!instructor) throw new Error("Only active instructors can be contacted.");
+  const thread = chatData.find(
+    (item) => item.managerId === actor.id && item.instructorId === otherUserId
+  );
+  return { thread, instructor, domain: instructor.domain };
+}
+
 /**
  * List all chat threads for the current user (instructor or student).
  * Returns threads sorted by latest message desc.
@@ -943,18 +1286,84 @@ function resolveThread(chatData, actor, otherUserId) {
 export async function listThreads(actor) {
   await chatWait();
   if (!actor) throw new Error("Not signed in.");
-  if (actor.role === "manager") throw new Error("Managers do not have access to chat.");
+  if (!actor.preview) {
+    const result = await request("/messages");
+    const threads = result.threads ?? result.items ?? [];
+    return threads.map((thread) => ({
+      ...thread,
+      threadId: thread.threadId ?? thread.otherId,
+      lastMessage: thread.lastMessage
+        ? {
+            ...thread.lastMessage,
+            timestamp: thread.lastMessage.timestamp ?? thread.lastMessage.createdAt,
+          }
+        : null,
+    }));
+  }
 
   const chatData = readChat();
   const mockData = readMock();
 
-  const threads = chatData.filter((t) =>
-    actor.role === "instructor"
-      ? t.instructorId === actor.id
-      : t.studentId === actor.id
-  );
+  if (actor.role === "manager") {
+    const instructors = await listInstructors(actor);
+    const active = new Map(
+      instructors.filter((item) => item.status === "active").map((item) => [item.id, item])
+    );
+    return chatData
+      .filter((thread) => thread.managerId === actor.id && active.has(thread.instructorId))
+      .map((thread) => {
+        const instructor = active.get(thread.instructorId);
+        const last = thread.messages[thread.messages.length - 1] || null;
+        return {
+          threadId: thread.id,
+          otherId: thread.instructorId,
+          otherName: instructor.name,
+          otherRole: "instructor",
+          domain: instructor.domain,
+          otherStatus: instructor.status,
+          lastMessage: last
+            ? { text: last.text, timestamp: last.timestamp, fromSelf: last.fromId === actor.id }
+            : null,
+          unreadCount: thread.unreadForManager || 0,
+          riskFlags: null,
+        };
+      })
+      .sort((a, b) => (b.lastMessage?.timestamp || "").localeCompare(a.lastMessage?.timestamp || ""));
+  }
 
-  return threads
+  const managerThreads = actor.role === "instructor"
+    ? chatData
+        .filter((thread) => thread.managerId && thread.instructorId === actor.id)
+        .map((thread) => {
+          const manager = mockData.manager;
+          const last = thread.messages[thread.messages.length - 1] || null;
+          return {
+            threadId: thread.id,
+            otherId: thread.managerId,
+            otherName: manager?.name || "Manager",
+            otherRole: "manager",
+            domain: actor.domain,
+            otherStatus: "active",
+            lastMessage: last
+              ? { text: last.text, timestamp: last.timestamp, fromSelf: last.fromId === actor.id }
+              : null,
+            unreadCount: thread.unreadForInstructor || 0,
+            riskFlags: null,
+          };
+        })
+    : [];
+
+  const threads = chatData.filter((t) => {
+    const instructor = mockData.instructors.find((item) => item.id === t.instructorId);
+    const student = mockData.students.find((item) => item.id === t.studentId);
+    if (!instructor || !student || instructor.domain !== student.domain) return false;
+    if (instructor.status !== "active" || student.status !== "enrolled") return false;
+    return actor.role === "instructor"
+      ? t.instructorId === actor.id && instructor.domain === actor.domain
+      : t.studentId === actor.id && student.domain === actor.domain;
+  });
+
+  return [...managerThreads, ...threads
     .map((t) => {
       const last = t.messages[t.messages.length - 1] || null;
       const unread = actor.role === "instructor" ? t.unreadForInstructor : t.unreadForStudent;
@@ -992,7 +1401,7 @@ export async function listThreads(actor) {
       const ta = a.lastMessage?.timestamp || "";
       const tb = b.lastMessage?.timestamp || "";
       return tb.localeCompare(ta);
-    });
+    })]
 }
 
 /**
@@ -1001,7 +1410,76 @@ export async function listThreads(actor) {
  */
 export async function getMessages(actor, otherUserId) {
   await chatWait();
+  if (!actor.preview) {
+    const result = await request(`/messages/${encodeURIComponent(otherUserId)}`);
+    return {
+      messages: (result.messages ?? []).map((message) => ({
+        id: message.id,
+        fromId: message.senderId,
+        toId: message.recipientId,
+        text: message.body,
+        kind: message.kind,
+        timestamp: message.createdAt,
+        seenAt: message.readAt,
+      })),
+      other: result.other,
+    };
+  }
   const chatData = readChat();
+  if (actor.role === "manager") {
+    const { thread } = await resolveManagerThread(chatData, actor, otherUserId);
+    if (!thread) return { messages: [], student: null };
+    const updated = chatData.map((item) =>
+      item.id === thread.id
+        ? {
+            ...item,
+            unreadForManager: 0,
+            messages: item.messages.map((message) =>
+              message.toId === actor.id && !message.seenAt
+                ? { ...message, seenAt: new Date().toISOString() }
+                : message
+            ),
+          }
+        : item
+    );
+    writeChat(updated);
+    return {
+      messages: thread.messages.filter(
+        (message) =>
+          (message.fromId === actor.id && message.toId === otherUserId) ||
+          (message.fromId === otherUserId && message.toId === actor.id)
+      ),
+      student: null,
+    };
+  }
+  if (actor.role === "instructor" && otherUserId === readMock().manager?.id) {
+    const thread = chatData.find(
+      (item) => item.managerId === otherUserId && item.instructorId === actor.id
+    );
+    if (!thread) return { messages: [], student: null };
+    const now = new Date().toISOString();
+    writeChat(chatData.map((item) =>
+      item.id === thread.id
+        ? {
+            ...item,
+            unreadForInstructor: 0,
+            messages: item.messages.map((message) =>
+              message.toId === actor.id && !message.seenAt
+                ? { ...message, seenAt: now }
+                : message
+            ),
+          }
+        : item
+    ));
+    return {
+      messages: thread.messages.filter(
+        (message) =>
+          (message.fromId === actor.id && message.toId === otherUserId) ||
+          (message.fromId === otherUserId && message.toId === actor.id)
+      ),
+      student: null,
+    };
+  }
   const { thread, student, riskFlags: _rf } = resolveThread(chatData, actor, otherUserId);
 
   if (!thread) return { messages: [], student };
@@ -1022,7 +1500,10 @@ export async function getMessages(actor, otherUserId) {
   writeChat(updated);
 
   return {
-    messages: thread.messages,
+    messages: thread.messages.filter((message) =>
+      (message.fromId === actor.id && message.toId === otherUserId) ||
+      (message.fromId === otherUserId && message.toId === actor.id)
+    ),
     student,
   };
 }
@@ -1037,8 +1518,94 @@ export async function sendMessage(actor, toUserId, text, kind = "normal") {
   const trimmed = (text || "").trim();
   if (!trimmed) throw new Error("Message cannot be empty.");
   if (trimmed.length > 1000) throw new Error("Message must be 1000 characters or fewer.");
+  if (!actor.preview) {
+    const result = await request("/messages", {
+      method: "POST",
+      body: JSON.stringify({ recipientId: toUserId, body: trimmed, kind }),
+    });
+    const message = result.message ?? result;
+    return {
+      id: message.id,
+      fromId: message.senderId,
+      toId: message.recipientId,
+      text: message.body,
+      kind: message.kind,
+      timestamp: message.createdAt,
+      seenAt: message.readAt,
+    };
+  }
 
   const chatData = readChat();
+  if (actor.role === "manager") {
+    const { thread, instructor, domain } = await resolveManagerThread(chatData, actor, toUserId);
+    const newMsg = {
+      id: crypto.randomUUID(),
+      fromId: actor.id,
+      toId: toUserId,
+      text: trimmed,
+      kind,
+      timestamp: new Date().toISOString(),
+      seenAt: null,
+    };
+    const nextThread = thread
+      ? {
+          ...thread,
+          messages: [...thread.messages, newMsg],
+          unreadForManager: thread.unreadForManager || 0,
+        }
+      : {
+          id: crypto.randomUUID(),
+          managerId: actor.id,
+          instructorId: toUserId,
+          instructorName: instructor.name,
+          domain,
+          messages: [newMsg],
+          unreadForManager: 0,
+        };
+    writeChat(thread ? chatData.map((item) => item.id === thread.id ? nextThread : item) : [...chatData, nextThread]);
+    const mockData = readMock();
+    const notifId = `chat-msg-${newMsg.id}`;
+    if (!mockData.notifications.some((item) => item.id === notifId)) {
+        mockData.notifications.push({
+          id: notifId,
+          kind: "message",
+          domain,
+          title: "New message from Manager",
+          body: trimmed.length > 60 ? `${trimmed.slice(0, 57)}…` : trimmed,
+          createdAt: newMsg.timestamp,
+          read: false,
+          chatFromId: actor.id,
+          chatToId: toUserId,
+        });
+        writeMock(mockData);
+    }
+    return newMsg;
+  }
+  if (actor.role === "instructor" && toUserId === readMock().manager?.id) {
+    const thread = chatData.find(
+      (item) => item.managerId === toUserId && item.instructorId === actor.id
+    );
+    if (!thread) throw new Error("No manager conversation exists yet.");
+    const newMsg = {
+      id: crypto.randomUUID(),
+      fromId: actor.id,
+      toId: toUserId,
+      text: trimmed,
+      kind,
+      timestamp: new Date().toISOString(),
+      seenAt: null,
+    };
+    writeChat(chatData.map((item) =>
+      item.id === thread.id
+        ? {
+            ...item,
+            messages: [...item.messages, newMsg],
+            unreadForManager: (item.unreadForManager || 0) + 1,
+          }
+        : item
+    ));
+    return newMsg;
+  }
   const { thread, instructor, student, instructorId, studentId, domain } = resolveThread(chatData, actor, toUserId);
 
   const newMsg = {
@@ -1087,6 +1654,7 @@ export async function sendMessage(actor, toUserId, text, kind = "normal") {
       id: notifId,
       kind: "message",
       studentId: studentId,
+      recipientId: toUserId,
       domain,
       title: `New message from ${senderName}`,
       body: trimmed.length > 60 ? trimmed.slice(0, 57) + "…" : trimmed,
@@ -1106,6 +1674,12 @@ export async function markThreadRead(actor, otherUserId) {
   await chatWait();
   const chatData = readChat();
   try {
+    if (actor.role === "manager") {
+      const { thread } = await resolveManagerThread(chatData, actor, otherUserId);
+      if (!thread) return;
+      writeChat(chatData.map((item) => item.id === thread.id ? { ...item, unreadForManager: 0 } : item));
+      return;
+    }
     const { thread } = resolveThread(chatData, actor, otherUserId);
     if (!thread) return;
     const updated = chatData.map((t) => {
@@ -1127,9 +1701,20 @@ export async function markThreadRead(actor, otherUserId) {
 /** Total unread message count for actor */
 export async function unreadMessageCount(actor) {
   await chatWait();
-  if (!actor || actor.role === "manager") return 0;
+  if (!actor) return 0;
+  if (!actor.preview) {
+    const threads = await listThreads(actor);
+    return threads.reduce((sum, thread) => sum + (thread.unreadCount || 0), 0);
+  }
   const chatData = readChat();
+  if (actor.role === "manager") {
+    return chatData
+      .filter((thread) => thread.managerId === actor.id)
+      .reduce((sum, thread) => sum + (thread.unreadForManager || 0), 0);
+  }
   return chatData
-    .filter((t) => actor.role === "instructor" ? t.instructorId === actor.id : t.studentId === actor.id)
+    .filter((t) => actor.role === "instructor"
+      ? t.instructorId === actor.id
+      : t.studentId === actor.id)
     .reduce((sum, t) => sum + (actor.role === "instructor" ? t.unreadForInstructor : t.unreadForStudent), 0);
 }

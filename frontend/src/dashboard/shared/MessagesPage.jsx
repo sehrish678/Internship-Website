@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiMessageCircle, FiSearch, FiSend, FiZap } from "react-icons/fi";
 import * as db from "../../data/db";
+import Avatar, { getAvatarFor } from "./Avatar";
 import "./MessagesPage.css";
 
 const fmtTime = (iso) => {
@@ -24,9 +25,6 @@ const dayLabel = (iso) => {
   return d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
 };
 
-const initials = (name = "") =>
-  name.split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
 // Quick message templates for instructors
 const QUICK_TEMPLATES = [
   "I noticed no update from you on {date}. Is everything okay? Please share a reason or request leave.",
@@ -42,7 +40,6 @@ function fillTemplate(tpl) {
 
 // ── Conversation list item ───────────────────────────────────────────────────
 function ThreadItem({ thread, isActive, onClick }) {
-  const av = initials(thread.otherName);
   return (
     <button
       type="button"
@@ -51,7 +48,11 @@ function ThreadItem({ thread, isActive, onClick }) {
       aria-pressed={isActive}
     >
       <span className="chat-thread-avatar" aria-hidden="true">
-        {av}
+        <Avatar
+          src={getAvatarFor(thread.otherId || thread.otherName)}
+          name={thread.otherName}
+          size="sm"
+        />
         {thread.unreadCount > 0 && (
           <span className="chat-unread-dot">{thread.unreadCount > 9 ? "9+" : thread.unreadCount}</span>
         )}
@@ -91,7 +92,7 @@ function Bubble({ msg, isSelf, onLeaveAction }) {
 }
 
 // ── Main MessagesPage ────────────────────────────────────────────────────────
-export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
+export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, preOpenUserName }) {
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(null); // otherId
@@ -108,6 +109,9 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
   const liveRef = useRef(null);
   const textareaRef = useRef(null);
   const prevCountRef = useRef(0);
+  const conversationBusyRef = useRef(false);
+  const refreshInFlightRef = useRef(false);
+  const conversationRequestRef = useRef(0);
 
   // Announce new messages
   const announceRef = useRef(null);
@@ -125,22 +129,41 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
 
   useEffect(() => { loadThreads(); }, [loadThreads]);
 
-  // Pre-open a thread if instructed (e.g. from "Message student" button)
   useEffect(() => {
-    if (preOpenUserId && threads.length > 0) {
-      const found = threads.find((t) => t.otherId === preOpenUserId);
-      if (found) openThread(found.otherId);
-    }
-  }, [preOpenUserId, threads]);
+    let active = true;
+    const refresh = async () => {
+      if (refreshInFlightRef.current || conversationBusyRef.current) return;
+      refreshInFlightRef.current = true;
+      try {
+        await loadThreads();
+        if (!active || !activeId) return;
+        const { messages: latest } = await db.getMessages(user, activeId);
+        if (active && latest) setMessages(latest);
+      } catch (error) {
+        if (active) setError(error.message || "Could not refresh this conversation.");
+      } finally {
+        refreshInFlightRef.current = false;
+      }
+    };
+    const timer = window.setInterval(refresh, 2500);
+    window.addEventListener("storage", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [activeId, loadThreads, user]);
 
   const openThread = useCallback(async (otherId) => {
     setActiveId(otherId);
     setMobileShowThread(true);
     setMsgLoading(true);
-    setMessages([]);
     setError("");
+    const requestId = ++conversationRequestRef.current;
+    conversationBusyRef.current = true;
     try {
       const { messages: msgs } = await db.getMessages(user, otherId);
+      if (requestId !== conversationRequestRef.current) return;
       setMessages(msgs || []);
       prevCountRef.current = msgs?.length || 0;
       // Refresh threads to update unread
@@ -148,9 +171,20 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
     } catch (e) {
       setError(e.message);
     } finally {
-      setMsgLoading(false);
+      if (requestId === conversationRequestRef.current) {
+        conversationBusyRef.current = false;
+        setMsgLoading(false);
+      }
     }
   }, [user, loadThreads]);
+
+  // Pre-open a thread if instructed (e.g. from a profile or contact card).
+  useEffect(() => {
+    if (preOpenUserId && !loading && activeId !== preOpenUserId) {
+      const found = threads.find((t) => t.otherId === preOpenUserId);
+      openThread(found?.otherId || preOpenUserId);
+    }
+  }, [preOpenUserId, threads, loading, activeId, openThread]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -165,21 +199,28 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
     }
   }, [messages, user.id]);
 
-  const activeThread = threads.find((t) => t.otherId === activeId);
+  const activeThread = threads.find((t) => t.otherId === activeId) || (
+    activeId && preOpenUserId === activeId
+      ? { otherId: activeId, otherName: preOpenUserName || "Instructor", otherRole: "instructor", otherStatus: "active" }
+      : null
+  );
 
   const handleSend = async () => {
     const trimmed = text.trim();
     if (!trimmed || sending || !activeId) return;
     setSending(true);
     setError("");
+    conversationBusyRef.current = true;
     try {
-      const msg = await db.sendMessage(user, activeId, trimmed);
-      setMessages((prev) => [...prev, msg]);
+      await db.sendMessage(user, activeId, trimmed);
+      const { messages: latest } = await db.getMessages(user, activeId);
+      setMessages(latest || []);
       setText("");
       await loadThreads();
     } catch (e) {
       setError(e.message);
     } finally {
+      conversationBusyRef.current = false;
       setSending(false);
       textareaRef.current?.focus();
     }
@@ -275,19 +316,23 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
               >
                 <FiArrowLeft /> Back
               </button>
-              <span className="chat-thread-header-av" aria-hidden="true">
-                {initials(activeThread?.otherName || "")}
-              </span>
-              <div className="chat-thread-header-info">
-                <div className="chat-thread-header-name">{activeThread?.otherName || "…"}</div>
-                <div className="chat-thread-header-sub">
-                  <span style={{ textTransform: "capitalize" }}>{activeThread?.otherRole}</span>
-                  {activeThread?.domain && <span>· {activeThread.domain}</span>}
-                  {activeThread?.otherStatus && (
-                    <span className={`sh-badge ${activeThread.otherStatus}`} style={{ fontSize: 10 }}>
-                      {activeThread.otherStatus}
-                    </span>
-                  )}
+              <div className="chat-thread-header-profile">
+                <Avatar
+                  src={getAvatarFor(activeThread?.otherId || activeThread?.otherName)}
+                  name={activeThread?.otherName || "User"}
+                  size="md"
+                />
+                <div className="chat-thread-header-info">
+                  <div className="chat-thread-header-name">{activeThread?.otherName || "…"}</div>
+                  <div className="chat-thread-header-sub">
+                    <span style={{ textTransform: "capitalize" }}>{activeThread?.otherRole}</span>
+                    {activeThread?.domain && <span>· {activeThread.domain}</span>}
+                    {activeThread?.otherStatus && (
+                      <span className={`sh-badge ${activeThread.otherStatus}`} style={{ fontSize: 10 }}>
+                        {activeThread.otherStatus}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -414,4 +459,3 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId }) {
     </div>
   );
 }
-

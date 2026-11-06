@@ -1,0 +1,145 @@
+/* Only 2 backgrounds, alternating: NAVY and ROYAL BLUE.
+   Hero (navy) > Stats > Director (blue) > Impact (navy) > Domains (blue)
+   > Programs (navy) > Mission (blue) > Contact (navy, unchanged) */
+
+section.atmo::before,
+section.atmo::after { display: none !important; }
+
+/* 1. DIRECTOR: ROYAL BLUE */
+html body section#director,
+html body section.director {
+  background:
+    radial-gradient(circle at 88% 85%, rgba(255, 176, 32, .16), transparent 38%),
+    radial-gradient(circle at 8% 10%, rgba(120, 180, 255, .30), transparent 42%),
+    linear-gradient(135deg, #0b2f7a 0%, #1558c9 55%, #1d6fe9 100%) !important;
+}
+
+/* 2. IMPACT: NAVY */
+html body section#impact,
+html body section.impact {
+  background:
+    radial-gradient(circle at 12% 15%, rgba(29, 111, 233, .22), transparent 45%),
+    linear-gradient(160deg, #06101f 0%, #0b1a2e 100%) !important;
+}
+
+/* 3. DOMAINS / SUBJECTS: ROYAL BLUE */
+html body section#subjects,
+html body section.subjects,
+html body section#domains,
+html body section.domains {
+  background:
+    radial-gradient(circle at 90% 8%, rgba(255, 176, 32, .16), transparent 34%),
+    radial-gradient(circle at 5% 95%, rgba(120, 180, 255, .28), transparent 40%),
+    linear-gradient(135deg, #0b2f7a 0%, #1558c9 55%, #1d6fe9 100%) !important;
+}
+
+/* 4. PROGRAMS: NAVY */
+html body section#programs,
+html body section.programs {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(29, 111, 233, .22), transparent 45%),
+    linear-gradient(160deg, #06101f 0%, #0b1a2e 100%) !important;
+}
+
+/* 5. MISSION / ABOUT: ROYAL BLUE */
+html body section#about,
+html body section.about,
+html body section#mission,
+html body section.mission {
+  background:
+    radial-gradient(circle at 90% 90%, rgba(120, 180, 255, .30), transparent 45%),
+    linear-gradient(135deg, #0b2f7a 0%, #1558c9 55%, #1d6fe9 100%) !important;
+}
+
+/* 6. CONTACT: unchanged */
+html body section#contact,
+html body section.contact {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(29, 111, 233, .35), transparent 45%),
+    linear-gradient(160deg, #06142b 0%, #0a2250 100%) !important;
+}
+
+/* 7. FINAL CTA: unchanged */
+html body section.cta,
+html body section#cta {
+  background:
+    radial-gradient(circle at 92% 85%, rgba(255, 176, 32, .30), transparent 38%),
+    linear-gradient(120deg, #0b3a8f 0%, #1d6fe9 100%) !important;
+}
+
+/* Keep the Impact content open on the section background; only its data panels
+   should read as dark glass. */
+html body .home-page section#impact .im-card {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+html body .home-page section#impact .im-head {
+  margin-bottom: 36px;
+}
+
+html body .home-page section#impact .ix-panel {
+  background: linear-gradient(145deg, rgba(7, 17, 31, .94), rgba(23, 20, 70, .92)) !important;
+  border: 1px solid rgba(90, 162, 250, .28);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+}
+
+@media (max-width: 900px) {
+  html body .home-page section#impact .im-head {
+    margin-bottom: 26px;
+  }
+}
+
+/* StatsBand is a full-width strip, not a padded content section. */
+html body .home-page main > section.stx {
+  margin: 0 !important;
+  padding-block: 0 !important;
+}
+
+/* Replace only the royal-blue sections with the supplied dark
+   navy/cyan neural-network palette. */
+html body .home-page section#director,
+html body .home-page section.director,
+html body .home-page section#subjects,
+html body .home-page section.subjects,
+html body .home-page section#domains,
+html body .home-page section.domains,
+html body .home-page section#about,
+html body .home-page section.about,
+html body .home-page section#mission,
+html body .home-page section.mission {
+  background:
+    radial-gradient(circle at 78% 24%, rgba(93, 224, 232, .24), transparent 34%),
+    radial-gradient(circle at 12% 86%, rgba(34, 157, 202, .24), transparent 42%),
+    linear-gradient(135deg, #03152b 0%, #063b58 52%, #08768b 100%) !important;
+}
+
+/* Homepage headings use a consistent white/amber treatment. */
+html body .home-page h1,
+html body .home-page h2,
+html body .home-page h3,
+html body .home-page h4 {
+  color: #fff !important;
+}
+
+html body .home-page h1 em,
+html body .home-page h2 em,
+html body .home-page h2 .grad,
+html body .home-page h2 .sub-accent {
+  color: #ffb020 !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+}
+
+/* The hero's emphasized words use the blue/cyan light seen in the reference. */
+html body .home-page .hero h1 em {
+  color: transparent !important;
+  background: linear-gradient(100deg, #5aa2fa 0%, #22d3ee 52%, #9af4f1 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}

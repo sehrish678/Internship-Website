@@ -5,17 +5,13 @@
   min-height: 520px;
   padding: 100px 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 85% 50%, rgba(1, 71, 163, 0.28), transparent 45%), #040404;
+  background: var(--c-blue, #1D6FE9);
 }
 .cta-art { position: absolute; inset: 0; pointer-events: none; }
-.cta-haze {
-  position: absolute; right: -5%; top: -10%; width: 60%; height: 120%;
-  background: radial-gradient(closest-side at 50% 50%, rgba(1, 71, 163, 0.35), rgba(90, 162, 250, 0.16) 55%, transparent 100%);
-  filter: blur(32px);
-}
+.cta-haze { display: none; }
 .cta-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cta-lines line { stroke: rgba(90, 162, 250, 0.15); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.cta-ring { position: absolute; width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(90, 162, 250, 0.5); }
+.cta-lines line { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cta-ring { position: absolute; width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); }
 .cta-ring-one { left: 44%; top: 26%; }
 .cta-ring-two { left: 8%; top: 78%; }
 
@@ -36,14 +32,38 @@
   z-index: 3;
   max-width: 620px;
 }
-.cta-kicker { display: block; margin-bottom: 26px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: 0.36em; text-transform: uppercase; color: #8eaecf; }
-.cta h2 { font-family: "Inter", sans-serif; font-weight: 600; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.1; letter-spacing: -0.04em; color: #ffffff; }
-.cta h2 em { font-style: normal; background: linear-gradient(95deg, #ffffff 10%, #5aa2fa 55%, #0147a3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 30px rgba(90, 162, 250, 0.35); }
-.cta-copy > p { max-width: 500px; margin: 20px 0 32px; font-size: 16px; line-height: 1.7; color: #cadbf0; }
+.cta-kicker { display: block; margin-bottom: 26px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: 0.36em; text-transform: uppercase; color: var(--c-ice, #f5f8fc); }
+.cta h2 { font-family: "Inter", sans-serif; font-weight: 600; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.1; letter-spacing: -0.04em; color: var(--c-ice, #f5f8fc); }
+.cta h2 em { font-style: normal; color: var(--c-ice, #f5f8fc); background: none; -webkit-background-clip: unset; background-clip: unset; text-shadow: none; }
+.cta-copy > p { max-width: 500px; margin: 20px 0 32px; font-size: 16px; line-height: 1.7; color: rgba(245, 248, 252, 0.9); }
 .cta-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.cta .btn-primary {
+  background: var(--c-amber, #FFB020);
+  border: 1px solid var(--c-amber, #FFB020);
+  color: #0B1B33;
+  font-weight: 600;
+  box-shadow: none;
+}
+.cta .btn-primary:hover {
+  background: #e69d19;
+  border-color: #e69d19;
+  color: #0B1B33;
+}
+
+.cta .btn-glass {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--c-ice, #f5f8fc);
+}
+.cta .btn-glass:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
 .cta-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 24px; margin-top: 40px; }
-.cta-chips li { display: flex; align-items: center; gap: 12px; font: 10px/1.5 var(--font-mono, monospace); letter-spacing: 0.18em; text-transform: uppercase; color: #8eaecf; }
-.cta-chips span { width: 32px; height: 32px; display: grid; place-items: center; flex: none; font-size: 14px; color: #5aa2fa; border: 1px solid rgba(90, 162, 250, 0.45); border-radius: 8px; background: rgba(1, 71, 163, 0.22); }
+.cta-chips li { display: flex; align-items: center; gap: 12px; font: 10px/1.5 var(--font-mono, monospace); letter-spacing: 0.18em; text-transform: uppercase; color: var(--c-ice, #f5f8fc); }
+.cta-chips span { width: 32px; height: 32px; display: grid; place-items: center; flex: none; font-size: 14px; color: var(--c-ice, #f5f8fc); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; background: rgba(255, 255, 255, 0.15); }
 
 /* Globe Column - contained, side-by-side */
 .cta-globe-col {
@@ -63,11 +83,10 @@
   height: 82%;
   border-radius: 50%;
   overflow: hidden;
-  border: 1px solid rgba(90, 162, 250, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow:
-    0 0 50px rgba(90, 162, 250, 0.5),
-    0 0 120px rgba(1, 71, 163, 0.6),
-    inset 0 0 35px rgba(4, 4, 4, 0.9);
+    0 0 50px rgba(255, 255, 255, 0.2),
+    inset 0 0 35px rgba(7, 17, 31, 0.6);
 }
 .cta-globe-img {
   width: 100%;
@@ -81,29 +100,29 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, rgba(90, 162, 250, 0.28), transparent 65%);
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.2), transparent 65%);
   pointer-events: none;
 }
 .cta-globe-ring {
   position: absolute;
   inset: -8%;
   border-radius: 50%;
-  border: 1px dashed rgba(90, 162, 250, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
   animation: cta-orbit-a 35s linear infinite;
   pointer-events: none;
 }
 .cta-orbit {
   position: absolute; z-index: 2; left: -12%; top: 34%; width: 124%; height: 35%;
-  border: 1px solid rgba(90, 162, 250, 0.55); border-radius: 50%; transform: rotate(-18deg);
-  box-shadow: 0 0 12px rgba(90, 162, 250, 0.3); animation: cta-orbit-a 18s linear infinite;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; transform: rotate(-18deg);
+  animation: cta-orbit-a 18s linear infinite;
 }
 .cta-orbit-two {
   left: -8%; top: 26%; width: 116%; height: 48%; transform: rotate(22deg);
-  border-color: rgba(1, 71, 163, 0.6); animation: cta-orbit-b 24s linear infinite reverse;
+  border-color: rgba(255, 255, 255, 0.25); animation: cta-orbit-b 24s linear infinite reverse;
 }
-.cta-orbit i { position: absolute; left: 19%; top: 3%; width: 6px; height: 6px; border-radius: 50%; background: #5aa2fa; box-shadow: 0 0 10px 3px rgba(90, 162, 250, 0.85); }
-.cta-orbit-two i { left: 77%; top: 86%; width: 5px; height: 5px; background: #38bdf8; box-shadow: 0 0 10px 3px rgba(56, 189, 248, 0.85); }
-.cta-node { position: absolute; z-index: 3; width: 5px; height: 5px; border-radius: 50%; background: #5aa2fa; box-shadow: 0 0 10px 3px rgba(90, 162, 250, 0.85); }
+.cta-orbit i { position: absolute; left: 19%; top: 3%; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.85); }
+.cta-orbit-two i { left: 77%; top: 86%; width: 5px; height: 5px; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.85); }
+.cta-node { position: absolute; z-index: 3; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.85); }
 .cta-node-one { left: 31%; top: 38%; }
 .cta-node-two { left: 66%; top: 32%; }
 

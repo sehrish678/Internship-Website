@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { FiCheck, FiX, FiUserCheck } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import { FiCheck, FiX, FiUserCheck, FiMessageSquare } from "react-icons/fi";
 import { useManager } from "./ManagerData";
 import ConfirmModal from "./ConfirmModal";
-import { initials } from "./helpers";
+import { Avatar } from "../shared/index";
 
 const when = (v) => (v ? new Date(v).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : null);
 
 export default function ApplicationList({ items, emptyTitle, emptyText }) {
   const { setInstructorStatus } = useManager();
+  const navigate = useNavigate();
   const [rejecting, setRejecting] = useState(null);
 
   const confirmReject = async () => {
@@ -23,7 +25,7 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
         <ul className="mg-apps">
           {items.map((i) => (
             <li className="mg-app" key={i.id}>
-              <span className="mg-av" aria-hidden="true">{initials(i.name)}</span>
+              <Avatar name={i.name} size="md" />
               <div className="mg-app-info">
                 <b>{i.name}</b>
                 <small>{[i.domain, i.email, when(i.createdAt) && `applied ${when(i.createdAt)}`].filter(Boolean).join(" · ")}</small>
@@ -39,6 +41,11 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
                   <button className="mg-btn ok" onClick={() => setInstructorStatus(i.id, "active", `${i.name} approved`)}><FiCheck /> Reconsider</button>
                 )}
                 {i.status !== "pending" && i.status !== "rejected" && <span className={`md-status ${i.status}`}>{i.status}</span>}
+                {i.status === "active" && (
+                  <button className="mg-btn ok" onClick={() => navigate("/manager/messages", { state: { instructorId: i.id } })}>
+                    <FiMessageSquare /> Chat
+                  </button>
+                )}
               </div>
             </li>
           ))}

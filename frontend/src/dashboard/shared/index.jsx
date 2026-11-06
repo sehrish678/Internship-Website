@@ -485,3 +485,6 @@ export function StatusBadge({ status }) {
   return <span className={`sh-badge ${(status || "").toLowerCase()}`}>{status || "unknown"}</span>;
 }
 
+export { default as Avatar, CURATED_AVATARS, getAvatarFor } from "./Avatar";
+
+

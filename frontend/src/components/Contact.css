@@ -1,5 +1,4 @@
-/* Everything here uses your :root variables, so it follows the site theme automatically.
-   The heading itself is styled globally by .section-head / .eyebrow / .grad. */
+#contact, .contact-section { background: var(--c-midnight, #07111F); }
 
 /* ================= ONE joined card: form | map ================= */
 .c-card {
@@ -7,71 +6,94 @@
   grid-template-columns: 1fr 1fr;
   max-width: 1100px;
   margin: 0 auto;
-  background: var(--card, #fff);
-  border: 1px solid var(--line, #e7e7e5);
+  background: var(--c-midnight, #07111F);
+  border: 1px solid rgba(29, 111, 233, 0.25);
   border-radius: var(--r, 20px);
   overflow: hidden;
-  box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, 0.07));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
 }
 
 /* ---- form (left) ---- */
-.c-form { display: flex; flex-direction: column; gap: 18px; padding: 38px 36px; }
-.c-form h3 { font-family: var(--font-display, "Sora", sans-serif); font-size: 24px; color: var(--ink); }
+.c-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 38px 36px;
+  background: var(--c-indigo, #171446);
+}
+.c-form h3 { font-family: var(--font-display, "Sora", sans-serif); font-size: 24px; color: var(--c-ice, #f5f8fc); }
 .c-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-.field label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 7px; }
+.field label { display: block; font-size: 14px; font-weight: 600; color: var(--c-ice, #f5f8fc); margin-bottom: 7px; }
 .field input, .field select, .field textarea {
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid var(--line, #e7e7e5);
-  background: var(--bg);
-  color: var(--ink);
+  border: 1px solid rgba(29, 111, 233, 0.3);
+  background: var(--c-midnight, #07111F);
+  color: var(--c-ice, #f5f8fc);
   font: inherit;
   resize: vertical;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
-.field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 0.7; }
+.field input::placeholder, .field textarea::placeholder { color: #8eaecf; opacity: 0.7; }
 .field input:focus, .field select:focus, .field textarea:focus {
   outline: none;
-  background: var(--card, #fff);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent);
+  background: var(--c-midnight, #07111F);
+  border-color: var(--c-blue, #1D6FE9);
+  box-shadow: 0 0 0 4px rgba(29, 111, 233, 0.2);
 }
-.field [aria-invalid="true"] { border-color: #dc2626; background: #fffafa; }
+.field [aria-invalid="true"] { border-color: #dc2626; background: #241319; }
 
 /* message box grows to fill free height, so there is no gap above the button */
 .field.grow { flex: 1; display: flex; flex-direction: column; }
 .field.grow textarea { flex: 1; min-height: 130px; resize: none; }
 
 .c-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; min-height: 18px; }
-.c-meta small { margin-left: auto; color: var(--muted); font-size: 12px; }
-.err { color: #dc2626; font-size: 13px; }
-.ok { display: flex; align-items: center; gap: 8px; color: #15803d; font-weight: 600; font-size: 14px; }
+.c-meta small { margin-left: auto; color: #8eaecf; font-size: 12px; }
+.err { color: #ff8181; font-size: 13px; }
+.ok { display: flex; align-items: center; gap: 8px; color: var(--c-ice, #f5f8fc); font-weight: 600; font-size: 14px; }
 
-/* uses the global .btn .btn-primary look; just pill-shaped and left aligned */
-.c-submit { align-self: flex-start; border-radius: 999px; }
+/* Primary button: amber background, #0B1B33 text */
+.c-submit {
+  align-self: flex-start;
+  border-radius: 999px;
+  background: var(--c-amber, #FFB020);
+  color: #0B1B33;
+  border: 1px solid var(--c-amber, #FFB020);
+  font-weight: 600;
+}
+.c-submit:hover {
+  background: #e69d19;
+  border-color: #e69d19;
+  color: #0B1B33;
+}
 .c-submit:disabled { opacity: 0.7; cursor: progress; transform: none; }
 
 /* ---- map + details (right), touches the card edges ---- */
-.c-side { display: flex; flex-direction: column; background: var(--bg); border-left: 1px solid var(--line, #e7e7e5); }
-.c-map { position: relative; flex: 1; min-height: 320px; background: var(--soft); }
+.c-side {
+  display: flex;
+  flex-direction: column;
+  background: var(--c-midnight, #07111F);
+  border-left: 1px solid rgba(29, 111, 233, 0.25);
+}
+.c-map { position: relative; flex: 1; min-height: 320px; background: var(--c-blue, #1D6FE9); }
 .c-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: none; }
 
-.c-info { display: grid; gap: 14px; padding: 22px 28px 14px; border-top: 1px solid var(--line, #e7e7e5); }
+.c-info { display: grid; gap: 14px; padding: 22px 28px 14px; border-top: 1px solid rgba(29, 111, 233, 0.25); }
 .c-info li { display: flex; align-items: center; gap: 14px; }
-.c-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: var(--soft); color: var(--primary); }
-.c-info small { display: block; font-size: 12px; color: var(--muted); }
-.c-info b, .c-info a { font-weight: 600; font-size: 15px; color: var(--ink); word-break: break-word; }
-.c-info a:hover { color: var(--primary); text-decoration: underline; }
+.c-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: rgba(29, 111, 233, 0.16); color: var(--c-blue, #1D6FE9); }
+.c-info small { display: block; font-size: 12px; color: #8eaecf; }
+.c-info b, .c-info a { font-weight: 600; font-size: 15px; color: var(--c-ice, #f5f8fc); word-break: break-word; }
+.c-info a:hover { color: var(--c-blue, #1D6FE9); text-decoration: underline; }
 
-.c-directions { display: inline-flex; align-items: center; gap: 6px; margin: 0 28px 24px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--primary); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.c-directions { display: inline-flex; align-items: center; gap: 6px; margin: 0 28px 24px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--c-blue, #1D6FE9); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 .c-directions:hover { opacity: 0.75; }
 
 /* ================= responsive ================= */
 @media (max-width: 900px) {
   .c-card { grid-template-columns: 1fr; max-width: 560px; }
-  .c-side { border-left: 0; border-top: 1px solid var(--line, #e7e7e5); }
+  .c-side { border-left: 0; border-top: 1px solid rgba(29, 111, 233, 0.25); }
   .c-map { min-height: 260px; }
 }
 @media (max-width: 520px) {

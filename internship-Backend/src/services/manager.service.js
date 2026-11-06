@@ -78,7 +78,9 @@ async function listDomains() {
         WHERE ia.domain_id = d.id AND ia.status = 'active' AND u.account_status = 'active') AS active_instructors,
       (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id) AS students_total,
       (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'pending') AS students_pending,
-      (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'selected') AS students_selected
+      (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'selected') AS students_selected,
+      (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'rejected') AS students_rejected,
+      (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.access_status = 'blocked') AS students_blocked
     FROM domains d ORDER BY d.name`);
   return rows;
 }
@@ -102,6 +104,29 @@ async function listInstructorApplications({ status, domainId, search, page, limi
     params
   );
   return toPage(rows, { page, limit });
+}
+
+async function listActiveInstructors() {
+  const { rows } = await query(
+    `SELECT u.id, u.full_name, u.email, u.account_status,
+            d.id AS domain_id, d.name AS domain_name,
+            ia.status AS assignment_status
+       FROM users u
+       LEFT JOIN instructor_assignments ia
+         ON ia.instructor_id = u.id AND ia.status = 'active'
+       LEFT JOIN domains d ON d.id = ia.domain_id
+      WHERE u.role = 'instructor' AND u.account_status = 'active'
+      ORDER BY u.full_name`
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    full_name: row.full_name,
+    email: row.email,
+    account_status: row.account_status,
+    domain_id: row.domain_id,
+    domain_name: row.domain_name,
+    status: 'active',
+  }));
 }
 
 async function getInstructorApplication(id) {
@@ -358,7 +383,26 @@ async function listStudents({ domainId, instructorId, status, access, unassigned
   return toPage(rows, { page, limit });
 }
 
+async function getStudent(studentId) {
+  const { rows } = await query(
+    `SELECT sa.id AS application_id, u.id AS student_id, u.full_name, u.email,
+            sp.father_name, sp.contact_number, sp.education,
+            d.name AS domain_name, sa.status, sa.access_status,
+            sa.decided_at, sa.created_at AS applied_at,
+            iu.full_name AS instructor_name
+       FROM student_applications sa
+       JOIN users u ON u.id = sa.student_id
+       JOIN student_profiles sp ON sp.user_id = u.id
+       JOIN domains d ON d.id = sa.domain_id
+       LEFT JOIN users iu ON iu.id = sa.instructor_id
+      WHERE sa.student_id = $1`,
+    [studentId]
+  );
+  if (!rows[0]) throw new ApiError(404, 'Student not found', { code: 'STUDENT_NOT_FOUND' });
+  return rows[0];
+}
+
 module.exports = {
-  getDashboard, listDomains, listInstructorApplications, getInstructorApplication, getInstructorCv,
-  decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listStudents,
+  getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorApplication, getInstructorCv,
+  decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listStudents, getStudent,
 };

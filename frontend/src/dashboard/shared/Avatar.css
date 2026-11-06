@@ -1,0 +1,58 @@
+/* ==========================================================================
+   VOXA AVATAR COMPONENT
+   ========================================================================== */
+
+.vx-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(90, 162, 250, 0.45);
+  box-shadow: 0 0 14px rgba(90, 162, 250, 0.35);
+  background: #090e18;
+}
+
+.vx-avatar-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+}
+
+.vx-avatar-md {
+  width: 44px;
+  height: 44px;
+  font-size: 13px;
+}
+
+.vx-avatar-lg {
+  width: 56px;
+  height: 56px;
+  font-size: 16px;
+}
+
+.vx-avatar-xl {
+  width: 68px;
+  height: 68px;
+  font-size: 20px;
+}
+
+.vx-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vx-avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #0147a3, #5aa2fa);
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+}
+

@@ -13,6 +13,7 @@ import Applications from "./dashboard/manager/Applications";
 import Students from "./dashboard/manager/Students";
 import Settings from "./dashboard/manager/Settings";
 import ManagerDashboard from "./dashboard/manager/ManagerDashboard";
+import ManagerMessages from "./dashboard/manager/Messages";
 import InstructorPerformance from "./dashboard/manager/InstructorPerformance";
 
 function PreviewPage() {
@@ -60,6 +61,7 @@ export default function App() {
         <Route path="applications" element={<Applications />} />
         <Route path="students" element={<Students />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="messages" element={<ManagerMessages />} />
       </Route>
       <Route path="/admin" element={<Navigate to="/manager" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />

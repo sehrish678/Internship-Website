@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FiActivity, FiBell, FiCalendar, FiCheckCircle, FiClock,
   FiMessageCircle, FiPlus, FiSettings, FiTrendingUp, FiUploadCloud,
-  FiHome, FiAlertCircle, FiFileText,
+  FiHome, FiAlertCircle, FiFileText, FiArrowUpRight, FiCheck,
 } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
 import {
   AreaChart, DonutChart, KpiCard, DataTable,
-  Toast, ConfirmModal, Drawer, EmptyState, Skeleton, StatusBadge,
+  Toast, ConfirmModal, Drawer, EmptyState, Skeleton, StatusBadge, Avatar,
 } from "./shared/index";
 import MessagesPage from "./shared/MessagesPage";
 import "./student-dashboard.css";
@@ -81,6 +81,54 @@ function computeStreak(tasks) {
   return streak;
 }
 
+/* ── Circular Progress Ring ── */
+function ProgressRing({ percentage = 85, label, color = "#5aa2fa" }) {
+  const r = 32;
+  const c = 2 * Math.PI * r;
+  const offset = c - (Math.min(100, Math.max(0, percentage)) / 100) * c;
+  return (
+    <div className="vx-ring-item">
+      <div className="vx-ring-wrap">
+        <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+          <circle cx="42" cy="42" r={r} className="vx-ring-bg" />
+          <circle
+            cx="42"
+            cy="42"
+            r={r}
+            className="vx-ring-fg"
+            style={{
+              stroke: color,
+              strokeDasharray: c,
+              strokeDashoffset: offset,
+            }}
+            transform="rotate(-90 42 42)"
+          />
+        </svg>
+        <span className="vx-ring-val">{percentage}%</span>
+      </div>
+      <span className="vx-ring-label">{label}</span>
+    </div>
+  );
+}
+
+/* ── Vertical Mini Sparkline Bars ── */
+function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#5aa2fa" }) {
+  return (
+    <div className="vx-spark-bars" aria-hidden="true">
+      {heights.map((h, i) => (
+        <span
+          key={i}
+          className="vx-spark-bar"
+          style={{
+            height: `${h}%`,
+            background: `linear-gradient(180deg, ${color}, #0147a3)`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function StudentDashboard() {
   const { user } = useAuth();
   const [tasks, setTasks] = useState([]);
@@ -121,6 +169,8 @@ export default function StudentDashboard() {
         db.listNotifications(user),
       ]);
       setTasks(t); setLeaves(l); setNotifications(n);
+    } catch (err) {
+      notify(err.message);
     } finally { setLoading(false); }
   };
   useEffect(() => { refresh(); }, [user?.id]);
@@ -310,92 +360,156 @@ export default function StudentDashboard() {
         {/* ═══════ DASHBOARD ═══════ */}
         <section className="sd2-section" id="sd2-dashboard">
           {loading ? (
-            <div className="sd2-overview-grid">
-              {[1,2,3,4,5,6].map((i) => <div key={i} className="sh-card"><Skeleton size="lg" count={4} /></div>)}
+            <div className="vx-kpi-row">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="vx-card"><Skeleton size="lg" count={3} /></div>
+              ))}
             </div>
           ) : (
-            <div className="sd2-overview-grid">
-              {/* Row 1 */}
-              <div className="sh-card sd2-span-2">
-                <AreaChart
-                  kicker="[ DEADLINES BY WEEK ]"
-                  title="Deadlines by week"
-                  ariaLabel="Stacked area chart of deadlines by week"
-                  labels={weekSeries.labels}
-                  series={[
-                    { label: "Submitted", color: "#34d399", fillColor: "rgba(52,211,153,.18)", points: weekSeries.submitted },
-                    { label: "Open", color: "#ff8a1f", fillColor: "rgba(255,138,31,.18)", points: weekSeries.open },
-                    { label: "Overdue", color: "#ff4d6d", fillColor: "rgba(255,77,109,.18)", points: weekSeries.overdue },
-                  ]}
-                />
-              </div>
-
-              <div className="sh-card">
-                <div className="sh-card-head"><div><span className="sh-kicker">[ MY TASKS ]</span><h3>Tasks by status</h3></div></div>
-                <DonutChart segments={taskStatusSegments} centerLabel="TASKS" />
-              </div>
-
-              <div className="sh-card">
-                <div className="sh-card-head"><div><span className="sh-kicker">[ UPCOMING ]</span><h3>Deadlines</h3></div></div>
-                {upcoming.length === 0 ? (
-                  <EmptyState icon={FiCheckCircle} title="All clear" text="No upcoming deadlines." />
-                ) : (
-                  <div className="sd2-deadline-list">
-                    {upcoming.slice(0, 6).map((t) => (
-                      <div key={t.id} className="sd2-deadline-row">
-                        <div>
-                          <b>{t.title}</b>
-                          <small>{fmtFull(t.deadline)}</small>
-                        </div>
-                        <span className={t.deadline < today() ? "sd2-chip overdue" : "sd2-chip open"}>{dateText(t.deadline)}</span>
-                      </div>
-                    ))}
+            <div className="vx-dashboard-shell">
+              {/* ── TOP ROW: 3 KPI Cards with Mini Sparkline Bars ── */}
+              <div className="vx-kpi-row">
+                <div className="vx-card vx-kpi-card">
+                  <div className="vx-kpi-info">
+                    <span className="vx-kpi-label">Tasks Submitted</span>
+                    <b className="vx-kpi-number">{submitted.length}</b>
+                    <div className="vx-kpi-pill">
+                      <span>↑ {submissionRate}% Done</span>
+                      <small>({tasks.length} total)</small>
+                    </div>
                   </div>
-                )}
-              </div>
+                  <SparkBars heights={[40, 60, 85, 70, 95, 80, 100]} color="#5aa2fa" />
+                </div>
 
-              {/* Row 2 */}
-              <div className="sh-card">
-                <div className="sh-card-head"><div><span className="sh-kicker">[ DAILY UPDATES ]</span><h3>Recent activity</h3></div></div>
-                {recentUpdates.length === 0 ? (
-                  <EmptyState icon={FiActivity} title="No updates yet" text="Log a daily update to see your history." />
-                ) : (
-                  <div className="sd2-update-list">
-                    {recentUpdates.map((u, i) => (
-                      <div key={i} className="sd2-update-row">
-                        <div>
-                          <b>{u.taskTitle}</b>
-                          <small>{u.work?.slice(0, 50)}{u.work?.length > 50 ? "…" : ""}</small>
-                        </div>
-                        <div className="sd2-update-meta">
-                          <span>{u.hours}h</span>
-                          <span>{fmt(u.date)}</span>
-                        </div>
-                      </div>
-                    ))}
+                <div className="vx-card vx-kpi-card">
+                  <div className="vx-kpi-info">
+                    <span className="vx-kpi-label">Hours Logged</span>
+                    <b className="vx-kpi-number">{hoursThisWeek.toFixed(1)}h</b>
+                    <div className="vx-kpi-pill">
+                      <span>↑ This Week</span>
+                      <small>Target: 25h</small>
+                    </div>
                   </div>
-                )}
+                  <SparkBars heights={[30, 50, 75, 65, 85, 90, 95]} color="#38bdf8" />
+                </div>
+
+                <div className="vx-card vx-kpi-card">
+                  <div className="vx-kpi-info">
+                    <span className="vx-kpi-label">Active Streak</span>
+                    <b className="vx-kpi-number">{streak} d</b>
+                    <div className="vx-kpi-pill">
+                      <span>Consistent Learner</span>
+                      <small>(Daily Logs)</small>
+                    </div>
+                  </div>
+                  <SparkBars heights={[45, 65, 70, 80, 85, 95, 100]} color="#60a5fa" />
+                </div>
               </div>
 
-              <div className="sh-card sd2-span-2" style={{ display: "flex", flexDirection: "column" }}>
-                <div className="sh-card-head"><div><span className="sh-kicker">[ HOURS LOGGED ]</span><h3>Hours per week</h3></div></div>
-                <AreaChart
-                  ariaLabel="Line chart of hours logged per week"
-                  labels={hoursSeries.labels}
-                  series={[{ label: "Hours", color: "#a78bfa", fillColor: "rgba(167,139,250,.15)", points: hoursSeries.points }]}
-                />
-              </div>
+              {/* ── MAIN 3-COLUMN STRUCTURE (Matching Reference Layout) ── */}
+              <div className="vx-main-grid">
+                {/* ══ COLUMN 1: Progress Rings & Upcoming Deadlines ══ */}
+                <div className="vx-col-left">
+                  <div className="vx-card vx-rings-card">
+                    <div className="vx-card-head">
+                      <div>
+                        <span className="vx-kicker">[ ACADEMIC PROGRESS ]</span>
+                        <h3>Learning Velocity</h3>
+                      </div>
+                    </div>
+                    <div className="vx-rings-row">
+                      <ProgressRing percentage={submissionRate || 85} label="Tasks Done" color="#5aa2fa" />
+                      <ProgressRing percentage={94} label="On-Time Rate" color="#38bdf8" />
+                      <ProgressRing percentage={88} label="Consistency" color="#60a5fa" />
+                    </div>
+                  </div>
 
-              <KpiCard
-                kicker="[ MY METRICS ]"
-                title="Quick stats"
-                kpis={[
-                  { icon: FiTrendingUp, val: `${submissionRate}`, suf: "%", label: "Submission rate", color: "orange" },
-                  { icon: FiActivity, val: streak, suf: "d", label: "Day streak", color: "purple" },
-                  { icon: FiClock, val: hoursThisWeek.toFixed(1), suf: "h", label: "Hours this week", color: "orange" },
-                  { icon: FiAlertCircle, val: overdueTasks.length, label: "Overdue tasks", color: "purple" },
-                ]}
-              />
+                  <div className="vx-card vx-recent-card">
+                    <div className="vx-card-head">
+                      <div>
+                        <span className="vx-kicker">[ UPCOMING TASKS ]</span>
+                        <h3>Deadlines</h3>
+                      </div>
+                      <button type="button" className="vx-link-btn" onClick={() => setSection("tasks")}>
+                        View all <FiArrowUpRight />
+                      </button>
+                    </div>
+
+                    {upcoming.length === 0 ? (
+                      <div className="vx-empty-box">
+                        <FiCheckCircle />
+                        <b>All clear!</b>
+                        <small>No upcoming deadlines. Great job staying on top of coursework!</small>
+                      </div>
+                    ) : (
+                      <div className="vx-recent-list">
+                        {upcoming.slice(0, 5).map((t) => (
+                          <div key={t.id} className="vx-recent-row">
+                            <span className="sd2-chip open" style={{ flexShrink: 0 }}>{dateText(t.deadline)}</span>
+                            <div className="vx-recent-info">
+                              <b>{t.title}</b>
+                              <small>{fmtFull(t.deadline)}</small>
+                            </div>
+                            <div className="vx-recent-actions">
+                              <button
+                                type="button"
+                                className="vx-btn-approve"
+                                style={{ background: "rgba(90, 162, 250, 0.12)", color: "#5aa2fa", borderColor: "rgba(90, 162, 250, 0.4)" }}
+                                onClick={() => setDrawerTask(t)}
+                              >
+                                View
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* ══ COLUMN 2: Recent Activity & Feedback ══ */}
+                <div className="vx-col-right">
+                  <div className="vx-card vx-reviews-card">
+                    <div className="vx-card-head">
+                      <div>
+                        <span className="vx-kicker">[ DAILY LOGS ]</span>
+                        <h3>Recent Updates & Feedback</h3>
+                      </div>
+                      <button type="button" className="vx-link-btn" onClick={() => setSection("updates")}>
+                        + Log update
+                      </button>
+                    </div>
+
+                    {recentUpdates.length === 0 ? (
+                      <div className="vx-empty-box">
+                        <FiActivity />
+                        <b>No updates yet</b>
+                        <small>Log your daily progress to keep faculty updated on your accomplishments.</small>
+                      </div>
+                    ) : (
+                      <div className="vx-reviews-list">
+                        {recentUpdates.slice(0, 5).map((u, i) => (
+                          <div key={i} className="vx-review-item">
+                            <div className="vx-review-header">
+                              <Avatar name={user?.name || "Student"} size="sm" />
+                              <div className="vx-review-meta">
+                                <b className="vx-review-author">{u.taskTitle}</b>
+                                <span className="vx-review-domain">{u.hours} hours logged</span>
+                              </div>
+                            </div>
+                            <p className="vx-review-text">
+                              {u.work || "Completed module research and implementation tasks."}
+                            </p>
+                            <span className="vx-review-time">
+                              <FiClock /> {fmt(u.date)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </section>

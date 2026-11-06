@@ -18,7 +18,7 @@ export default function Applications() {
   const items = wanted ? searched.filter((i) => i.status === wanted) : searched;
 
   return (
-    <section className="mg-card g-amber">
+    <section className="vx-card">
       <div className="md-head">
         <div><span className="md-kicker">[ INSTRUCTORS ]</span><h2>Applications</h2><p>Approve instructors before they can sign in.</p></div>
       </div>

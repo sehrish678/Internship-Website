@@ -8,6 +8,8 @@ exports.dashboard = asyncHandler(async (req, res) => sendSuccess(res, await serv
 exports.domains = asyncHandler(async (req, res) => sendSuccess(res, { domains: await service.listDomains() }));
 exports.listInstructorApplications = asyncHandler(async (req, res) =>
   sendSuccess(res, await service.listInstructorApplications(req.query)));
+exports.listActiveInstructors = asyncHandler(async (req, res) =>
+  sendSuccess(res, { instructors: await service.listActiveInstructors() }));
 exports.getInstructorApplication = asyncHandler(async (req, res) =>
   sendSuccess(res, { application: await service.getInstructorApplication(req.params.id) }));
 exports.downloadCv = asyncHandler(async (req, res, next) =>
@@ -23,3 +25,5 @@ exports.setInstructorStatus = asyncHandler(async (req, res) => {
 exports.listInstructorStudents = asyncHandler(async (req, res) =>
   sendSuccess(res, await service.listInstructorStudents(req.params.id, req.query)));
 exports.listStudents = asyncHandler(async (req, res) => sendSuccess(res, await service.listStudents(req.query)));
+exports.getStudent = asyncHandler(async (req, res) =>
+  sendSuccess(res, { student: await service.getStudent(req.params.id) }));

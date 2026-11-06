@@ -12,12 +12,9 @@ const readPrefs = () => {
   catch { return DEFAULT_PREFS; }
 };
 
-// Runs a data-layer call that might not exist yet (or might fail) and falls back to an empty list
-const safe = (fn) => Promise.resolve().then(fn).catch(() => []);
-
 export function ManagerProvider({ children }) {
   const { user } = useAuth();
-  const [data, setData] = useState({ instructors: [], students: [], notifications: [], missed: [], months: [], byMonth: {} });
+  const [data, setData] = useState({ dashboard: null, instructors: [], students: [], notifications: [], missed: [], months: [], byMonth: {} });
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [prefs, setPrefs] = useState(readPrefs);
@@ -34,18 +31,19 @@ export function ManagerProvider({ children }) {
   const refresh = useCallback(async () => {
     try {
       await db.runChecks(user);
+      const dashboard = await db.getManagerDashboard(user);
       const first = await db.getMonthlyStatus(user);
       const months = [...first.months].sort(); // oldest first
       const [instructors, notifications, missed, students, monthly] = await Promise.all([
         db.listInstructors(user),
         db.listNotifications(user),
         db.getMissedDeadlineFeed(user, "All"),
-        safe(() => db.listStudents(user)),
+        db.listStudents(user),
         Promise.all(months.map((m) => db.getMonthlyStatus(user, m))),
       ]);
       const byMonth = {};
       months.forEach((m, i) => { byMonth[m] = monthly[i].domains; });
-      setData({ instructors, notifications, missed, students, months, byMonth });
+      setData({ dashboard, instructors, notifications, missed, students, months, byMonth });
     } catch (e) {
       setMessage(e.message || "Could not load the data");
     } finally {
