@@ -10,6 +10,8 @@ exports.listInstructorApplications = asyncHandler(async (req, res) =>
   sendSuccess(res, await service.listInstructorApplications(req.query)));
 exports.listActiveInstructors = asyncHandler(async (req, res) =>
   sendSuccess(res, { instructors: await service.listActiveInstructors() }));
+exports.getInstructorProfile = asyncHandler(async (req, res) =>
+  sendSuccess(res, { instructor: await service.getInstructorProfile(req.params.id) }));
 exports.getInstructorApplication = asyncHandler(async (req, res) =>
   sendSuccess(res, { application: await service.getInstructorApplication(req.params.id) }));
 exports.downloadCv = asyncHandler(async (req, res, next) =>

@@ -1,14 +1,131 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiUsers } from "react-icons/fi";
+import { FiArrowLeft, FiFileText, FiUsers } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import * as db from "../../data/db";
 import DashboardLayout from "../DashboardLayout";
 import "./manager.css";
 import { managerLinks } from "./links";
 
-export default function InstructorPerformance(){const {id}=useParams();const {user}=useAuth();const [data,setData]=useState(null);const [error,setError]=useState("");
- useEffect(()=>{db.getInstructorStudents(id,user).then(setData).catch((e)=>setError(e.message));},[id,user.id]);
- const links=[{id:"overview",label:"Overview",icon:FiArrowLeft},{id:"students",label:"Students",icon:FiUsers}];
- return <DashboardLayout links={managerLinks} title="Instructor performance" subtitle="Review this domain’s student status and deadline compliance."><main className="md-page" id="overview"><Link className="md-back-link" to="/manager"><FiArrowLeft/> Back to manager overview</Link>{error?<div className="panel md-panel md-empty"><b>{error}</b></div>:!data?<div className="panel md-panel md-skeleton" aria-label="Loading instructor performance"/>:<><section className="panel md-panel md-performance-head"><span className="md-kicker">[ INSTRUCTOR REPORT ]</span><h2>{data.instructor.name}</h2><p>{data.instructor.domain} · Account <span className={`md-status ${data.instructor.status}`}>{data.instructor.status}</span></p></section><div className="md-performance-grid"><section className="panel md-panel"><span className="md-kicker">[ STATUS MIX ]</span><h2>Students by status</h2><div className="md-mini-bars" role="img" aria-label={`Status counts: ${["pending","enrolled","rejected","blocked"].map(s=>`${s} ${data.students.filter(x=>x.status===s).length}`).join(", ")}`}>{["pending","enrolled","rejected","blocked"].map(status=>{const n=data.students.filter(s=>s.status===status).length;return <div key={status} className="md-mini-row"><span>{status}</span><div><i className={status} style={{width:`${Math.max(4,n/data.students.length*100)}%`}}/></div><b>{n}</b></div>})}</div></section><section className="panel md-panel"><span className="md-kicker">[ DEADLINE COMPLIANCE ]</span><h2>Submission timing</h2>{data.students.length===0?<p className="md-muted">No student data.</p>:data.students.map(student=><div className="md-compliance" key={student.id}><span>{student.name}</span><div><i style={{width:`${student.deadlineCompliance}%`}}/></div><b>{student.deadlineCompliance}%</b></div>)}</section></div><section className="panel md-panel md-wide" id="students"><span className="md-kicker">[ DOMAIN ROSTER ]</span><h2>Students and deadline compliance</h2><div className="md-table-scroll"><table className="md-table"><thead><tr><th>Student</th><th>Status</th><th>Tasks</th><th>Deadline compliance</th></tr></thead><tbody>{data.students.map(s=><tr key={s.id}><td>{s.name}</td><td><span className={`md-status ${s.status}`}>{s.status}</span></td><td>{s.tasksTotal}</td><td>{s.deadlineCompliance}%</td></tr>)}</tbody></table></div></section><section className="panel md-panel md-wide"><span className="md-kicker">[ STATUS HISTORY ]</span><h2>Recent student status changes</h2>{data.history.length===0?<p className="md-muted">No status changes logged.</p>:<div className="md-history">{data.history.slice().sort((a,b)=>b.timestamp.localeCompare(a.timestamp)).slice(0,10).map(item=><p key={item.id}><b>{data.students.find(s=>s.id===item.entityId)?.name||"Student"}</b><span>{item.from||"new"} → {item.to}</span><time>{new Date(item.timestamp).toLocaleString()}</time></p>)}</div>}</section></>}</main></DashboardLayout>;
+export default function InstructorPerformance() {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      db.getInstructorProfile(id, user),
+      db.getInstructorStudents(id, user),
+    ])
+      .then(([instructor, roster]) => {
+        if (active) setData({ instructor, students: roster.students ?? [] });
+      })
+      .catch((cause) => {
+        if (active) setError(cause.message);
+      });
+    return () => { active = false; };
+  }, [id, user]);
+
+  const profile = data?.instructor;
+  const accountStatus = profile?.accountStatus === "deactivated"
+    ? "blocked"
+    : profile?.accountStatus ?? profile?.status;
+
+  return (
+    <DashboardLayout
+      links={managerLinks}
+      title="Instructor profile"
+      subtitle="Review instructor details and their assigned students."
+    >
+      <main className="md-page" id="overview">
+        <Link className="md-back-link" to="/manager">
+          <FiArrowLeft /> Back to manager overview
+        </Link>
+        {error ? (
+          <div className="panel md-panel md-empty" role="alert"><b>{error}</b></div>
+        ) : !data ? (
+          <div className="panel md-panel md-skeleton" aria-label="Loading instructor profile" />
+        ) : (
+          <>
+            <section className="panel md-panel md-performance-head">
+              <span className="md-kicker">[ INSTRUCTOR PROFILE ]</span>
+              <h2>{profile.fullName ?? profile.name}</h2>
+              <p>
+                {profile.domainName ?? profile.domain ?? "No domain assigned"}
+                {" · Account "}
+                <span className={`md-status ${accountStatus}`}>{accountStatus}</span>
+              </p>
+            </section>
+
+            <div className="md-performance-grid">
+              <section className="panel md-panel">
+                <span className="md-kicker">[ CONTACT & QUALIFICATIONS ]</span>
+                <h2>Profile details</h2>
+                <div className="md-table-scroll">
+                  <table className="md-table">
+                    <tbody>
+                      <tr><th>Name</th><td>{profile.fullName ?? profile.name}</td></tr>
+                      <tr><th>Email</th><td>{profile.email || "—"}</td></tr>
+                      <tr><th>Father’s name</th><td>{profile.fatherName || "—"}</td></tr>
+                      <tr><th>Contact number</th><td>{profile.contactNumber || "—"}</td></tr>
+                      <tr><th>Qualifications</th><td>{profile.qualifications || "—"}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <section className="panel md-panel">
+                <span className="md-kicker">[ APPLICATION ]</span>
+                <h2>Instructor status</h2>
+                <p>
+                  Application:{" "}
+                  <span className={`md-status ${profile.applicationStatus ?? "approved"}`}>
+                    {profile.applicationStatus ?? "approved"}
+                  </span>
+                </p>
+                <p className="md-muted">
+                  Registered {profile.registeredAt
+                    ? new Date(profile.registeredAt).toLocaleDateString()
+                    : "date unavailable"}
+                </p>
+                <p>{profile.assignedStudents ?? data.students.length} assigned students</p>
+                {profile.applicationId && profile.cvDownloadPath && (
+                  <a
+                    className="md-back-link"
+                    href={db.getInstructorCvUrl(profile.applicationId)}
+                  >
+                    <FiFileText /> Download instructor CV
+                  </a>
+                )}
+              </section>
+            </div>
+
+            <section className="panel md-panel md-wide" id="students">
+              <span className="md-kicker">[ ASSIGNED ROSTER ]</span>
+              <h2><FiUsers /> Students</h2>
+              {data.students.length === 0 ? (
+                <p className="md-muted">No students are assigned to this instructor yet.</p>
+              ) : (
+                <div className="md-table-scroll">
+                  <table className="md-table">
+                    <thead><tr><th>Student</th><th>Email</th><th>Status</th></tr></thead>
+                    <tbody>
+                      {data.students.map((student) => (
+                        <tr key={student.id}>
+                          <td>{student.name}</td>
+                          <td>{student.email}</td>
+                          <td><span className={`md-status ${student.status}`}>{student.status}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+    </DashboardLayout>
+  );
 }

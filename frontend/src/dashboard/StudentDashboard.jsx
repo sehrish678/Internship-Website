@@ -297,6 +297,7 @@ export default function StudentDashboard() {
       links={links}
       defaultSection={section}
       onSectionChange={setSection}
+      onNotificationOpen={(notification) => setMsgTarget(notification.chatFromId)}
     >
       {toast && <Toast message={toast} />}
 

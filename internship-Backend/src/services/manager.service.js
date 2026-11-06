@@ -129,6 +129,35 @@ async function listActiveInstructors() {
   }));
 }
 
+async function getInstructorProfile(instructorId) {
+  const { rows } = await query(
+    `SELECT u.id, u.full_name, u.email, u.account_status, u.created_at AS registered_at,
+            ip.father_name, ip.contact_number, ip.qualifications,
+            ip.cv_original_name, ip.cv_mime_type, ip.cv_size_bytes,
+            ia.id AS application_id, ia.status AS application_status,
+            ia.submitted_at, ia.decided_at, ia.decision_note,
+            d.id AS domain_id, d.name AS domain_name,
+            (SELECT COUNT(*) FROM student_applications sa
+              WHERE sa.instructor_id = u.id AND sa.status = 'selected') AS assigned_students
+       FROM users u
+       LEFT JOIN instructor_profiles ip ON ip.user_id = u.id
+       LEFT JOIN instructor_applications ia ON ia.instructor_id = u.id
+       LEFT JOIN domains d ON d.id = ia.domain_id
+      WHERE u.id = $1 AND u.role = 'instructor'`,
+    [instructorId]
+  );
+  if (!rows[0]) {
+    throw new ApiError(404, 'Instructor not found', { code: 'INSTRUCTOR_NOT_FOUND' });
+  }
+  const instructor = rows[0];
+  return {
+    ...instructor,
+    cv_download_path: instructor.cv_original_name && instructor.application_id
+      ? `/api/manager/instructor-applications/${instructor.application_id}/cv`
+      : null,
+  };
+}
+
 async function getInstructorApplication(id) {
   const { rows } = await query(
     `SELECT ia.id, ia.status, ia.submitted_at, ia.decided_at, ia.decision_note, ia.decided_by, dm.full_name AS decided_by_name,
@@ -403,6 +432,6 @@ async function getStudent(studentId) {
 }
 
 module.exports = {
-  getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorApplication, getInstructorCv,
+  getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorProfile, getInstructorApplication, getInstructorCv,
   decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listStudents, getStudent,
 };

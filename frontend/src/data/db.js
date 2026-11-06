@@ -704,6 +704,35 @@ export async function listInstructors(actor) {
   return [...byId.values()];
 }
 
+export async function getInstructorProfile(instructorId, actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can view instructor profiles.");
+  }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const instructor = data.instructors.find((item) => item.id === instructorId);
+    if (!instructor) throw new Error("Instructor not found.");
+    return {
+      ...instructor,
+      fullName: instructor.name,
+      accountStatus: instructor.status === "blocked" ? "deactivated" : "active",
+      applicationStatus: instructor.applicationStatus ?? "approved",
+      registeredAt: instructor.requestedAt,
+      assignedStudents: data.students.filter(
+        (student) => student.domain === instructor.domain && student.status === "enrolled"
+      ).length,
+      cvDownloadPath: null,
+    };
+  }
+  const result = await request(`/manager/instructors/${encodeURIComponent(instructorId)}`);
+  return result.instructor ?? result;
+}
+
+export function getInstructorCvUrl(applicationId) {
+  return `${API_BASE}/manager/instructor-applications/${encodeURIComponent(applicationId)}/cv`;
+}
+
 export async function getManagerDashboard(actor) {
   if (actor?.role !== "manager") {
     throw new Error("Only managers can view the manager dashboard.");
@@ -1037,7 +1066,48 @@ export function getSubmissionFileUrl(submissionId) {
   return `${API_BASE}/tasks/submissions/${encodeURIComponent(submissionId)}/file`;
 }
 export async function getManagerInstructorReports(actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor reports.");const data=readMock();return data.instructors.map((instructor)=>{const students=data.students.filter((s)=>s.domain===instructor.domain);const ids=new Set(students.map((s)=>s.id));const tasks=data.tasks.filter((t)=>ids.has(t.studentId));const submitted=tasks.filter((t)=>t.status==="submitted");const terminal=students.filter((s)=>["enrolled","rejected","blocked"].includes(s.status));const changes=data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status"&&h.from==="pending");const avgResponse=changes.length?Math.round(changes.reduce((total,h)=>{const request=data.history.find((r)=>r.entityId===h.entityId&&r.to==="pending");return total+(request?new Date(h.timestamp)-new Date(request.timestamp):0);},0)/changes.length/3600000):0;return {...instructor,studentsCount:students.length,enrollmentRate:terminal.length?Math.round(students.filter((s)=>s.status==="enrolled").length/terminal.length*100):0,onTimeRate:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0,avgResponseHours:avgResponse};}); }
-export async function getInstructorStudents(instructorId,actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor performance.");const data=readMock();const instructor=data.instructors.find((i)=>i.id===instructorId);if(!instructor)throw new Error("Instructor not found.");const students=data.students.filter((s)=>s.domain===instructor.domain);return {instructor,students:students.map((student)=>{const tasks=data.tasks.filter((t)=>t.studentId===student.id);const submitted=tasks.filter((t)=>t.status==="submitted");return {...student,tasksTotal:tasks.length,deadlineCompliance:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0};}),history:data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status")}; }
+export async function getInstructorStudents(instructorId, actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can view instructor performance.");
+  }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const instructor = data.instructors.find((item) => item.id === instructorId);
+    if (!instructor) throw new Error("Instructor not found.");
+    const students = data.students.filter((student) => student.domain === instructor.domain);
+    return {
+      instructor,
+      students: students.map((student) => {
+        const tasks = data.tasks.filter((task) => task.studentId === student.id);
+        const submitted = tasks.filter((task) => task.status === "submitted");
+        return {
+          ...student,
+          tasksTotal: tasks.length,
+          deadlineCompliance: submitted.length
+            ? Math.round(submitted.filter((task) => task.submittedAt?.slice(0, 10) <= task.deadline).length / submitted.length * 100)
+            : 0,
+        };
+      }),
+      history: data.history.filter((item) => item.domain === instructor.domain && item.type === "student-status"),
+    };
+  }
+  const result = await request(`/manager/instructors/${encodeURIComponent(instructorId)}/students?limit=100`);
+  return {
+    students: (result.items ?? []).map((student) => ({
+      ...student,
+      id: student.studentId,
+      name: student.fullName,
+      status: student.accessStatus === "blocked"
+        ? "blocked"
+        : student.status === "selected"
+          ? "enrolled"
+          : student.status,
+    })),
+    history: [],
+  };
+}
+
 export async function runChecks(actor) {
   if (!actor?.preview) return [];
   await wait(); const data=readMock(); const now=new Date(); const day=now.toISOString().slice(0,10); const target=actor?.role==="instructor"?data.students.filter((s)=>s.domain===actor.domain):data.students;

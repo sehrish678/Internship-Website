@@ -63,6 +63,7 @@ export default function App() {
         <Route path="settings" element={<Settings />} />
         <Route path="messages" element={<ManagerMessages />} />
       </Route>
+      <Route path="/manager/instructors/:id" element={<ProtectedRoute role="manager"><InstructorPerformance /></ProtectedRoute>} />
       <Route path="/admin" element={<Navigate to="/manager" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiMessageSquare } from "react-icons/fi";
 import { useManager } from "./ManagerData";
@@ -12,6 +12,10 @@ export default function Messages() {
   const { state } = useLocation();
   const [target, setTarget] = useState(state?.instructorId || null);
   const activeInstructors = instructors.filter((item) => item.status === "active");
+
+  useEffect(() => {
+    if (state?.instructorId) setTarget(state.instructorId);
+  }, [state?.instructorId]);
 
   return (
     <section className="vx-card md-manager-messages">

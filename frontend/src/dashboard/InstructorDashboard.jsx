@@ -1008,6 +1008,7 @@ export default function InstructorDashboard() {
       links={links}
       title="Instructor workspace"
       subtitle="Review learners and follow progress in your domain."
+      onNotificationOpen={(notification) => setMessageTarget(notification.chatFromId)}
     >
       <main className="id-page" id="overview">
         {toast && (

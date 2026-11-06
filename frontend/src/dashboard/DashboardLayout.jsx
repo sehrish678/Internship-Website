@@ -6,12 +6,13 @@ import * as db from "../data/db";
 import "./DashboardLayout.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
-export default function DashboardLayout({ links, title, subtitle, children, onSectionChange, defaultSection }) {
+export default function DashboardLayout({ links, title, subtitle, children, onSectionChange, onNotificationOpen, defaultSection }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [bell, setBell] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [notificationError, setNotificationError] = useState("");
   const [activeSection, setActiveSection] = useState(defaultSection || links[0]?.id || "overview");
 
   // Allow parent to control section (e.g. "Message student" button navigates to messages)
@@ -41,6 +42,36 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
   const readNotification = async (id) => {
     await db.markRead(id, user);
     setNotifications((all) => all.map((item) => item.id === id ? { ...item, read: true } : item));
+  };
+
+  const openNotification = async (notification) => {
+    setNotificationError("");
+    try {
+      await readNotification(notification.id);
+    } catch (error) {
+      setNotificationError(error.message);
+      return;
+    }
+    setBell(false);
+
+    if (notification.kind === "message") {
+      if (user?.role === "manager") {
+        navigate("/manager/messages", {
+          state: { instructorId: notification.chatFromId },
+        });
+        return;
+      }
+      setActiveSection("messages");
+      onSectionChange?.("messages");
+      onNotificationOpen?.(notification);
+      return;
+    }
+
+    if (user?.role === "manager" && notification.instructorId) {
+      navigate(`/manager/instructors/${notification.instructorId}`);
+    } else if (notification.link?.startsWith("/")) {
+      navigate(notification.link);
+    }
   };
 
   // Resolve badge count for a sidebar link
@@ -103,12 +134,13 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
               {bell && (
                 <div className="dl-notifications">
                   <b>Notifications</b>
+                  {notificationError && <p role="alert">{notificationError}</p>}
                   {notifications.length
                     ? notifications.map((n) => (
                         <button
                           className={`dl-notice-item ${n.read ? "read" : ""}`}
                           key={n.id}
-                          onClick={() => readNotification(n.id)}
+                          onClick={() => openNotification(n)}
                         >
                           {n.title}<small>{n.body}</small>
                         </button>
