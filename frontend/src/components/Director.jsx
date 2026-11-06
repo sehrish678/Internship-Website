@@ -1,4 +1,4 @@
-import directorPhoto from "../assets/director.jpg";
+import uetBuilding from "../assets/uet.jpeg";
 import { director } from "../content";
 import "./Director.css";
 
@@ -10,7 +10,7 @@ export default function Director() {
           <div className="dm-photo-wrap">
             <div className="dm-photo-shadow" aria-hidden="true" />
             <div className="dm-photo">
-            <img src={directorPhoto} alt={`${director.name}, ${director.role}`} />
+              <img src={uetBuilding} alt={`${director.name}, ${director.role}`} />
             </div>
           </div>
 

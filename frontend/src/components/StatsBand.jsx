@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
+import { FiUsers, FiBox, FiCalendar, FiStar, FiGlobe } from "react-icons/fi";
 import useInView from "../hooks/useInView";
 import useReducedMotion from "../hooks/useReducedMotion";
-import { stats } from "../content";
 import "./StatsBand.css";
 
-// Counts from 0 up to "end" once the section is visible
+const statsItems = [
+  { icon: FiUsers, end: 500, suffix: "+", label: "Researchers", color: "#3B82F6" },
+  { icon: FiBox, end: 40, suffix: "+", label: "Projects", color: "#A855F7" },
+  { icon: FiCalendar, end: 25, suffix: "+", label: "Workshops", color: "#22C55E" },
+  { icon: FiStar, end: 10, suffix: "+", label: "Research Areas", color: "#EAB308" },
+  { icon: FiGlobe, end: 300, suffix: "+", label: "Community Members", color: "#06B6D4" },
+];
+
 function Count({ end, suffix, run }) {
   const reduced = useReducedMotion();
   const [val, setVal] = useState(0);
@@ -23,24 +30,33 @@ function Count({ end, suffix, run }) {
     return () => cancelAnimationFrame(raf);
   }, [run, end, reduced]);
 
-  return <>{val}<span className="stx-suf">{suffix}</span></>;
+  return <>{val}<span>{suffix}</span></>;
 }
 
 export default function StatsBand() {
   const [ref, seen] = useInView(0.3);
 
   return (
-    <section className={`stx ${seen ? "stx-go" : ""}`} ref={ref} aria-label="Key numbers">
-      <ul className="stx-list">
-        {stats.map(({ end, suffix, label }, i) => (
-          <li key={label} className="stx-item" style={{ "--i": i }}>
-            <strong aria-label={`${end}${suffix}`}>
-              <span aria-hidden="true"><Count end={end} suffix={suffix} run={seen} /></span>
-            </strong>
-            <span className="stx-label">{label}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="stats-capsule-wrapper" ref={ref}>
+      <div className="container">
+        <div className={`stats-capsule ${seen ? "stats-go" : ""}`}>
+          <div className="stats-capsule-list">
+            {statsItems.map(({ icon: Icon, end, suffix, label, color }, i) => (
+              <div key={label} className="stats-capsule-item" style={{ "--i": i, "--item-color": color }}>
+                <div className="stats-capsule-icon" style={{ color: color, background: `${color}18` }}>
+                  <Icon />
+                </div>
+                <div className="stats-capsule-info">
+                  <strong className="stats-capsule-num">
+                    <Count end={end} suffix={suffix} run={seen} />
+                  </strong>
+                  <span className="stats-capsule-label">{label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,24 +1,15 @@
 import { useEffect, useRef } from "react";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
-import LabStrip from "../components/LabStrip";
-import Marquee from "../components/Marquee";
-import Features from "../components/Features";
-import Subjects from "../components/Subjects";
-import HowItWorks from "../components/HowItWorks";
-import Testimonials from "../components/Testimonials";
 import About from "../components/About";
-import FAQ from "../components/FAQ";
+import Subjects from "../components/Subjects";
+import Programs from "../components/Programs";
 import Contact from "../components/Contact";
 import CtaBand from "../components/CtaBand";
 import Footer from "../components/Footer";
-import Programs from "../components/Programs";
-import Director from "../components/Director";
-import StatsBand from "../components/StatsBand";
-import Impact from "../components/Impact";
 import "../components/PageDesign.css";
 
-const spotlightCards = ".ls-item a, .dm-card, .sb-card, .im-panel, .pg-card, .counter, .c-card, .c-info li, .t-card, .tile .tilted-card__body, .cta-inner";
+const spotlightCards = ".research-card, .workshop-event-card, .community-cta-card, .building-card, .stats-capsule, .c-card";
 
 export default function Home() {
   const spotlight = useRef(null);
@@ -70,12 +61,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <StatsBand />
-        <Director />
-        <Impact />
+        <About />
         <Subjects />
         <Programs />
-        <About />
         <Contact />
         <CtaBand />
       </main>

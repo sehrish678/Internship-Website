@@ -1,58 +1,101 @@
-import { useState } from "react";
-import { FiArrowUpRight, FiMail } from "react-icons/fi";
-import { FaTwitter, FaLinkedinIn, FaGithub, FaYoutube, FaFacebookF } from "react-icons/fa";
-import { brand } from "../content";
+import { FaGithub, FaLinkedinIn, FaYoutube, FaTwitter } from "react-icons/fa";
 import "./Footer.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
-const columns = [
-  { title: "Research", links: [["Research domains", "#subjects"], ["Our impact", "#impact"]] },
-  { title: "Training", links: [["Programs", "#programs"], ["Free training", "#programs"]] },
-  { title: "Organization", links: [["About", "#about"], ["Director’s message", "#director"], ["Contact", "#contact"]] },
+const quickLinks = [
+  { label: "Home", href: "#home" },
+  { label: "Research", href: "#subjects" },
+  { label: "Projects", href: "#community" },
 ];
-const socials = [
-  { label: "Twitter", Icon: FaTwitter },
-  { label: "LinkedIn", Icon: FaLinkedinIn },
-  { label: "GitHub", Icon: FaGithub },
-  { label: "YouTube", Icon: FaYoutube },
-  { label: "Facebook", Icon: FaFacebookF },
+
+const resourceLinks = [
+  { label: "Workshops", href: "#programs" },
+  { label: "Publications", href: "#subjects" },
+  { label: "About NCAI", href: "#about" },
+];
+
+const socialLinks = [
+  { icon: FaGithub, href: "https://github.com", label: "GitHub" },
+  { icon: FaLinkedinIn, href: "https://linkedin.com", label: "LinkedIn" },
+  { icon: FaYoutube, href: "https://youtube.com", label: "YouTube" },
+  { icon: FaTwitter, href: "https://twitter.com", label: "X" },
 ];
 
 export default function Footer() {
-  const [subscribed, setSubscribed] = useState(false);
-  const subscribe = (event) => {
-    event.preventDefault();
-    const email = new FormData(event.currentTarget).get("email");
-    window.location.href = `mailto:hello@synapselabs.org?subject=${encodeURIComponent("Email updates subscription")}&body=${encodeURIComponent(`Please subscribe ${email} to email updates.`)}`;
-    setSubscribed(true);
-  };
   return (
-    <footer className="footer">
-      <div className="container footer-layout">
-        <div className="footer-brand">
-          <a href="#home" className="footer-mark" aria-label={`${brand.name} home`}>
-            <img src={ncaiLogo} alt="NCAI logo" />
-          </a>
-          <a href="#home" className="footer-brand-name">{brand.name}</a>
-          <p>{brand.tagline}</p>
-          <a className="footer-contact-link" href="#contact"><FiMail aria-hidden="true" /> Questions or collaboration? Contact us <FiArrowUpRight aria-hidden="true" /></a>
-          <form className="footer-subscribe" onSubmit={subscribe}>
-            <label htmlFor="footer-email">Get updates by email</label>
-            <div className="footer-subscribe-row"><input id="footer-email" name="email" type="email" placeholder="Your email address" required /><button type="submit">Subscribe</button></div>
-            <span className="footer-subscribe-note" aria-live="polite">{subscribed ? "Your email app will open to send the request." : ""}</span>
-          </form>
+    <footer className="spin-footer" id="contact">
+      {/* Ambient corner glows */}
+      <div className="footer-glow-green" aria-hidden="true" />
+      <div className="footer-glow-purple" aria-hidden="true" />
+
+      <div className="container footer-content-wrap">
+        <div className="footer-grid">
+          {/* Brand Column with NCAI Emblem */}
+          <div className="footer-brand-col">
+            <a href="#home" className="footer-brand-logo">
+              <div className="footer-logo-badge">
+                <img src={ncaiLogo} alt="NCAI Logo" className="footer-ncai-logo" />
+              </div>
+              <div className="footer-brand-text-group">
+                <span className="footer-brand-name">NCAI</span>
+                <span className="footer-sub-brand">UET LAHORE</span>
+              </div>
+            </a>
+            <p className="footer-tagline">
+              National Center of Artificial Intelligence.<br />
+              Research Today. Innovate Tomorrow.
+            </p>
+          </div>
+
+          {/* Quick Links Column */}
+          <div className="footer-nav-col">
+            <h4 className="footer-col-title">Quick Links</h4>
+            <ul className="footer-nav-list">
+              {quickLinks.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Resources Column */}
+          <div className="footer-nav-col">
+            <h4 className="footer-col-title">Resources</h4>
+            <ul className="footer-nav-list">
+              {resourceLinks.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Connect Column */}
+          <div className="footer-social-col">
+            <h4 className="footer-col-title">Connect With Us</h4>
+            <div className="footer-social-icons">
+              {socialLinks.map(({ icon: Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-social-btn"
+                  aria-label={label}
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
-        {columns.map((column) => <nav key={column.title} className="footer-column" aria-label={column.title}>
-          <h3>{column.title}</h3>
-          {column.links.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-        </nav>)}
-      </div>
-      <div className="footer-social-row">
-        <div className="footer-socials" aria-label="Social media links coming soon">
-          {socials.map(({ label, Icon }) => <span key={label} title={`${label} link coming soon`} aria-label={`${label} link coming soon`}><Icon aria-hidden="true" /></span>)}
+
+        {/* Copyright Line */}
+        <div className="footer-bottom-line">
+          <p>© 2026 NCAI AI Lab. All rights reserved.</p>
         </div>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} {brand.name}</span><a href="#home">Back to top ↑</a></div>
     </footer>
   );
 }

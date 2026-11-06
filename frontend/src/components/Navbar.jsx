@@ -1,20 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiMenu, FiX } from "react-icons/fi";
-import { navLinks } from "../content";
 import "./Navbar.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
-export default function Navbar() {
-  const [open, setOpen] = useState(false);       // mobile menu
-  const [active, setActive] = useState("home");  // which section is on screen
+const navItems = [
+  { label: "Home", href: "#home", id: "home" },
+  { label: "Research", href: "#subjects", id: "subjects" },
+  { label: "Projects", href: "#community", id: "community" },
+  { label: "Workshops", href: "#programs", id: "programs" },
+  { label: "About", href: "#about", id: "about" },
+  { label: "Contact", href: "#contact", id: "contact" },
+];
 
-  // Active link highlight: watch which section crosses the middle of the screen
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
+
   useEffect(() => {
-    const ids = ["home", ...navLinks.map((l) => l.id)];
+    const ids = ["home", "about", "subjects", "programs", "community", "contact"];
     const obs = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-45% 0px -50% 0px" }
+      { rootMargin: "-35% 0px -45% 0px" }
     );
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -23,45 +30,45 @@ export default function Navbar() {
     return () => obs.disconnect();
   }, []);
 
-  // Esc closes the mobile menu
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   return (
-    <header className="nav">
+    <header className="nav-header">
       <div className="nav-inner">
+        {/* NCAI Brand Logo with Emblem Image */}
         <a href="#home" className="nav-logo">
-          <img src={ncaiLogo} alt="NCAI Logo" className="nav-logo-img nav-ncai-logo" />
-          <span className="nav-logo-text">NCAI</span>
+          <div className="nav-logo-badge">
+            <img src={ncaiLogo} alt="NCAI Logo" className="nav-ncai-logo" />
+          </div>
+          <div className="nav-logo-text-group">
+            <span className="nav-brand-text">NCAI</span>
+          </div>
         </a>
-        <nav id="main-menu" className={`nav-links ${open ? "open" : ""}`} aria-label="Main">
-          {navLinks.map((l) => (
+
+        {/* Navigation links */}
+        <nav className={`nav-menu ${open ? "open" : ""}`} aria-label="Main Navigation">
+          {navItems.map((item) => (
             <a
-              key={l.id}
-              href={`#${l.id}`}
-              className={active === l.id ? "active" : ""}
+              key={item.id}
+              href={item.href}
+              className={`nav-link ${active === item.id ? "active-pill" : ""}`}
               onClick={() => setOpen(false)}
             >
-              {l.label}
+              {item.label}
             </a>
           ))}
         </nav>
 
-        <Link to="/login" className="btn btn-primary nav-cta">
-          Login <FiArrowRight />
+        {/* Right CTA button */}
+        <Link to="/login" className="btn btn-nav-cta">
+          Explore Lab <FiArrowRight className="nav-cta-arrow" />
         </Link>
 
+        {/* Mobile burger button */}
         <button
-          className="nav-burger"
+          className="nav-burger-btn"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="main-menu"
         >
-          {open ? <FiX size={24} /> : <FiMenu size={24} />}
+          {open ? <FiX /> : <FiMenu />}
         </button>
       </div>
     </header>

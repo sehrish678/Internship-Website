@@ -1,272 +1,370 @@
 .hero {
   position: relative;
   min-height: 100vh;
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  color: var(--text-primary, #F1F7FC);
-  background:
-    radial-gradient(circle at 78% 38%, rgba(74, 153, 185, 0.18) 0%, transparent 34%),
-    radial-gradient(circle at 88% 12%, rgba(16, 58, 95, 0.5) 0%, transparent 52%),
-    radial-gradient(circle at 12% 86%, rgba(74, 153, 185, 0.08) 0%, transparent 45%),
-    var(--gradient-hero, linear-gradient(180deg, #020817 0%, #030B1C 50%, #06172F 100%));
+  color: #F8FAFC;
+  background: #060714;
+  padding-top: 20px;
+}
+
+/* Ambient glows */
+.hero-glow-purple {
+  position: absolute;
+  top: 10%;
+  right: 5%;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(124, 58, 237, 0.12) 45%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-glow-green {
+  position: absolute;
+  top: 15%;
+  left: 2%;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.14) 0%, transparent 65%);
+  filter: blur(50px);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .hero-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  opacity: 0.5;
+  opacity: 0.45;
   pointer-events: none;
 }
-.hero-bg .particle-canvas { pointer-events: none; }
 
 .hero-layout {
   position: relative;
   z-index: 2;
-  width: min(calc(100% - 100px), 1600px);
-  max-width: none;
+  width: min(calc(100% - 80px), 1360px);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 56px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
   align-items: center;
-  padding: 120px 0 64px;
+  padding: 60px 0 200px;
 }
 
-/* ----- Left: text ----- */
+/* ----- Left column: Copy ----- */
 .hero-copy {
-  max-width: 620px;
+  max-width: 640px;
 }
 
-.hero h1 {
-  font-family: "Inter", sans-serif;
-  font-weight: 700;
-  font-size: clamp(38px, 4.4vw, 68px);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #86EFAC;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   margin-bottom: 24px;
-  color: var(--text-primary, #F1F7FC);
+  backdrop-filter: blur(8px);
 }
 
-.hero h1 .h-soft {
-  color: var(--text-primary, #F1F7FC);
-  font-weight: 500;
+.hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 10px #22C55E;
+  animation: badgeDotBlink 2s infinite ease-in-out;
 }
 
-.hero h1 em {
-  font-style: normal;
+@keyframes badgeDotBlink {
+  0%, 100% { opacity: 0.5; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.hero-title {
+  font-family: var(--font-display, "Inter", sans-serif);
   font-weight: 800;
-  color: var(--cyan, #4A99B9);
-  background: none;
-  -webkit-background-clip: unset;
-  background-clip: unset;
+  font-size: clamp(40px, 4.6vw, 68px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+}
+
+.hero-title .hl-purple {
+  color: #A855F7;
+  text-shadow: 0 0 35px rgba(168, 85, 247, 0.45);
+}
+
+.hero-title .hl-green {
+  color: #4ADE80;
+  text-shadow: 0 0 35px rgba(74, 222, 128, 0.45);
+}
+
+.hero-tagline {
+  font-size: 18px;
+  font-weight: 600;
+  color: #F1F5F9;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
 }
 
 .hero-text {
-  max-width: 540px;
-  font-size: 17px;
-  line-height: 1.75;
-  color: var(--text-secondary, #B7C8D8);
-  margin-bottom: 32px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #94A3B8;
+  max-width: 520px;
+  margin-bottom: 36px;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  align-items: center;
+  gap: 16px;
 }
 
-.hero-actions .btn {
-  min-height: 46px;
-  padding: 12px 24px;
-  border-radius: 28px;
-  font-size: 14px;
+/* Primary Button: Blue to purple gradient pill */
+.btn-hero-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 9999px;
+  font-size: 15px;
   font-weight: 600;
-  box-shadow: none;
+  color: #FFFFFF !important;
+  background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35), 0 0 20px rgba(139, 92, 246, 0.3);
+  transition: all 0.3s ease;
   text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 
-.hero .btn-primary {
-  background: var(--accent-yellow, #FFB52E);
-  border: 1px solid var(--accent-yellow, #FFB52E);
-  box-shadow: none;
-  color: #0B1B33;
-  transition: all 0.25s ease;
+.btn-hero-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.5), 0 0 30px rgba(139, 92, 246, 0.5);
+  background: linear-gradient(90deg, #2563EB 0%, #7C3AED 100%);
 }
 
-.hero .btn-primary:hover {
-  background: var(--accent-yellow-hover, #e69d19);
-  border-color: var(--accent-yellow-hover, #e69d19);
-  box-shadow: none;
-  color: #0B1B33;
-  transform: translateY(-1px);
+.hero-btn-arrow {
+  transition: transform 0.25s ease;
 }
 
-.hero .btn-glass {
-  background: rgba(16, 58, 95, 0.4);
-  border: 1px solid var(--border-color, rgba(74, 153, 185, 0.3));
-  color: var(--text-primary, #F1F7FC);
-  transition: all 0.25s ease;
+.btn-hero-primary:hover .hero-btn-arrow {
+  transform: translateX(4px);
 }
 
-.hero .btn-glass:hover {
-  background: rgba(28, 83, 121, 0.6);
-  border-color: var(--cyan, #4A99B9);
-  color: #fff;
-}
-
-.hero-note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 44px;
-  color: var(--text-secondary, #B7C8D8);
-  font: 12px var(--font-mono, monospace);
-  letter-spacing: 0.05em;
-}
-
-.hero-note span {
-  width: 20px;
-  height: 1px;
-  background: var(--cyan, #4A99B9);
-}
-
-/* ----- Right: Vision Portal ----- */
-.hero-visual {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-}
-
-.hero-vision-portal {
-  position: relative;
-  max-width: 580px;
-  width: 100%;
-  margin-left: auto;
-  padding: 8px;
-  background: rgba(11, 28, 50, 0.85);
-  border-radius: 24px;
-  border: 1px solid var(--border-color, rgba(74, 153, 185, 0.3));
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.85),
-    0 0 35px rgba(74, 153, 185, 0.2);
-  backdrop-filter: blur(16px);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease;
-}
-
-.hero-vision-portal:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    0 32px 80px rgba(0, 0, 0, 0.9),
-    0 0 45px rgba(74, 153, 185, 0.35);
-  border-color: var(--cyan, #4A99B9);
-}
-
-.hero-vision-frame {
-  position: relative;
-  width: 100%;
-  height: 480px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--bg-primary, #030B1C);
-}
-
-.hero-vision-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
-  display: block;
-  filter: contrast(1.08) brightness(1.02);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero-vision-portal:hover .hero-vision-img {
-  transform: scale(1.03);
-}
-
-.hero-vision-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 75% 30%, transparent 40%, rgba(3, 11, 28, 0.5) 100%),
-    linear-gradient(180deg, rgba(3, 11, 28, 0.04) 0%, rgba(3, 11, 28, 0.45) 100%);
-}
-
-.hero-vision-tag {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
+/* Secondary Button: Dark glass pill with play icon */
+.btn-hero-secondary {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 18px;
-  background: rgba(3, 11, 28, 0.92);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--border-color, rgba(74, 153, 185, 0.35));
-  border-radius: 999px;
-  color: var(--text-primary, #F1F7FC);
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  padding: 13px 26px;
+  border-radius: 9999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #F8FAFC !important;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  transition: all 0.25s ease;
+  text-decoration: none;
 }
 
-.vision-tag-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--cyan, #4A99B9);
-  box-shadow: 0 0 10px var(--cyan, #4A99B9);
-  animation: visionTagBlink 2.2s infinite ease-in-out;
+.btn-hero-secondary:hover {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
 }
 
-@keyframes visionTagBlink {
-  0%, 100% { opacity: 0.45; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.25); }
-}
-
-/* Cyber corner accents */
-.hero-vision-corner {
-  position: absolute;
+.hero-play-icon {
   width: 22px;
   height: 22px;
-  border-color: var(--cyan, #4A99B9);
-  border-style: solid;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #F8FAFC;
+}
+
+/* ----- Right column: 3D Floating Brain Stage ----- */
+.hero-visual {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-brain-stage {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: 480px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Ambient glow & pulse behind the brain */
+.brain-ambient-glow {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.45) 0%, rgba(139, 92, 246, 0.3) 50%, transparent 70%);
+  filter: blur(45px);
+  pointer-events: none;
+  animation: brainGlowPulse 4s infinite ease-in-out;
+}
+
+@keyframes brainGlowPulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.95); }
+  50% { opacity: 0.95; transform: scale(1.1); }
+}
+
+/* The brain image */
+.hero-brain-img {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.6)) drop-shadow(0 0 50px rgba(139, 92, 246, 0.4));
+  animation: brainFloat 6s infinite ease-in-out;
+}
+
+@keyframes brainFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-14px) scale(1.02); }
+}
+
+/* Orbital neon glowing rings */
+.brain-orbital-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px solid transparent;
+}
+
+.brain-orbital-ring.ring-1 {
+  width: 460px;
+  height: 210px;
+  border-color: rgba(6, 182, 212, 0.65);
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.5), inset 0 0 12px rgba(6, 182, 212, 0.3);
+  transform: rotate(-18deg);
+  animation: ringSpin1 16s linear infinite;
+  z-index: 3;
+}
+
+.brain-orbital-ring.ring-2 {
+  width: 490px;
+  height: 230px;
+  border-color: rgba(168, 85, 247, 0.55);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45), inset 0 0 14px rgba(168, 85, 247, 0.25);
+  transform: rotate(24deg);
+  animation: ringSpin2 20s linear infinite reverse;
+  z-index: 2;
+}
+
+.brain-orbital-ring.ring-3 {
+  width: 420px;
+  height: 180px;
+  border-color: rgba(34, 197, 94, 0.4);
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
+  transform: rotate(-45deg);
+  animation: ringSpin3 24s linear infinite;
+  z-index: 1;
+}
+
+@keyframes ringSpin1 {
+  0% { transform: rotate(-18deg) scaleX(1); }
+  50% { transform: rotate(0deg) scaleX(0.96); }
+  100% { transform: rotate(-18deg) scaleX(1); }
+}
+
+@keyframes ringSpin2 {
+  0% { transform: rotate(24deg) scaleX(1); }
+  50% { transform: rotate(10deg) scaleX(0.98); }
+  100% { transform: rotate(24deg) scaleX(1); }
+}
+
+@keyframes ringSpin3 {
+  0% { transform: rotate(-45deg); }
+  50% { transform: rotate(-35deg); }
+  100% { transform: rotate(-45deg); }
+}
+
+/* Light stem radiating from the brain base */
+.brain-light-stem {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: 4px;
+  height: 100px;
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.9) 0%, rgba(59, 130, 246, 0.4) 60%, transparent 100%);
+  transform: translateX(-50%);
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.8), 0 0 35px rgba(59, 130, 246, 0.5);
+  border-radius: 9999px;
+  z-index: 3;
+}
+
+/* ----- Bottom Organic Wave Divider ----- */
+.hero-wave-divider {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  line-height: 0;
+  z-index: 3;
   pointer-events: none;
 }
 
-.corner-tr {
-  top: -2px;
-  right: -2px;
-  border-width: 2px 2px 0 0;
-  border-top-right-radius: 8px;
+.hero-wave-svg {
+  width: 100%;
+  height: 140px;
+  display: block;
 }
 
-.corner-bl {
-  bottom: -2px;
-  left: -2px;
-  border-width: 0 0 2px 2px;
-  border-bottom-left-radius: 8px;
+.hero-wave-stroke {
+  filter: drop-shadow(0 0 12px rgba(6, 182, 212, 0.65)) drop-shadow(0 0 20px rgba(139, 92, 246, 0.5));
 }
 
-@media (max-width: 960px) {
+/* Floating Stats Band directly hovering over the wave curve - moved higher up with no gap */
+.hero-stats-floating-container {
+  position: absolute;
+  bottom: 35px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
   .hero-layout {
-    width: min(calc(100% - 48px), 720px);
     grid-template-columns: 1fr;
-    gap: 40px;
-    padding: 110px 0 54px;
     text-align: center;
+    padding: 40px 0 220px;
+    gap: 40px;
+  }
+  .hero-stats-floating-container {
+    bottom: 25px;
   }
   .hero-copy {
     margin: 0 auto;
@@ -278,31 +376,34 @@
   .hero-actions {
     justify-content: center;
   }
-  .hero-note {
-    justify-content: center;
-    margin-top: 32px;
+  .hero-brain-stage {
+    max-width: 420px;
+    height: 400px;
   }
-  .hero-vision-portal {
-    max-width: 520px;
-    margin: 0 auto;
-  }
-  .hero-vision-frame {
-    height: 380px;
+  .hero-brain-img {
+    max-width: 360px;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .hero-layout {
     width: calc(100% - 32px);
-    padding: 100px 0 48px;
+    padding: 30px 0 260px;
   }
-  .hero-vision-frame {
-    height: 290px;
+  .hero-stats-floating-container {
+    bottom: 15px;
   }
-  .hero-vision-tag {
-    bottom: 12px;
-    left: 12px;
-    padding: 6px 12px;
-    font-size: 10px;
+  .hero-title {
+    font-size: 34px;
   }
+  .hero-brain-stage {
+    max-width: 320px;
+    height: 320px;
+  }
+  .hero-brain-img {
+    max-width: 280px;
+  }
+  .brain-orbital-ring.ring-1 { width: 320px; height: 150px; }
+  .brain-orbital-ring.ring-2 { width: 340px; height: 160px; }
+  .brain-orbital-ring.ring-3 { width: 300px; height: 130px; }
 }

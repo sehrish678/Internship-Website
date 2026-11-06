@@ -1,68 +1,79 @@
-import { useEffect, useRef, useState } from "react";
-import { about } from "../content";
-import aiNeuralTouchVideo from "../assets/ai-neural-touch.mp4";
-import useReducedMotion from "../hooks/useReducedMotion";
+import { FiCheck } from "react-icons/fi";
+import uetImg from "../assets/uet.jpeg";
 import "./About.css";
 
-function Counter({ to, label }) {
-  const ref = useRef(null);
-  const reduced = useReducedMotion();
-  const [n, setN] = useState(reduced ? to : 0);
-
-  useEffect(() => {
-    if (reduced) { setN(to); return; }
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      const start = performance.now();
-      const tick = (now) => {
-        const p = Math.min((now - start) / 1400, 1);
-        setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
-    obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [to, reduced]);
-
-  return (
-    <div className="counter" ref={ref}>
-      <strong>{n}</strong>
-      <span>{label}</span>
-    </div>
-  );
-}
+const missionPoints = [
+  "Foster research & innovation",
+  "Build impactful solutions",
+  "Empower the next generation",
+];
 
 export default function About() {
   return (
-    <section className="section atmo atmo-blue" id="about">
-      <div className="container about-grid">
-        <div className="reveal">
-          <span className="eyebrow">About</span>
-          <h2>{about.title} <span className="grad">{about.gradient}</span></h2>
-          {about.text.map((t) => <p key={t}>{t}</p>)}
-        </div>
-        
-        <div className="about-interactive-side reveal" style={{ "--d": "0.15s" }}>
-          <div className="about-video-card">
-            <video
-              src={aiNeuralTouchVideo}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="about-ai-video"
-            />
-            <div className="about-video-overlay">
-              <span className="about-video-tag">[ NEURAL INTELLIGENCE INTERFACE ]</span>
-              <p className="about-video-caption">Pioneering deep learning, robotics & autonomous intelligence.</p>
+    <section className="about-lab-section" id="about">
+      {/* Ambient background glows for light section */}
+      <div className="about-glow-green" aria-hidden="true" />
+      <div className="about-glow-purple" aria-hidden="true" />
+
+      <div className="container about-lab-container">
+        {/* Left Column: UET Building Card with layered purple backing */}
+        <div className="about-image-column reveal">
+          <div className="about-building-stage">
+            {/* Layered purple decorative backing card */}
+            <div className="building-backing-card" aria-hidden="true" />
+            <div className="building-green-aura" aria-hidden="true" />
+
+            {/* Main building image card */}
+            <div className="building-card">
+              <img
+                src={uetImg}
+                alt="UET Building & Research Labs"
+                className="building-img"
+              />
             </div>
           </div>
-          <div className="counters">
-            {about.counters.map((c) => <Counter key={c.label} {...c} />)}
-          </div>
         </div>
+
+        {/* Right Column: Mission Content */}
+        <div className="about-copy-column reveal" style={{ "--d": "0.15s" }}>
+          <div className="about-badge">
+            <span className="about-badge-dot" />
+            <span>About Our Lab</span>
+          </div>
+
+          <h2 className="about-title">
+            Our <span className="hl-mission-purple">Mission</span>
+          </h2>
+
+          <p className="about-description">
+            To advance the field of Artificial Intelligence through cutting-edge research, collaborative innovation, and open knowledge.
+          </p>
+
+          <ul className="about-checklist">
+            {missionPoints.map((point) => (
+              <li key={point} className="about-check-item">
+                <span className="about-check-icon">
+                  <FiCheck />
+                </span>
+                <span className="about-check-text">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Sweeping organic dark wave divider dipping into the dark Research section */}
+      <div className="about-wave-divider" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 180"
+          preserveAspectRatio="none"
+          className="about-wave-svg"
+        >
+          <path
+            d="M0,80 C360,180 620,10 940,90 C1160,150 1340,50 1440,60 L1440,180 L0,180 Z"
+            fill="#060814"
+          />
+        </svg>
       </div>
     </section>
   );

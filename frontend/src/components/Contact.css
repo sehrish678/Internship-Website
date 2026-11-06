@@ -1,105 +1,427 @@
-#contact, .contact-section { background: var(--c-midnight, #07111F); }
+/* =========================================================================
+   Contact Section (Get in touch) - NCAI AI Lab
+   Curved organic top wave (from light section above)
+   Curved organic bottom wave (into light CTA section below)
+   ========================================================================= */
 
-/* ================= ONE joined card: form | map ================= */
+.contact-section {
+  position: relative;
+  overflow: hidden;
+  padding: 140px 0 160px;
+  background: #060814;
+  color: #F8FAFC;
+  margin-top: -2px;
+}
+
+/* Ambient glows */
+.contact-glow-purple {
+  position: absolute;
+  top: 20%;
+  left: 2%;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 65%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.contact-glow-cyan {
+  position: absolute;
+  bottom: 25%;
+  right: 2%;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.16) 0%, transparent 65%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ----- Top Curved Wave Divider ----- */
+.contact-wave-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  line-height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.contact-wave-top .contact-wave-svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+/* ----- Bottom Curved Wave Divider ----- */
+.contact-wave-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  line-height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.contact-wave-bottom .contact-wave-svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.contact-wave-stroke {
+  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.6)) drop-shadow(0 0 18px rgba(139, 92, 246, 0.45));
+}
+
+.contact-container-inner {
+  position: relative;
+  z-index: 4;
+}
+
+/* Section Head */
+.contact-section .section-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 52px;
+}
+
+.contact-section .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  color: #C084FC;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.contact-section h2 {
+  font-family: var(--font-display, "Space Grotesk", sans-serif);
+  font-size: clamp(32px, 3.8vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.contact-section h2 .grad {
+  background: linear-gradient(135deg, #38BDF8 0%, #818CF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.contact-section p {
+  font-size: 16px;
+  color: #94A3B8;
+  line-height: 1.6;
+}
+
+/* ================= Joined Card: Form | Map ================= */
 .c-card {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  max-width: 1100px;
+  max-width: 1140px;
   margin: 0 auto;
-  background: var(--c-midnight, #07111F);
-  border: 1px solid rgba(29, 111, 233, 0.25);
-  border-radius: var(--r, 20px);
+  background: rgba(13, 16, 36, 0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 28px;
   overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    0 0 35px rgba(139, 92, 246, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* ---- form (left) ---- */
+.c-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.6),
+    0 0 45px rgba(139, 92, 246, 0.25);
+}
+
+/* ---- Form (Left) ---- */
 .c-form {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 38px 36px;
-  background: var(--c-indigo, #171446);
+  padding: 40px 38px;
+  background: rgba(14, 18, 42, 0.94);
 }
-.c-form h3 { font-family: var(--font-display, "Sora", sans-serif); font-size: 24px; color: var(--c-ice, #f5f8fc); }
-.c-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-.field label { display: block; font-size: 14px; font-weight: 600; color: var(--c-ice, #f5f8fc); margin-bottom: 7px; }
-.field input, .field select, .field textarea {
+.c-form h3 {
+  font-family: var(--font-display, "Space Grotesk", sans-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.c-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #CBD5E1;
+  margin-bottom: 6px;
+}
+
+.field input,
+.field select,
+.field textarea {
   width: 100%;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid rgba(29, 111, 233, 0.3);
-  background: var(--c-midnight, #07111F);
-  color: var(--c-ice, #f5f8fc);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  background: rgba(8, 10, 24, 0.85);
+  color: #F8FAFC;
   font: inherit;
-  resize: vertical;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  font-size: 14px;
+  transition: all 0.2s ease;
 }
-.field input::placeholder, .field textarea::placeholder { color: #8eaecf; opacity: 0.7; }
-.field input:focus, .field select:focus, .field textarea:focus {
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #64748B;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
   outline: none;
-  background: var(--c-midnight, #07111F);
-  border-color: var(--c-blue, #1D6FE9);
-  box-shadow: 0 0 0 4px rgba(29, 111, 233, 0.2);
+  background: rgba(10, 13, 30, 0.95);
+  border-color: #A855F7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25);
 }
-.field [aria-invalid="true"] { border-color: #dc2626; background: #241319; }
 
-/* message box grows to fill free height, so there is no gap above the button */
-.field.grow { flex: 1; display: flex; flex-direction: column; }
-.field.grow textarea { flex: 1; min-height: 130px; resize: none; }
+.field [aria-invalid="true"] {
+  border-color: #EF4444;
+  background: rgba(40, 12, 16, 0.85);
+}
 
-.c-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; min-height: 18px; }
-.c-meta small { margin-left: auto; color: #8eaecf; font-size: 12px; }
-.err { color: #ff8181; font-size: 13px; }
-.ok { display: flex; align-items: center; gap: 8px; color: var(--c-ice, #f5f8fc); font-weight: 600; font-size: 14px; }
+.field.grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
 
-/* Primary button: amber background, #0B1B33 text */
+.field.grow textarea {
+  flex: 1;
+  min-height: 120px;
+  resize: vertical;
+}
+
+.c-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  min-height: 18px;
+}
+
+.c-meta small {
+  margin-left: auto;
+  color: #64748B;
+  font-size: 12px;
+}
+
+.err {
+  color: #F87171;
+  font-size: 13px;
+}
+
+.ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4ADE80;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Primary Submit Button: Amber pill with crisp hover */
 .c-submit {
   align-self: flex-start;
-  border-radius: 999px;
-  background: var(--c-amber, #FFB020);
-  color: #0B1B33;
-  border: 1px solid var(--c-amber, #FFB020);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 32px;
+  border-radius: 9999px;
+  background: #FFB52E;
+  color: #070B19;
+  border: 1px solid #FFB52E;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(255, 181, 46, 0.35);
+  cursor: pointer;
+  transition: all 0.25s ease;
 }
-.c-submit:hover {
-  background: #e69d19;
-  border-color: #e69d19;
-  color: #0B1B33;
-}
-.c-submit:disabled { opacity: 0.7; cursor: progress; transform: none; }
 
-/* ---- map + details (right), touches the card edges ---- */
+.c-submit:hover {
+  background: #F59E0B;
+  border-color: #F59E0B;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(255, 181, 46, 0.5);
+}
+
+.c-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+  transform: none;
+}
+
+/* ---- Map + Details (Right) ---- */
 .c-side {
   display: flex;
   flex-direction: column;
-  background: var(--c-midnight, #07111F);
-  border-left: 1px solid rgba(29, 111, 233, 0.25);
+  background: rgba(10, 13, 32, 0.95);
+  border-left: 1px solid rgba(139, 92, 246, 0.25);
 }
-.c-map { position: relative; flex: 1; min-height: 320px; background: var(--c-blue, #1D6FE9); }
-.c-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: none; }
 
-.c-info { display: grid; gap: 14px; padding: 22px 28px 14px; border-top: 1px solid rgba(29, 111, 233, 0.25); }
-.c-info li { display: flex; align-items: center; gap: 14px; }
-.c-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: rgba(29, 111, 233, 0.16); color: var(--c-blue, #1D6FE9); }
-.c-info small { display: block; font-size: 12px; color: #8eaecf; }
-.c-info b, .c-info a { font-weight: 600; font-size: 15px; color: var(--c-ice, #f5f8fc); word-break: break-word; }
-.c-info a:hover { color: var(--c-blue, #1D6FE9); text-decoration: underline; }
+.c-map {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+}
 
-.c-directions { display: inline-flex; align-items: center; gap: 6px; margin: 0 28px 24px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--c-blue, #1D6FE9); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
-.c-directions:hover { opacity: 0.75; }
+.c-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 
-/* ================= responsive ================= */
+.c-info {
+  display: grid;
+  gap: 14px;
+  padding: 24px 30px 16px;
+  border-top: 1px solid rgba(139, 92, 246, 0.2);
+  list-style: none;
+}
+
+.c-info li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.c-ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60A5FA;
+}
+
+.c-info small {
+  display: block;
+  font-size: 12px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.c-info b,
+.c-info a {
+  font-weight: 600;
+  font-size: 14px;
+  color: #F8FAFC;
+  text-decoration: none;
+}
+
+.c-info a:hover {
+  color: #38BDF8;
+  text-decoration: underline;
+}
+
+.c-directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 30px 24px;
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 600;
+  color: #38BDF8;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+  padding-bottom: 2px;
+  transition: all 0.2s ease;
+}
+
+.c-directions:hover {
+  color: #7DD3FC;
+  border-color: #7DD3FC;
+}
+
+/* ================= Responsive ================= */
 @media (max-width: 900px) {
-  .c-card { grid-template-columns: 1fr; max-width: 560px; }
-  .c-side { border-left: 0; border-top: 1px solid rgba(29, 111, 233, 0.25); }
-  .c-map { min-height: 260px; }
+  .contact-section {
+    padding: 120px 0 140px;
+  }
+  .c-card {
+    grid-template-columns: 1fr;
+    max-width: 580px;
+  }
+  .c-side {
+    border-left: 0;
+    border-top: 1px solid rgba(139, 92, 246, 0.25);
+  }
+  .c-map {
+    min-height: 250px;
+  }
 }
-@media (max-width: 520px) {
-  .c-row { grid-template-columns: 1fr; }
-  .c-form { padding: 28px 22px; }
-  .c-info { padding: 20px 22px 12px; }
-  .c-directions { margin: 0 22px 22px; }
-  .c-submit { align-self: stretch; }
+
+@media (max-width: 600px) {
+  .contact-section {
+    padding: 100px 0 120px;
+  }
+  .contact-wave-top .contact-wave-svg,
+  .contact-wave-bottom .contact-wave-svg {
+    height: 80px;
+  }
+  .c-row {
+    grid-template-columns: 1fr;
+  }
+  .c-form {
+    padding: 28px 20px;
+  }
+  .c-info {
+    padding: 20px 20px 12px;
+  }
+  .c-directions {
+    margin: 0 20px 20px;
+  }
+  .c-submit {
+    align-self: stretch;
+    justify-content: center;
+  }
 }

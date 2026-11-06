@@ -56,9 +56,41 @@ export default function Contact() {
   };
 
   return (
-    <section className="section atmo atmo-ember flip" id="contact">
-      <div className="container">
-        {/* same heading pattern as every other section: eyebrow pill + gradient word */}
+    <section className="contact-section" id="contact">
+      {/* Ambient background glows */}
+      <div className="contact-glow-purple" aria-hidden="true" />
+      <div className="contact-glow-cyan" aria-hidden="true" />
+
+      {/* Top curved wave transition from light section above */}
+      <div className="contact-wave-top" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 140"
+          preserveAspectRatio="none"
+          className="contact-wave-svg"
+        >
+          <defs>
+            <linearGradient id="contact-top-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#06B6D4" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#22C55E" stopOpacity="0.85" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,0 L1440,0 L1440,60 C1180,130 920,25 640,95 C380,150 160,35 0,70 Z"
+            fill="#F1F5F9"
+          />
+          <path
+            d="M1440,60 C1180,130 920,25 640,95 C380,150 160,35 0,70"
+            fill="none"
+            stroke="url(#contact-top-glow)"
+            strokeWidth="3.5"
+            className="contact-wave-stroke"
+          />
+        </svg>
+      </div>
+
+      <div className="container contact-container-inner">
+        {/* heading pattern: eyebrow pill + gradient word */}
         <div className="section-head reveal">
           <span className="eyebrow">Contact</span>
           <h2>{contact.title} <span className="grad">{contact.gradient}</span></h2>
@@ -186,6 +218,34 @@ export default function Contact() {
             </a>
           </div>
         </div>
+      </div>
+
+      {/* Bottom curved wave transition into light section below */}
+      <div className="contact-wave-bottom" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 140"
+          preserveAspectRatio="none"
+          className="contact-wave-svg"
+        >
+          <defs>
+            <linearGradient id="contact-bottom-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#22C55E" stopOpacity="0.85" />
+              <stop offset="50%" stopColor="#06B6D4" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.85" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,65 C320,135 580,20 880,105 C1160,165 1360,55 1440,70 L1440,140 L0,140 Z"
+            fill="#F1F5F9"
+          />
+          <path
+            d="M0,65 C320,135 580,20 880,105 C1160,165 1360,55 1440,70"
+            fill="none"
+            stroke="url(#contact-bottom-glow)"
+            strokeWidth="3.5"
+            className="contact-wave-stroke"
+          />
+        </svg>
       </div>
     </section>
   );
