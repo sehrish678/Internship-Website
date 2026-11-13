@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiMenu, FiX } from "react-icons/fi";
 import "./Navbar.css";
@@ -30,7 +31,7 @@ export default function Navbar() {
     return () => obs.disconnect();
   }, []);
 
-  return (
+  return createPortal(
     <header className="nav-header">
       <div className="nav-inner">
         {/* NCAI Brand Logo with Emblem Image */}
@@ -71,6 +72,7 @@ export default function Navbar() {
           {open ? <FiX /> : <FiMenu />}
         </button>
       </div>
-    </header>
+    </header>,
+    document.body,
   );
 }

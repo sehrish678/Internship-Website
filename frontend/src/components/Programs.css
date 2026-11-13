@@ -131,6 +131,13 @@
   gap: 18px;
 }
 
+.labs-show-more {
+  grid-column: 1 / -1;
+  justify-self: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 .workshop-event-card {
   display: flex;
   flex-direction: column;
@@ -195,6 +202,12 @@
   color: #64748B;
 }
 
+.event-card-description {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #64748B;
+}
+
 .event-cal-icon {
   font-size: 14px;
 }
@@ -243,8 +256,8 @@
 
 @media (max-width: 768px) {
   .workshops-cards-grid {
-    grid-template-columns: 1fr;
-    max-width: 420px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 620px;
     margin: 0 auto;
   }
 }
@@ -258,5 +271,9 @@
   }
   .workshops-title {
     font-size: 30px;
+  }
+  .workshops-cards-grid {
+    grid-template-columns: 1fr;
+    max-width: 420px;
   }
 }

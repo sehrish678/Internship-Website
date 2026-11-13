@@ -106,7 +106,7 @@
   font-family: var(--font-display, "Inter", sans-serif);
   font-size: 15px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: #A855F7;
   margin-bottom: 18px;
   letter-spacing: -0.01em;
 }
@@ -129,8 +129,16 @@
 }
 
 .footer-nav-list a:hover {
-  color: #FFFFFF;
+  color: #A855F7;
   transform: translateX(3px);
+}
+
+.footer-nav-list a:focus-visible,
+.footer-brand-logo:focus-visible {
+  color: #A855F7;
+  outline: 2px solid #A855F7;
+  outline-offset: 4px;
+  border-radius: 3px;
 }
 
 /* Social icons */
@@ -159,6 +167,39 @@
   color: #FFFFFF;
   transform: translateY(-2px);
   box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+}
+
+.footer-social-btn:focus-visible {
+  outline: 2px solid #A855F7;
+  outline-offset: 3px;
+}
+
+.footer-subscribe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 18px;
+  border: 1px solid #8B5CF6;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.footer-subscribe-btn:hover {
+  background: linear-gradient(90deg, #8B5CF6 0%, #A855F7 100%);
+  box-shadow: 0 5px 18px rgba(139, 92, 246, 0.4);
+  transform: translateY(-2px);
+}
+
+.footer-subscribe-btn:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 3px;
 }
 
 /* Bottom copyright */

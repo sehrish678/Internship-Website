@@ -1,52 +1,50 @@
-import { FiCalendar, FiArrowRight, FiCpu, FiEye, FiZap } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { FiArrowRight } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import { subjects } from "../content";
 import "./Programs.css";
 
-const workshopEvents = [
-  {
-    badge: "Upcoming",
-    badgeType: "purple",
-    title: "AI for Everyone",
-    date: "Nov 15, 2026",
-    linkText: "Register",
-    theme: "purple",
-    cardBg: "linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%)",
-    badgeBg: "#EDE9FE",
-    badgeColor: "#7C3AED",
-    linkColor: "#7C3AED",
-    borderColor: "rgba(168, 85, 247, 0.25)",
-    icon: FiZap,
-  },
-  {
-    badge: "Workshop",
-    badgeType: "green",
-    title: "Building AI Agents",
-    date: "Dec 05, 2026",
-    linkText: "Register",
-    theme: "green",
-    cardBg: "linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)",
-    badgeBg: "#DCFCE7",
-    badgeColor: "#15803D",
-    linkColor: "#15803D",
-    borderColor: "rgba(34, 197, 94, 0.25)",
-    icon: FiCpu,
-  },
-  {
-    badge: "Workshop",
-    badgeType: "blue",
-    title: "Computer Vision with Python",
-    date: "Dec 20, 2026",
-    linkText: "Register",
-    theme: "blue",
-    cardBg: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
-    badgeBg: "#DBEAFE",
-    badgeColor: "#1D4ED8",
-    linkColor: "#1D4ED8",
-    borderColor: "rgba(59, 130, 246, 0.25)",
-    icon: FiEye,
-  },
+const labThemes = [
+  { cardBg: "linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%)", badgeBg: "#EDE9FE", color: "#7C3AED", borderColor: "rgba(168, 85, 247, 0.25)" },
+  { cardBg: "linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)", badgeBg: "#DCFCE7", color: "#15803D", borderColor: "rgba(34, 197, 94, 0.25)" },
+  { cardBg: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)", badgeBg: "#DBEAFE", color: "#1D4ED8", borderColor: "rgba(59, 130, 246, 0.25)" },
+  { cardBg: "linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)", badgeBg: "#FEF3C7", color: "#B45309", borderColor: "rgba(245, 158, 11, 0.25)" },
+  { cardBg: "linear-gradient(135deg, #ECFEFF 0%, #CFFAFE 100%)", badgeBg: "#CFFAFE", color: "#0E7490", borderColor: "rgba(6, 182, 212, 0.25)" },
+  { cardBg: "linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%)", badgeBg: "#FFE4E6", color: "#BE123C", borderColor: "rgba(244, 63, 94, 0.25)" },
+  { cardBg: "linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%)", badgeBg: "#EDE9FE", color: "#6D28D9", borderColor: "rgba(139, 92, 246, 0.25)" },
 ];
+const researchLabs = subjects.items.map((lab, index) => ({
+  ...lab,
+  ...labThemes[index % labThemes.length],
+}));
 
 export default function Programs() {
+  const [showAllLabs, setShowAllLabs] = useState(false);
+  const visibleLabs = showAllLabs ? researchLabs : researchLabs.slice(0, 3);
+
+  useEffect(() => {
+    if (!showAllLabs) return undefined;
+
+    const newCards = document.querySelectorAll(
+      "#research-labs-grid .workshop-event-card.reveal:not(.in)",
+    );
+    if (!("IntersectionObserver" in window)) {
+      newCards.forEach((card) => card.classList.add("in"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+    newCards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [showAllLabs]);
+
   return (
     <section className="workshops-section" id="programs">
       {/* Ambient background glows */}
@@ -58,74 +56,82 @@ export default function Programs() {
         <div className="workshops-copy reveal">
           <div className="workshops-badge">
             <span className="workshops-badge-dot" />
-            <span>Events</span>
+            <span>Research Labs</span>
           </div>
 
           <h2 className="workshops-title">
-            Workshops &amp;<br />
-            <span className="hl-workshops-purple">Learning Opportunities</span>
+            Explore Our<br />
+            <span className="hl-workshops-purple">Research Labs</span>
           </h2>
 
           <p className="workshops-sub">
-            Learn. Build. Grow — with our hands-on workshops and research sessions.
+            Explore our research teams and find a lab to learn, build, and grow with.
           </p>
 
-          <a href="#about" className="btn btn-view-events">
-            View All Events <FiArrowRight className="btn-events-arrow" />
-          </a>
+          <Link to="/login" className="btn btn-view-events">
+            Register <FiArrowRight className="btn-events-arrow" />
+          </Link>
         </div>
 
-        {/* Right Column: 3 Event Cards */}
-        <div className="workshops-cards-grid">
-          {workshopEvents.map((event, i) => {
-            const Icon = event.icon;
+        {/* Research lab cards */}
+        <div className="workshops-cards-grid" id="research-labs-grid">
+          {visibleLabs.map((lab, i) => {
+            const Icon = lab.icon;
             return (
               <div
-                key={event.title}
+                key={lab.name}
                 className="workshop-event-card reveal"
                 style={{
                   "--d": `${i * 0.12}s`,
-                  background: event.cardBg,
-                  borderColor: event.borderColor,
+                  background: lab.cardBg,
+                  borderColor: lab.borderColor,
                 }}
               >
                 <div className="event-card-top">
                   <span
                     className="event-badge"
-                    style={{ background: event.badgeBg, color: event.badgeColor }}
+                    style={{ background: lab.badgeBg, color: lab.color }}
                   >
-                    {event.badge}
+                    Research Lab
                   </span>
 
-                  {/* Visual theme icon / graphic */}
                   <div
                     className="event-graphic-box"
-                    style={{ background: event.badgeBg, color: event.badgeColor }}
+                    style={{ background: lab.badgeBg, color: lab.color }}
                   >
                     <Icon />
                   </div>
                 </div>
 
                 <div className="event-card-body">
-                  <h3 className="event-card-title">{event.title}</h3>
-                  <div className="event-card-date">
-                    <FiCalendar className="event-cal-icon" />
-                    <span>{event.date}</span>
-                  </div>
+                  <h3 className="event-card-title">{lab.name}</h3>
+                  <p className="event-card-description">{lab.text}</p>
                 </div>
 
                 <div className="event-card-footer">
-                  <a
-                    href="#contact"
+                  <Link
+                    to="/login"
                     className="event-register-link"
-                    style={{ color: event.linkColor }}
+                    style={{ color: lab.color }}
                   >
-                    {event.linkText} <FiArrowRight className="event-link-arrow" />
-                  </a>
+                    Register <FiArrowRight className="event-link-arrow" />
+                  </Link>
                 </div>
               </div>
             );
           })}
+          {researchLabs.length > 3 && (
+            <button
+              type="button"
+              className="btn btn-view-events labs-show-more"
+              aria-expanded={showAllLabs}
+              aria-controls="research-labs-grid"
+              onClick={() => setShowAllLabs((showing) => !showing)}
+            >
+              {showAllLabs ? "Show Less" : "Show More"}{" "}
+              <FiArrowRight className="btn-events-arrow" />
+            </button>
+          )}
         </div>
       </div>
     </section>

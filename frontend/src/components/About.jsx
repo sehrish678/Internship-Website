@@ -1,5 +1,5 @@
 import { FiCheck } from "react-icons/fi";
-import uetImg from "../assets/uet.jpeg";
+import uetImg from "../assets/uet.jpg";
 import "./About.css";
 
 const missionPoints = [

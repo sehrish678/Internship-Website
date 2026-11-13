@@ -1,4 +1,4 @@
-import uetBuilding from "../assets/uet.jpeg";
+import uetBuilding from "../assets/uet.jpg";
 import { director } from "../content";
 import "./Director.css";
 

@@ -1,9 +1,10 @@
 .nav-header {
-  position: sticky;
+  position: fixed !important;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  width: 100%;
+  z-index: 2147483647;
   /* Contrasting deep navy/indigo glass to pop against the dark hero */
   background: rgba(14, 18, 45, 0.94);
   backdrop-filter: blur(24px) saturate(180%);
@@ -13,6 +14,14 @@
     0 10px 30px rgba(0, 0, 0, 0.45),
     0 0 25px rgba(139, 92, 246, 0.15);
   transition: all 0.3s ease;
+}
+
+.home-page > main {
+  padding-top: 74px;
+}
+
+.home-page > main > section {
+  scroll-margin-top: 74px;
 }
 
 .nav-inner {

@@ -1,4 +1,5 @@
 import { FaGithub, FaLinkedinIn, FaYoutube, FaTwitter } from "react-icons/fa";
+import { FiArrowUpRight } from "react-icons/fi";
 import "./Footer.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
@@ -23,7 +24,7 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="spin-footer" id="contact">
+    <footer className="spin-footer" id="footer">
       {/* Ambient corner glows */}
       <div className="footer-glow-green" aria-hidden="true" />
       <div className="footer-glow-purple" aria-hidden="true" />
@@ -88,6 +89,9 @@ export default function Footer() {
                 </a>
               ))}
             </div>
+            <a href="#contact" className="footer-subscribe-btn">
+              Subscribe <FiArrowUpRight aria-hidden="true" />
+            </a>
           </div>
         </div>
 
