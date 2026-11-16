@@ -82,7 +82,7 @@ function computeStreak(tasks) {
 }
 
 /* ── Circular Progress Ring ── */
-function ProgressRing({ percentage = 85, label, color = "#5aa2fa" }) {
+function ProgressRing({ percentage = 85, label, color = "#a855f7" }) {
   const r = 32;
   const c = 2 * Math.PI * r;
   const offset = c - (Math.min(100, Math.max(0, percentage)) / 100) * c;
@@ -112,7 +112,7 @@ function ProgressRing({ percentage = 85, label, color = "#5aa2fa" }) {
 }
 
 /* ── Vertical Mini Sparkline Bars ── */
-function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#5aa2fa" }) {
+function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#a855f7" }) {
   return (
     <div className="vx-spark-bars" aria-hidden="true">
       {heights.map((h, i) => (
@@ -121,7 +121,7 @@ function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#5aa2fa" 
           className="vx-spark-bar"
           style={{
             height: `${h}%`,
-            background: `linear-gradient(180deg, ${color}, #0147a3)`,
+            background: `linear-gradient(180deg, ${color}, #6d28d9)`,
           }}
         />
       ))}
@@ -192,7 +192,7 @@ export default function StudentDashboard() {
   const hoursSeries = useMemo(() => hoursPerWeekSeries(tasks), [tasks]);
   const taskStatusSegments = useMemo(() => [
     { label: "Submitted", count: submitted.length, color: "#34d399" },
-    { label: "Open", count: openTasks.length - overdueTasks.length, color: "#ff8a1f" },
+    { label: "Open", count: openTasks.length - overdueTasks.length, color: "#a855f7" },
     { label: "Overdue", count: overdueTasks.length, color: "#ff4d6d" },
   ], [tasks]);
 
@@ -379,7 +379,7 @@ export default function StudentDashboard() {
                       <small>({tasks.length} total)</small>
                     </div>
                   </div>
-                  <SparkBars heights={[40, 60, 85, 70, 95, 80, 100]} color="#5aa2fa" />
+                  <SparkBars heights={[40, 60, 85, 70, 95, 80, 100]} color="#a855f7" />
                 </div>
 
                 <div className="vx-card vx-kpi-card">
@@ -391,7 +391,7 @@ export default function StudentDashboard() {
                       <small>Target: 25h</small>
                     </div>
                   </div>
-                  <SparkBars heights={[30, 50, 75, 65, 85, 90, 95]} color="#38bdf8" />
+                  <SparkBars heights={[30, 50, 75, 65, 85, 90, 95]} color="#c084fc" />
                 </div>
 
                 <div className="vx-card vx-kpi-card">
@@ -403,7 +403,7 @@ export default function StudentDashboard() {
                       <small>(Daily Logs)</small>
                     </div>
                   </div>
-                  <SparkBars heights={[45, 65, 70, 80, 85, 95, 100]} color="#60a5fa" />
+                  <SparkBars heights={[45, 65, 70, 80, 85, 95, 100]} color="#a855f7" />
                 </div>
               </div>
 
@@ -419,9 +419,9 @@ export default function StudentDashboard() {
                       </div>
                     </div>
                     <div className="vx-rings-row">
-                      <ProgressRing percentage={submissionRate || 85} label="Tasks Done" color="#5aa2fa" />
-                      <ProgressRing percentage={94} label="On-Time Rate" color="#38bdf8" />
-                      <ProgressRing percentage={88} label="Consistency" color="#60a5fa" />
+                      <ProgressRing percentage={submissionRate || 85} label="Tasks Done" color="#a855f7" />
+                      <ProgressRing percentage={94} label="On-Time Rate" color="#c084fc" />
+                      <ProgressRing percentage={88} label="Consistency" color="#a855f7" />
                     </div>
                   </div>
 
@@ -455,7 +455,7 @@ export default function StudentDashboard() {
                               <button
                                 type="button"
                                 className="vx-btn-approve"
-                                style={{ background: "rgba(90, 162, 250, 0.12)", color: "#5aa2fa", borderColor: "rgba(90, 162, 250, 0.4)" }}
+                                style={{ background: "rgba(168, 85, 247, 0.12)", color: "#a855f7", borderColor: "rgba(168, 85, 247, 0.4)" }}
                                 onClick={() => setDrawerTask(t)}
                               >
                                 View
@@ -710,7 +710,7 @@ export default function StudentDashboard() {
                 <div key={n.id} className={`sh-card sd2-notif ${n.read ? "read" : ""}`} onClick={() => !n.read && markRead(n.id)} style={{ cursor: n.read ? "default" : "pointer" }}>
                   <div className="sd2-notif-top">
                     <b>{n.title}</b>
-                    {!n.read && <span className="sd2-chip" style={{ background: "rgba(255,106,0,.15)", color: "#ff6a00", border: "1px solid rgba(255,106,0,.3)" }}>Unread</span>}
+                    {!n.read && <span className="sd2-chip" style={{ background: "rgba(168, 85, 247,.15)", color: "#a855f7", border: "1px solid rgba(168, 85, 247,.3)" }}>Unread</span>}
                   </div>
                   <p className="sd2-muted">{n.body}</p>
                   {n.kind === "absence" && (

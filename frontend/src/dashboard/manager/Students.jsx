@@ -40,7 +40,7 @@ export default function Students() {
       <div className="mg-controls">
         <div className="mg-chips" role="group" aria-label="Filter by status">
           {FILTERS.map(([key, label]) => (
-            <button key={key} className={`mg-chip ${status === key ? "on" : ""}`} style={{ "--c": STATUS_COLORS[key] || "#5aa2fa" }} onClick={() => setStatus(key)} aria-pressed={status === key}>
+            <button key={key} className={`mg-chip ${status === key ? "on" : ""}`} style={{ "--c": STATUS_COLORS[key] || "#a855f7" }} onClick={() => setStatus(key)} aria-pressed={status === key}>
               {label}<b>{count(key)}</b>
             </button>
           ))}

@@ -3,15 +3,15 @@
    Palette:
    - Deep Void Black:   #040404
    - Deep Space Navy:   #060B14 / #090e18
-   - Intense Cobalt:    #0147a3
-   - Electric Azure:    #5aa2fa
+   - Intense Cobalt:    #6d28d9
+   - Electric Azure:    #a855f7
    - Pure Crisp White:  #ffffff
    ========================================================================== */
 
 .md-page {
-  --cobalt: #0147a3;
-  --azure: #5aa2fa;
-  --cyan: #38bdf8;
+  --cobalt: #6d28d9;
+  --azure: #a855f7;
+  --cyan: #c084fc;
   --emerald: #34d399;
   --crimson: #ff4d6d;
   --coral: #f97316;
@@ -28,14 +28,14 @@
   border-radius: 20px;
   border: 1px solid transparent;
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(90, 162, 250, 0.16), transparent 58%),
-    radial-gradient(100% 90% at 100% 100%, rgba(1, 71, 163, 0.22), transparent 58%),
+    radial-gradient(120% 90% at 0% 0%, rgba(168, 85, 247, 0.16), transparent 58%),
+    radial-gradient(100% 90% at 100% 100%, rgba(109, 40, 217, 0.22), transparent 58%),
     linear-gradient(160deg, #090e18, #04060a) padding-box,
-    linear-gradient(135deg, rgba(90, 162, 250, 0.65), rgba(1, 71, 163, 0.5) 50%, rgba(255, 255, 255, 0.12)) border-box;
+    linear-gradient(135deg, rgba(168, 85, 247, 0.65), rgba(109, 40, 217, 0.5) 50%, rgba(255, 255, 255, 0.12)) border-box;
   box-shadow:
     0 24px 60px -25px rgba(0, 0, 0, 0.9),
-    0 0 35px -10px rgba(1, 71, 163, 0.3),
-    0 0 30px -10px rgba(90, 162, 250, 0.2);
+    0 0 35px -10px rgba(109, 40, 217, 0.3),
+    0 0 30px -10px rgba(168, 85, 247, 0.2);
   backdrop-filter: blur(14px);
   transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
   min-width: 0;
@@ -46,9 +46,9 @@
   transform: translateY(-3px);
   box-shadow:
     0 30px 70px -25px rgba(0, 0, 0, 0.95),
-    0 0 45px -5px rgba(1, 71, 163, 0.45),
-    0 0 40px -5px rgba(90, 162, 250, 0.35);
-  border-color: rgba(90, 162, 250, 0.8);
+    0 0 45px -5px rgba(109, 40, 217, 0.45),
+    0 0 40px -5px rgba(168, 85, 247, 0.35);
+  border-color: rgba(168, 85, 247, 0.8);
 }
 
 /* Light sweep across card on hover */
@@ -57,7 +57,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(110deg, transparent 35%, rgba(90, 162, 250, 0.09) 50%, transparent 65%);
+  background: linear-gradient(110deg, transparent 35%, rgba(168, 85, 247, 0.09) 50%, transparent 65%);
   transform: translateX(-120%);
   transition: transform 0.8s ease;
 }
@@ -98,7 +98,7 @@
   color: #ffffff;
   margin: 10px 0 6px;
   line-height: 1.1;
-  text-shadow: 0 0 20px rgba(90, 162, 250, 0.3);
+  text-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
 }
 
 .md-stat small,
@@ -114,8 +114,8 @@
 }
 
 .md-stat .md-violet {
-  color: #5aa2fa !important;
-  text-shadow: 0 0 16px rgba(90, 162, 250, 0.4) !important;
+  color: #a855f7 !important;
+  text-shadow: 0 0 16px rgba(168, 85, 247, 0.4) !important;
 }
 
 .md-green {
@@ -124,7 +124,7 @@
 }
 
 .md-orange {
-  color: #5aa2fa !important;
+  color: #a855f7 !important;
 }
 
 /* ===== Section Grids & Layouts ===== */
@@ -175,7 +175,7 @@
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #5aa2fa;
+  color: #a855f7;
 }
 
 .md-head label {
@@ -192,7 +192,7 @@
 .mg-select {
   min-width: 160px;
   padding: 8px 12px;
-  border: 1px solid rgba(90, 162, 250, 0.25);
+  border: 1px solid rgba(168, 85, 247, 0.25);
   border-radius: 10px;
   background: #090e18;
   color: #ffffff;
@@ -205,8 +205,8 @@
 
 .md-head select:focus,
 .mg-select:focus {
-  border-color: #5aa2fa;
-  box-shadow: 0 0 0 3px rgba(90, 162, 250, 0.25);
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25);
 }
 
 /* ===== Charts & Visuals ===== */
@@ -225,7 +225,7 @@
 }
 
 .md-grid-line {
-  stroke: rgba(90, 162, 250, 0.1);
+  stroke: rgba(168, 85, 247, 0.1);
   stroke-width: 1;
 }
 
@@ -247,7 +247,7 @@
 }
 
 .md-bar-group:focus-visible {
-  filter: drop-shadow(0 0 8px #5aa2fa);
+  filter: drop-shadow(0 0 8px #a855f7);
 }
 
 .md-bar {
@@ -262,7 +262,7 @@
 }
 
 .md-bar-group.active .md-bar {
-  filter: brightness(1.25) drop-shadow(0 0 8px rgba(90, 162, 250, 0.5));
+  filter: brightness(1.25) drop-shadow(0 0 8px rgba(168, 85, 247, 0.5));
 }
 
 .md-legend {
@@ -293,7 +293,7 @@
 .md-table-scroll {
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid rgba(90, 162, 250, 0.15);
+  border: 1px solid rgba(168, 85, 247, 0.15);
   border-radius: 12px;
   background: rgba(4, 6, 10, 0.6);
   backdrop-filter: blur(8px);
@@ -309,19 +309,19 @@
 
 .md-table th {
   padding: 12px 16px;
-  background: rgba(90, 162, 250, 0.06);
+  background: rgba(168, 85, 247, 0.06);
   color: #94A3B8;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
-  border-bottom: 1px solid rgba(90, 162, 250, 0.15);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.15);
 }
 
 .md-table td {
   padding: 13px 16px;
-  border-top: 1px solid rgba(90, 162, 250, 0.08);
+  border-top: 1px solid rgba(168, 85, 247, 0.08);
   font-size: 13px;
   color: #E2E8F0;
   white-space: nowrap;
@@ -332,7 +332,7 @@
 }
 
 .md-table tbody tr:hover {
-  background: rgba(90, 162, 250, 0.05);
+  background: rgba(168, 85, 247, 0.05);
 }
 
 .md-table td:last-child,
@@ -345,10 +345,10 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border: 1px solid rgba(90, 162, 250, 0.35);
+  border: 1px solid rgba(168, 85, 247, 0.35);
   border-radius: 20px;
-  color: #5aa2fa;
-  background: rgba(90, 162, 250, 0.08);
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.08);
   text-transform: capitalize;
   font-size: 11px;
   font-weight: 600;
@@ -371,10 +371,10 @@
 }
 
 .md-status.pending {
-  border-color: rgba(90, 162, 250, 0.4);
-  color: #5aa2fa;
-  background: rgba(90, 162, 250, 0.1);
-  box-shadow: 0 0 12px rgba(90, 162, 250, 0.2);
+  border-color: rgba(168, 85, 247, 0.4);
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
 }
 
 .md-status.rejected {
@@ -385,7 +385,7 @@
 
 /* ===== Links & Buttons ===== */
 .md-link {
-  color: #5aa2fa;
+  color: #a855f7;
   text-decoration: none;
   font-weight: 500;
   transition: color 0.18s ease;
@@ -394,7 +394,7 @@
 .md-link:hover,
 .md-back-link:hover {
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(90, 162, 250, 0.6);
+  text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
   text-decoration: underline;
 }
 
@@ -403,7 +403,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
-  color: #5aa2fa;
+  color: #a855f7;
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
@@ -444,18 +444,18 @@
 }
 
 .md-small {
-  border-color: rgba(90, 162, 250, 0.4);
-  background: rgba(90, 162, 250, 0.1);
-  color: #5aa2fa;
+  border-color: rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.1);
+  color: #a855f7;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
 }
 
 .md-small:hover {
-  background: rgba(90, 162, 250, 0.22);
+  background: rgba(168, 85, 247, 0.22);
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(90, 162, 250, 0.4);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.4);
   transform: translateY(-1px);
 }
 
@@ -472,7 +472,7 @@
   gap: 12px;
   padding: 14px 6px;
   border: 0;
-  border-top: 1px solid rgba(90, 162, 250, 0.1);
+  border-top: 1px solid rgba(168, 85, 247, 0.1);
   background: transparent;
   color: #ffffff;
   text-align: left;
@@ -485,7 +485,7 @@
 }
 
 .md-notice:hover {
-  background: rgba(90, 162, 250, 0.06);
+  background: rgba(168, 85, 247, 0.06);
 }
 
 .md-notice.read {
@@ -496,8 +496,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #5aa2fa;
-  box-shadow: 0 0 8px #5aa2fa;
+  background: #a855f7;
+  box-shadow: 0 0 8px #a855f7;
 }
 
 .md-notice > i.blocked {
@@ -506,8 +506,8 @@
 }
 
 .md-notice > i.request-waiting {
-  background: #38bdf8;
-  box-shadow: 0 0 8px #38bdf8;
+  background: #c084fc;
+  box-shadow: 0 0 8px #c084fc;
 }
 
 .md-notice > span {
@@ -541,7 +541,7 @@
   align-items: center;
   gap: 14px;
   padding: 13px 4px;
-  border-top: 1px solid rgba(90, 162, 250, 0.1);
+  border-top: 1px solid rgba(168, 85, 247, 0.1);
   min-height: 56px;
 }
 
@@ -580,10 +580,10 @@
 }
 
 .md-empty svg {
-  color: #5aa2fa;
+  color: #a855f7;
   width: 28px;
   height: 28px;
-  filter: drop-shadow(0 0 10px rgba(90, 162, 250, 0.5));
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.5));
 }
 
 .md-empty b {
@@ -606,11 +606,11 @@
   bottom: 24px;
   z-index: 50;
   padding: 14px 20px;
-  border: 1px solid rgba(90, 162, 250, 0.4);
+  border: 1px solid rgba(168, 85, 247, 0.4);
   border-radius: 12px;
   background: rgba(9, 14, 24, 0.95);
   color: #ffffff;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(90, 162, 250, 0.3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(168, 85, 247, 0.3);
   backdrop-filter: blur(12px);
   font-size: 13px;
   font-weight: 500;
@@ -639,11 +639,11 @@
   width: min(440px, calc(100% - 32px));
   padding: 30px;
   border-radius: 20px;
-  border: 1px solid rgba(90, 162, 250, 0.4);
+  border: 1px solid rgba(168, 85, 247, 0.4);
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(90, 162, 250, 0.16), transparent 58%),
+    radial-gradient(120% 90% at 0% 0%, rgba(168, 85, 247, 0.16), transparent 58%),
     linear-gradient(160deg, #090e18, #04060a);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95), 0 0 40px rgba(1, 71, 163, 0.4);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95), 0 0 40px rgba(109, 40, 217, 0.4);
 }
 
 .md-close {
@@ -654,9 +654,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(90, 162, 250, 0.25);
+  border: 1px solid rgba(168, 85, 247, 0.25);
   border-radius: 50%;
-  background: rgba(90, 162, 250, 0.08);
+  background: rgba(168, 85, 247, 0.08);
   color: #ffffff;
   cursor: pointer;
   transition: all 0.2s;
@@ -668,9 +668,9 @@
   right: 18px;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(90, 162, 250, 0.25);
+  border: 1px solid rgba(168, 85, 247, 0.25);
   border-radius: 50%;
-  background: rgba(90, 162, 250, 0.08);
+  background: rgba(168, 85, 247, 0.08);
   color: #ffffff;
   font-size: 22px;
   line-height: 1;
@@ -692,11 +692,11 @@
 
 .mg-profile-button:hover b,
 .mg-profile-button:focus-visible b {
-  color: #5aa2fa;
+  color: #a855f7;
 }
 
 .md-close:hover {
-  background: rgba(90, 162, 250, 0.25);
+  background: rgba(168, 85, 247, 0.25);
   transform: rotate(90deg);
 }
 
@@ -733,13 +733,13 @@
 }
 
 .md-secondary {
-  border-color: rgba(90, 162, 250, 0.25) !important;
-  background: rgba(90, 162, 250, 0.06);
+  border-color: rgba(168, 85, 247, 0.25) !important;
+  background: rgba(168, 85, 247, 0.06);
   color: #E2E8F0;
 }
 
 .md-secondary:hover {
-  background: rgba(90, 162, 250, 0.15);
+  background: rgba(168, 85, 247, 0.15);
   color: #ffffff;
 }
 
@@ -755,13 +755,13 @@
 }
 
 .md-primary {
-  background: linear-gradient(135deg, #0147a3, #5aa2fa);
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(90, 162, 250, 0.4);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
 }
 
 .md-primary:hover {
-  box-shadow: 0 0 24px rgba(90, 162, 250, 0.6);
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.6);
   filter: brightness(1.15);
 }
 
@@ -802,7 +802,7 @@
 .md-compliance > div {
   height: 8px;
   border-radius: 99px;
-  background: rgba(90, 162, 250, 0.12);
+  background: rgba(168, 85, 247, 0.12);
   overflow: hidden;
 }
 
@@ -811,14 +811,14 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #0147a3, #5aa2fa);
-  box-shadow: 0 0 10px rgba(90, 162, 250, 0.5);
+  background: linear-gradient(90deg, #6d28d9, #a855f7);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
 }
 
 .md-mini-row i.enrolled { background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.5); }
 .md-mini-row i.rejected { background: #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.5); }
 .md-mini-row i.blocked  { background: #ff4d6d; box-shadow: 0 0 10px rgba(255, 77, 109, 0.5); }
-.md-mini-row i.pending  { background: #5aa2fa; box-shadow: 0 0 10px rgba(90, 162, 250, 0.5); }
+.md-mini-row i.pending  { background: #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.5); }
 
 .md-mini-row b,
 .md-compliance b {
@@ -833,7 +833,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(90, 162, 250, 0.1);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
   font-size: 12px;
   color: #E2E8F0;
 }
@@ -847,7 +847,7 @@
   grid-template-columns: 1fr auto auto;
   gap: 14px;
   padding: 11px 0;
-  border-top: 1px solid rgba(90, 162, 250, 0.1);
+  border-top: 1px solid rgba(168, 85, 247, 0.1);
   font-size: 12px;
 }
 

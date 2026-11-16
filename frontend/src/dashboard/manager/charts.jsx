@@ -61,8 +61,8 @@ export function TrendChart({ labels, series }) {
         <svg viewBox={`0 0 ${W} ${H}`} className="im-svg" aria-hidden="true">
           <defs>
             <linearGradient id={`${uid}b`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff6a00" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#ff6a00" stopOpacity="0" />
+              <stop offset="0%" stopColor="#a855f7" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
             </linearGradient>
           </defs>
 

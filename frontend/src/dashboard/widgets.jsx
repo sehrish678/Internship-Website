@@ -43,7 +43,7 @@ export function GoalRing({ done, total }) {
       <svg viewBox="0 0 80 80" width="120" height="120">
         <defs>
           <linearGradient id={uid} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#6366f1" /><stop offset="100%" stopColor="#06b6d4" />
+            <stop offset="0%" stopColor="#8b5cf6" /><stop offset="100%" stopColor="#22c55e" />
           </linearGradient>
         </defs>
         <circle cx="40" cy="40" r="34" fill="none" stroke="#e6e9fb" strokeWidth="9" />
@@ -86,7 +86,7 @@ export function ActivityList({ items }) {
 }
 
 // Column chart made of divs: each bar's height is a % of the biggest value
-export function BarChart({ data, color = "#6366f1" }) {
+export function BarChart({ data, color = "#8b5cf6" }) {
   const max = Math.max(...data.map((d) => d.value), 1);
   return (
     <div className="dw-bars">

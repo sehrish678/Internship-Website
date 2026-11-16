@@ -86,13 +86,13 @@ export default function AdminDashboard() {
       icon: FiUsers,
       label: "Students",
       value: count("student"),
-      color: "#4f46e5",
+      color: "#7c3aed",
     },
     {
       icon: FiUserCheck,
       label: "Instructors",
       value: count("instructor"),
-      color: "#06b6d4",
+      color: "#22c55e",
     },
     {
       icon: FiUsers,

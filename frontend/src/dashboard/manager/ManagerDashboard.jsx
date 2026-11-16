@@ -8,7 +8,7 @@ import { DOMAINS } from "../../data/db";
 import useInView from "../../hooks/useInView";
 import "./manager.css";
 
-const statusColors={enrolled:"#22d3ee",rejected:"#ffb020",blocked:"#ff4d6d"};
+const statusColors={enrolled:"#4ade80",rejected:"#ffb020",blocked:"#ff4d6d"};
 function StatusChart({data}) {
   const [active,setActive]=useState(null);
   const [ref,seen]=useInView(.12);

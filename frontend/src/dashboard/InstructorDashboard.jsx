@@ -171,17 +171,17 @@ function StackedAreaChart({ studentsCount = 0 }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="id-area-svg" role="img" aria-label="Course activity charts">
         <defs>
           <linearGradient id="area-tier-1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0147a3" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#002152" stopOpacity="0.85" />
+            <stop offset="0%" stopColor="#6d28d9" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#1a0b22" stopOpacity="0.85" />
           </linearGradient>
           <linearGradient id="area-tier-2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e70e8" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#0147a3" stopOpacity="0.75" />
+            <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#6d28d9" stopOpacity="0.75" />
           </linearGradient>
           <linearGradient id="area-tier-3" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5aa2fa" stopOpacity="0.85" />
-            <stop offset="60%" stopColor="#2563eb" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#0147a3" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="#a855f7" stopOpacity="0.85" />
+            <stop offset="60%" stopColor="#7c3aed" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#6d28d9" stopOpacity="0.25" />
           </linearGradient>
         </defs>
 
@@ -202,8 +202,8 @@ function StackedAreaChart({ studentsCount = 0 }) {
         <path d={area1} fill="url(#area-tier-1)" />
 
         <path d={line3} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
-        <path d={line2} fill="none" stroke="#5aa2fa" strokeWidth="2" strokeLinecap="round" />
-        <path d={line1} fill="none" stroke="#0147a3" strokeWidth="2" strokeLinecap="round" />
+        <path d={line2} fill="none" stroke="#a855f7" strokeWidth="2" strokeLinecap="round" />
+        <path d={line1} fill="none" stroke="#6d28d9" strokeWidth="2" strokeLinecap="round" />
 
         {months.map((m, i) => (
           <text key={m} x={getX(i)} y={H - 10} textAnchor="middle" className="id-axis-text">
@@ -225,7 +225,7 @@ function StackedAreaChart({ studentsCount = 0 }) {
               cy={pts3[hoverIndex][1]}
               r="4.5"
               fill="#fff"
-              stroke="#5aa2fa"
+              stroke="#a855f7"
               strokeWidth="2.5"
               className="id-area-dot"
             />
@@ -234,7 +234,7 @@ function StackedAreaChart({ studentsCount = 0 }) {
               cy={pts2[hoverIndex][1]}
               r="4.5"
               fill="#fff"
-              stroke="#1e70e8"
+              stroke="#8b5cf6"
               strokeWidth="2.5"
               className="id-area-dot"
             />
@@ -243,7 +243,7 @@ function StackedAreaChart({ studentsCount = 0 }) {
               cy={pts1[hoverIndex][1]}
               r="4.5"
               fill="#fff"
-              stroke="#0147a3"
+              stroke="#6d28d9"
               strokeWidth="2.5"
               className="id-area-dot"
             />
@@ -261,13 +261,13 @@ function StackedAreaChart({ studentsCount = 0 }) {
         >
           <b>{activeItem.month} Metrics</b>
           <span>
-            <i style={{ background: "#5aa2fa" }} /> Tier 3 Activity: {activeItem.v3}
+            <i style={{ background: "#a855f7" }} /> Tier 3 Activity: {activeItem.v3}
           </span>
           <span>
-            <i style={{ background: "#1e70e8" }} /> Submissions: {activeItem.v2}
+            <i style={{ background: "#8b5cf6" }} /> Submissions: {activeItem.v2}
           </span>
           <span>
-            <i style={{ background: "#0147a3" }} /> Core Learners: {activeItem.v1}
+            <i style={{ background: "#6d28d9" }} /> Core Learners: {activeItem.v1}
           </span>
         </div>
       )}
@@ -283,10 +283,10 @@ function RefDonut({ students, counts }) {
   const [chartRef, chartSeen] = useInView(0.18);
 
   const colors = {
-    Enrolled: "#5aa2fa",
-    Pending: "#38bdf8",
-    Rejected: "#0147a3",
-    Blocked: "#6366f1",
+    Enrolled: "#a855f7",
+    Pending: "#c084fc",
+    Rejected: "#6d28d9",
+    Blocked: "#8b5cf6",
   };
 
   const items = [
@@ -639,8 +639,8 @@ function CombinedTableAndLineGraph({ tasks, onSelectTask, onNavigate }) {
           <svg viewBox={`0 0 ${W} ${H}`} className="id-line-svg" role="img" aria-label="Dual line comparison graph">
             <defs>
               <linearGradient id="line-blue-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#5aa2fa" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#0147a3" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#6d28d9" stopOpacity="0.0" />
               </linearGradient>
             </defs>
 
@@ -658,7 +658,7 @@ function CombinedTableAndLineGraph({ tasks, onSelectTask, onNavigate }) {
 
             <path d={azureArea} fill="url(#line-blue-area)" />
             <path d={cobaltLine} fill="none" stroke="#ffffff" strokeWidth="2.2" strokeOpacity="0.85" strokeLinecap="round" />
-            <path d={azureLine} fill="none" stroke="#5aa2fa" strokeWidth="2.8" strokeLinecap="round" />
+            <path d={azureLine} fill="none" stroke="#a855f7" strokeWidth="2.8" strokeLinecap="round" />
 
             {months.map((m, i) => (
               <text key={m} x={getX(i)} y={H - 8} textAnchor="middle" className="id-axis-text">
@@ -680,7 +680,7 @@ function CombinedTableAndLineGraph({ tasks, onSelectTask, onNavigate }) {
                   cy={ptsCobalt[hoverIndex][1]}
                   r="4.5"
                   fill="#fff"
-                  stroke="#0147a3"
+                  stroke="#6d28d9"
                   strokeWidth="2.5"
                 />
                 <circle
@@ -688,7 +688,7 @@ function CombinedTableAndLineGraph({ tasks, onSelectTask, onNavigate }) {
                   cy={ptsAzure[hoverIndex][1]}
                   r="4.5"
                   fill="#fff"
-                  stroke="#5aa2fa"
+                  stroke="#a855f7"
                   strokeWidth="2.5"
                 />
               </g>

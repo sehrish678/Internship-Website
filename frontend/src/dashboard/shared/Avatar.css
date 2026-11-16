@@ -9,8 +9,8 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1.5px solid rgba(90, 162, 250, 0.45);
-  box-shadow: 0 0 14px rgba(90, 162, 250, 0.35);
+  border: 1.5px solid rgba(168, 85, 247, 0.45);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
   background: #090e18;
 }
 
@@ -50,7 +50,7 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #0147a3, #5aa2fa);
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
   color: #ffffff;
   font-weight: 700;
   text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);

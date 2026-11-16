@@ -6,7 +6,7 @@ import "./KpiVisuals.css";
 import "./manager-pages.css";
 
 /* ── Circular Progress Ring ── */
-function ProgressRing({ percentage = 85, label, color = "#5aa2fa" }) {
+function ProgressRing({ percentage = 85, label, color = "#a855f7" }) {
   const r = 32;
   const c = 2 * Math.PI * r;
   const offset = c - (Math.min(100, Math.max(0, percentage)) / 100) * c;
@@ -36,7 +36,7 @@ function ProgressRing({ percentage = 85, label, color = "#5aa2fa" }) {
 }
 
 /* ── Vertical Mini Sparkline Bars ── */
-function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#5aa2fa" }) {
+function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#a855f7" }) {
   return (
     <div className="vx-spark-bars" aria-hidden="true">
       {heights.map((h, i) => (
@@ -45,7 +45,7 @@ function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#5aa2fa" 
           className="vx-spark-bar"
           style={{
             height: `${h}%`,
-            background: `linear-gradient(180deg, ${color}, #0147a3)`,
+            background: `linear-gradient(180deg, ${color}, #6d28d9)`,
           }}
         />
       ))}
@@ -104,7 +104,7 @@ export default function Overview() {
               <small>({instructors.length} total)</small>
             </div>
           </div>
-          <SparkBars heights={[40, 65, 85, 60, 95, 75, 100]} color="#5aa2fa" />
+          <SparkBars heights={[40, 65, 85, 60, 95, 75, 100]} color="#a855f7" />
         </div>
 
         {/* KPI 2: Total Students */}
@@ -117,7 +117,7 @@ export default function Overview() {
               <small>({totalStudents} total)</small>
             </div>
           </div>
-          <SparkBars heights={[35, 55, 75, 70, 85, 90, 98]} color="#38bdf8" />
+          <SparkBars heights={[35, 55, 75, 70, 85, 90, 98]} color="#c084fc" />
         </div>
 
         {/* KPI 3: Applications Waiting */}
@@ -130,7 +130,7 @@ export default function Overview() {
               <small>(24h SLA)</small>
             </div>
           </div>
-          <SparkBars heights={[25, 45, 60, 50, 70, 85, 65]} color="#60a5fa" />
+          <SparkBars heights={[25, 45, 60, 50, 70, 85, 65]} color="#a855f7" />
         </div>
       </div>
 
@@ -147,9 +147,9 @@ export default function Overview() {
               </div>
             </div>
             <div className="vx-rings-row">
-              <ProgressRing percentage={enrollmentRate} label="Enrollment" color="#5aa2fa" />
-              <ProgressRing percentage={onTimeRate} label="On-Time Tasks" color="#38bdf8" />
-              <ProgressRing percentage={responseRate} label="Faculty SLA" color="#60a5fa" />
+              <ProgressRing percentage={enrollmentRate} label="Enrollment" color="#a855f7" />
+              <ProgressRing percentage={onTimeRate} label="On-Time Tasks" color="#c084fc" />
+              <ProgressRing percentage={responseRate} label="Faculty SLA" color="#a855f7" />
             </div>
           </div>
 

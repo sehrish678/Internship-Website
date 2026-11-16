@@ -1,7 +1,7 @@
 const COLORS = {
   active: "#34d399",
   enrolled: "#34d399",
-  pending: "#5aa2fa",
+  pending: "#a855f7",
   rejected: "#f97316",
   blocked: "#ff4d6d",
 };
@@ -18,7 +18,7 @@ export function PeopleStrip({ items }) {
         <span
           key={`${person.name}-${index}`}
           className="kv-dot"
-          style={{ "--c": COLORS[person.status] || "#5aa2fa", "--i": index }}
+          style={{ "--c": COLORS[person.status] || "#a855f7", "--i": index }}
           title={`${person.name} · ${person.status}`}
         >
           {initials(person.name)}
