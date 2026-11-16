@@ -85,6 +85,9 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
     return 0;
   };
 
+  const displayName = user?.name || (user?.role === "manager" ? "Daniel Lewis" : user?.role === "instructor" ? "Dr. Usman Ghani" : "Employee");
+  const displayHandle = user?.role === "manager" ? "@danellew02" : user?.role === "instructor" ? "@instructor" : "AI Lab · Team A";
+
   return (
     <div className={`dl dl-${user?.role || "user"}`}>
       <aside className={`dl-side ${menu ? "open" : ""}`}>
@@ -118,6 +121,16 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
             );
           })}
         </nav>
+
+        {/* User Card at bottom of sidebar (Matching Image 1 & Image 2) */}
+        <div className="dl-sidebar-user">
+          <div className="dl-sidebar-avatar">{initials}<span className="dl-sidebar-online-dot" /></div>
+          <div className="dl-sidebar-user-info">
+            <b>{displayName}</b>
+            <small>{displayHandle}</small>
+          </div>
+        </div>
+
         <button className="dl-out" onClick={out}><FiLogOut /> Log out</button>
       </aside>
 

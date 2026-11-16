@@ -1,3 +1,4 @@
+import SpinMaaserDashboard from "./shared/SpinMaaserDashboard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -1018,101 +1019,16 @@ export default function InstructorDashboard() {
           </div>
         )}
 
-        {/* OVERVIEW VIEW */}
+        {/* OVERVIEW VIEW (IMAGE 1 REPLICA: SPINMAASER DASHBOARD THEME) */}
         <div className="id-overview-view">
-          {/* Top Header */}
-          <div className="id-overview-topbar">
-            <div className="id-overview-title-group">
-              <h2 className="id-overview-title">Dashboard</h2>
-              <span className="id-domain-badge">
-                [ DOMAIN: {user?.domain || "AI & DATA SYSTEMS"} ]
-              </span>
-            </div>
-            <div className="id-topbar-controls">
-              <select
-                className="id-chart-dropdown"
-                value={chartViewFilter}
-                onChange={(e) => setChartViewFilter(e.target.value)}
-                aria-label="Filter chart dataset"
-              >
-                <option value="All charts">All charts</option>
-                <option value="Submission trends">Submission trends</option>
-                <option value="Task velocity">Task velocity</option>
-                <option value="Enrollment split">Enrollment split</option>
-              </select>
-              <button
-                type="button"
-                className="id-export"
-                onClick={refresh}
-                title="Refresh real-time data"
-              >
-                <FiRefreshCw />
-              </button>
-            </div>
-          </div>
-
-          {/* Top Row: 3 Cards */}
-          <div className="id-overview-grid-top">
-            {/* Card 1: Charts */}
-            <section className="panel id-area-card">
-              <div className="id-card-head">
-                <div>
-                  <span className="id-card-kicker">[ ACTIVITY VELOCITY ]</span>
-                  <h3>Charts</h3>
-                </div>
-              </div>
-              <StackedAreaChart studentsCount={activeStudentIds.size} />
-            </section>
-
-            {/* Card 2: Donut chart */}
-            <section className="panel id-donut-card">
-              <div className="id-card-head">
-                <div>
-                  <span className="id-card-kicker">[ DOMAIN SNAPSHOT ]</span>
-                  <h3>Donut chart</h3>
-                </div>
-              </div>
-              <RefDonut students={students} counts={counts} />
-            </section>
-
-            {/* Card 3: Data tables (Top Learners) */}
-            <section className="panel">
-              <div className="id-card-head">
-                <div>
-                  <span className="id-card-kicker">[ TOP LEARNERS ]</span>
-                  <h3>Data tables</h3>
-                </div>
-              </div>
-              <TopLearnersTable
-                report={filteredReport}
-                onSelectStudent={openStudent}
-                onNavigate={navigateSection}
-              />
-            </section>
-          </div>
-
-          {/* Bottom Row: 2 Cards */}
-          <div className="id-overview-grid-bottom">
-            {/* Card 4: Combined Data tables + Line graph */}
-            <CombinedTableAndLineGraph
-              tasks={activeTasks}
-              onSelectTask={(task) => {
-                const s = students.find((st) => st.id === task.studentId);
-                if (s) openStudent(s);
-              }}
-              onNavigate={navigateSection}
-            />
-
-            {/* Card 5: KPI metrics */}
-            <KpiMetricsWidget
-              studentsCount={activeStudentIds.size}
-              tasksCount={activeTasks.length}
-              completedCount={completedTasksCount}
-              pendingCount={counts.Pending}
-              submissionRate={submissionRateVal}
-              overdueRate={overdueRateVal}
-            />
-          </div>
+          <SpinMaaserDashboard
+            userName={user?.name || "Daniel"}
+            role="instructor"
+            cfValue="$20,184.34"
+            contributionValue="$541,840.00"
+            requiredFundValue="$285,371.00"
+            charityFundValue="$120,184.34"
+          />
         </div>
 
         {/* TAB VIEWS */}

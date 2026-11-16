@@ -8,6 +8,41 @@
    - Pure Crisp White:  #ffffff
    ========================================================================== */
 
+.dl-manager {
+  --manager-canvas: #f3f6fb;
+  --manager-surface: #ffffff;
+  --manager-ink: #172033;
+  --manager-muted: #64748b;
+  --manager-accent: #4f46e5;
+  color: var(--manager-ink);
+  background: var(--manager-canvas);
+}
+
+.dl-manager .dl-main {
+  background: var(--manager-canvas);
+}
+
+.dl-manager .dl-top {
+  background: var(--manager-canvas);
+}
+
+.dl-manager .dl-top h1,
+.dl-manager .dl-user b {
+  color: var(--manager-ink);
+}
+
+.dl-manager .dl-top p,
+.dl-manager .dl-role {
+  color: var(--manager-muted);
+}
+
+.dl-manager .dl-user {
+  color: var(--manager-ink);
+  background: var(--manager-surface);
+  border-color: #d7dfeb;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.06);
+}
+
 .md-page {
   --cobalt: #6d28d9;
   --azure: #a855f7;
@@ -17,8 +52,100 @@
   --coral: #f97316;
   max-width: 1400px;
   margin: 0 auto;
-  color: #ffffff;
+  color: #172033;
   font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Solid navy navigation with a visible divider and consistent states. */
+.dl-manager .dl-side {
+  background: #080d1a;
+  border-right: 1px solid #26334a;
+  box-shadow: 4px 0 18px rgba(8, 13, 26, 0.18);
+}
+
+.dl-manager .dl-brand { color: #f8fafc; text-shadow: none; }
+.dl-manager .dl-brand span { color: #22d3ee; }
+
+.dl-manager .dl-side nav a,
+.dl-manager .dl-side nav button {
+  border-radius: 8px;
+  transition: none;
+}
+
+.dl-manager .dl-side nav a:hover,
+.dl-manager .dl-side nav button:hover,
+.dl-manager .dl-side nav a.active,
+.dl-manager .dl-side nav button.active {
+  color: #ffffff !important;
+  background: #19304e !important;
+  border: 1px solid #294666;
+  border-radius: 8px !important;
+  box-shadow: none;
+  transform: none;
+}
+
+.dl-manager .dl-side nav a:hover svg,
+.dl-manager .dl-side nav button:hover svg,
+.dl-manager .dl-side nav a.active svg,
+.dl-manager .dl-side nav button.active svg {
+  color: #67e8f9 !important;
+  filter: none;
+}
+
+.dl-manager .dl-sidebar-user {
+  background: #101a2d;
+  border-color: #26334a;
+}
+
+.dl-manager .dl-sidebar-user-info b { color: #f8fafc; }
+.dl-manager .dl-sidebar-user-info small { color: #9aabc3; }
+.dl-manager .dl-sidebar-avatar {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: none;
+}
+.dl-manager .dl-sidebar-online-dot { border-color: #101a2d; }
+
+.dl-manager .dl-out {
+  background: #19304e;
+  border-color: #294666;
+  border-radius: 8px;
+  box-shadow: none;
+  transition: none;
+}
+
+.dl-manager .dl-out:hover,
+.dl-manager .dl-out:active {
+  background: #19304e;
+  border-color: #294666;
+  color: #ffffff;
+  box-shadow: none;
+  transform: none;
+}
+
+.dl-manager .dl-menu,
+.dl-manager .dl-bell {
+  color: #334155;
+  background: #ffffff;
+  border-color: #d7dfeb;
+}
+
+.dl-manager .md-page .panel,
+.dl-manager .md-page .md-stat {
+  color: #172033;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  box-shadow: 0 8px 24px rgba(23, 32, 51, 0.07);
+  backdrop-filter: none;
+}
+
+.dl-manager .md-page .panel::after {
+  display: none;
+}
+
+.dl-manager .md-page .panel:hover {
+  transform: none;
+  border-color: #c4d2e3;
+  box-shadow: 0 8px 24px rgba(23, 32, 51, 0.07);
 }
 
 /* ===== VOXA Electric Cobalt Glowing Cards & Panels ===== */

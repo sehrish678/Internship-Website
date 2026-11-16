@@ -12,24 +12,17 @@
   margin: 0 auto;
   padding: 16px 28px;
   border-radius: 9999px;
-  background: rgba(13, 15, 30, 0.88);
+  background: rgba(13, 15, 30, 0.92);
   backdrop-filter: blur(28px);
   border: 1px solid rgba(139, 92, 246, 0.28);
-  /* box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    0 0 30px rgba(139, 92, 246, 0.15); */
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-
-  outline:auto;
-    outline-color: rgba(139, 92, 246, 0.28);
-  outline-style:solid;
+  box-shadow: none !important;
+  outline: none;
+  transition: transform 0.3s ease;
 }
 
 .stats-capsule:hover {
   transform: translateY(-2px);
-  /* box-shadow:
-    0 30px 70px rgba(0, 0, 0, 0.55),
-    0 0 40px rgba(139, 92, 246, 0.25); */
+  box-shadow: none !important;
 }
 
 .stats-capsule-list {

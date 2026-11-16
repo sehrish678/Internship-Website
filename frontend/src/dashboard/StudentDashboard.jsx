@@ -1,3 +1,4 @@
+import SmartLabStudentDashboard from "./shared/SmartLabStudentDashboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FiActivity, FiBell, FiCalendar, FiCheckCircle, FiClock,
@@ -82,7 +83,7 @@ function computeStreak(tasks) {
 }
 
 /* ── Circular Progress Ring ── */
-function ProgressRing({ percentage = 85, label, color = "#a855f7" }) {
+function ProgressRing({ percentage = 85, label, color = "#5aa2fa" }) {
   const r = 32;
   const c = 2 * Math.PI * r;
   const offset = c - (Math.min(100, Math.max(0, percentage)) / 100) * c;
@@ -112,7 +113,7 @@ function ProgressRing({ percentage = 85, label, color = "#a855f7" }) {
 }
 
 /* ── Vertical Mini Sparkline Bars ── */
-function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#a855f7" }) {
+function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#5aa2fa" }) {
   return (
     <div className="vx-spark-bars" aria-hidden="true">
       {heights.map((h, i) => (
@@ -121,7 +122,7 @@ function SparkBars({ heights = [45, 60, 80, 55, 90, 70, 100], color = "#a855f7" 
           className="vx-spark-bar"
           style={{
             height: `${h}%`,
-            background: `linear-gradient(180deg, ${color}, #6d28d9)`,
+            background: `linear-gradient(180deg, ${color}, #0147a3)`,
           }}
         />
       ))}
@@ -192,7 +193,7 @@ export default function StudentDashboard() {
   const hoursSeries = useMemo(() => hoursPerWeekSeries(tasks), [tasks]);
   const taskStatusSegments = useMemo(() => [
     { label: "Submitted", count: submitted.length, color: "#34d399" },
-    { label: "Open", count: openTasks.length - overdueTasks.length, color: "#a855f7" },
+    { label: "Open", count: openTasks.length - overdueTasks.length, color: "#ff8a1f" },
     { label: "Overdue", count: overdueTasks.length, color: "#ff4d6d" },
   ], [tasks]);
 
@@ -275,11 +276,11 @@ export default function StudentDashboard() {
 
   /* ── sidebar links ── */
   const links = [
-    { id: "dashboard", label: "Dashboard", icon: FiHome },
-    { id: "tasks", label: "My tasks", icon: FiCheckCircle },
-    { id: "updates", label: "Daily updates", icon: FiActivity },
-    { id: "leave", label: "Leave", icon: FiCalendar },
-    { id: "messages", label: "Messages", icon: FiMessageCircle },
+    { id: "dashboard", label: "Overview", icon: FiHome },
+    { id: "tasks", label: "My Tasks", icon: FiCheckCircle },
+    { id: "updates", label: "Daily Updates", icon: FiActivity },
+    { id: "leave", label: "My Attendance", icon: FiCalendar },
+    { id: "messages", label: "Feedback", icon: FiMessageCircle },
     { id: "notifications", label: "Notifications", icon: FiBell },
   ];
 
@@ -360,159 +361,17 @@ export default function StudentDashboard() {
 
         {/* ═══════ DASHBOARD ═══════ */}
         <section className="sd2-section" id="sd2-dashboard">
-          {loading ? (
-            <div className="vx-kpi-row">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="vx-card"><Skeleton size="lg" count={3} /></div>
-              ))}
-            </div>
-          ) : (
-            <div className="vx-dashboard-shell">
-              {/* ── TOP ROW: 3 KPI Cards with Mini Sparkline Bars ── */}
-              <div className="vx-kpi-row">
-                <div className="vx-card vx-kpi-card">
-                  <div className="vx-kpi-info">
-                    <span className="vx-kpi-label">Tasks Submitted</span>
-                    <b className="vx-kpi-number">{submitted.length}</b>
-                    <div className="vx-kpi-pill">
-                      <span>↑ {submissionRate}% Done</span>
-                      <small>({tasks.length} total)</small>
-                    </div>
-                  </div>
-                  <SparkBars heights={[40, 60, 85, 70, 95, 80, 100]} color="#a855f7" />
-                </div>
-
-                <div className="vx-card vx-kpi-card">
-                  <div className="vx-kpi-info">
-                    <span className="vx-kpi-label">Hours Logged</span>
-                    <b className="vx-kpi-number">{hoursThisWeek.toFixed(1)}h</b>
-                    <div className="vx-kpi-pill">
-                      <span>↑ This Week</span>
-                      <small>Target: 25h</small>
-                    </div>
-                  </div>
-                  <SparkBars heights={[30, 50, 75, 65, 85, 90, 95]} color="#c084fc" />
-                </div>
-
-                <div className="vx-card vx-kpi-card">
-                  <div className="vx-kpi-info">
-                    <span className="vx-kpi-label">Active Streak</span>
-                    <b className="vx-kpi-number">{streak} d</b>
-                    <div className="vx-kpi-pill">
-                      <span>Consistent Learner</span>
-                      <small>(Daily Logs)</small>
-                    </div>
-                  </div>
-                  <SparkBars heights={[45, 65, 70, 80, 85, 95, 100]} color="#a855f7" />
-                </div>
-              </div>
-
-              {/* ── MAIN 3-COLUMN STRUCTURE (Matching Reference Layout) ── */}
-              <div className="vx-main-grid">
-                {/* ══ COLUMN 1: Progress Rings & Upcoming Deadlines ══ */}
-                <div className="vx-col-left">
-                  <div className="vx-card vx-rings-card">
-                    <div className="vx-card-head">
-                      <div>
-                        <span className="vx-kicker">[ ACADEMIC PROGRESS ]</span>
-                        <h3>Learning Velocity</h3>
-                      </div>
-                    </div>
-                    <div className="vx-rings-row">
-                      <ProgressRing percentage={submissionRate || 85} label="Tasks Done" color="#a855f7" />
-                      <ProgressRing percentage={94} label="On-Time Rate" color="#c084fc" />
-                      <ProgressRing percentage={88} label="Consistency" color="#a855f7" />
-                    </div>
-                  </div>
-
-                  <div className="vx-card vx-recent-card">
-                    <div className="vx-card-head">
-                      <div>
-                        <span className="vx-kicker">[ UPCOMING TASKS ]</span>
-                        <h3>Deadlines</h3>
-                      </div>
-                      <button type="button" className="vx-link-btn" onClick={() => setSection("tasks")}>
-                        View all <FiArrowUpRight />
-                      </button>
-                    </div>
-
-                    {upcoming.length === 0 ? (
-                      <div className="vx-empty-box">
-                        <FiCheckCircle />
-                        <b>All clear!</b>
-                        <small>No upcoming deadlines. Great job staying on top of coursework!</small>
-                      </div>
-                    ) : (
-                      <div className="vx-recent-list">
-                        {upcoming.slice(0, 5).map((t) => (
-                          <div key={t.id} className="vx-recent-row">
-                            <span className="sd2-chip open" style={{ flexShrink: 0 }}>{dateText(t.deadline)}</span>
-                            <div className="vx-recent-info">
-                              <b>{t.title}</b>
-                              <small>{fmtFull(t.deadline)}</small>
-                            </div>
-                            <div className="vx-recent-actions">
-                              <button
-                                type="button"
-                                className="vx-btn-approve"
-                                style={{ background: "rgba(168, 85, 247, 0.12)", color: "#a855f7", borderColor: "rgba(168, 85, 247, 0.4)" }}
-                                onClick={() => setDrawerTask(t)}
-                              >
-                                View
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* ══ COLUMN 2: Recent Activity & Feedback ══ */}
-                <div className="vx-col-right">
-                  <div className="vx-card vx-reviews-card">
-                    <div className="vx-card-head">
-                      <div>
-                        <span className="vx-kicker">[ DAILY LOGS ]</span>
-                        <h3>Recent Updates & Feedback</h3>
-                      </div>
-                      <button type="button" className="vx-link-btn" onClick={() => setSection("updates")}>
-                        + Log update
-                      </button>
-                    </div>
-
-                    {recentUpdates.length === 0 ? (
-                      <div className="vx-empty-box">
-                        <FiActivity />
-                        <b>No updates yet</b>
-                        <small>Log your daily progress to keep faculty updated on your accomplishments.</small>
-                      </div>
-                    ) : (
-                      <div className="vx-reviews-list">
-                        {recentUpdates.slice(0, 5).map((u, i) => (
-                          <div key={i} className="vx-review-item">
-                            <div className="vx-review-header">
-                              <Avatar name={user?.name || "Student"} size="sm" />
-                              <div className="vx-review-meta">
-                                <b className="vx-review-author">{u.taskTitle}</b>
-                                <span className="vx-review-domain">{u.hours} hours logged</span>
-                              </div>
-                            </div>
-                            <p className="vx-review-text">
-                              {u.work || "Completed module research and implementation tasks."}
-                            </p>
-                            <span className="vx-review-time">
-                              <FiClock /> {fmt(u.date)}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* IMAGE 2 REPLICA: SMARTLAB STUDENT DASHBOARD */}
+          <SmartLabStudentDashboard
+            studentName={user?.name || "Employee"}
+            teamName="Team A"
+            labName={user?.domain || "AI Lab"}
+            domain={user?.domain || "AI Lab · Team A"}
+            tasks={tasks}
+            onSubmitDailyUpdate={() => setSection("updates")}
+            onViewProjectPlan={() => setSection("tasks")}
+            onReportBlocker={() => setSection("messages")}
+          />
         </section>
 
         {/* ═══════ MY TASKS ═══════ */}
@@ -710,7 +569,7 @@ export default function StudentDashboard() {
                 <div key={n.id} className={`sh-card sd2-notif ${n.read ? "read" : ""}`} onClick={() => !n.read && markRead(n.id)} style={{ cursor: n.read ? "default" : "pointer" }}>
                   <div className="sd2-notif-top">
                     <b>{n.title}</b>
-                    {!n.read && <span className="sd2-chip" style={{ background: "rgba(168, 85, 247,.15)", color: "#a855f7", border: "1px solid rgba(168, 85, 247,.3)" }}>Unread</span>}
+                    {!n.read && <span className="sd2-chip" style={{ background: "rgba(255,106,0,.15)", color: "#ff6a00", border: "1px solid rgba(255,106,0,.3)" }}>Unread</span>}
                   </div>
                   <p className="sd2-muted">{n.body}</p>
                   {n.kind === "absence" && (

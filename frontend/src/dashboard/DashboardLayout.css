@@ -226,6 +226,14 @@
   padding-bottom: 14px;
 }
 
+.dl-manager .dl-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: 24px;
+  background: linear-gradient(180deg, #040b18 0%, rgba(4, 11, 24, 0.96) 78%, rgba(4, 11, 24, 0) 100%);
+}
+
 .dl-top::after {
   content: "";
   position: absolute;
@@ -443,4 +451,76 @@
   .dl-user > div {
     display: none;
   }
+}
+
+/* ── Sidebar User Card (Matching Image 1 & 2) ── */
+.dl-sidebar-user {
+  margin-top: auto;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.2s ease;
+}
+
+.dl-sidebar-user:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+.dl-sidebar-avatar {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%);
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(124, 58, 237, 0.4);
+}
+
+.dl-sidebar-user-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dl-sidebar-user-info b {
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.dl-sidebar-user-info small {
+  color: #94A3B8;
+  font-size: 11px;
+}
+
+.dl-out {
+  margin-top: 0;
+}
+
+.dl-sidebar-online-dot {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22C55E;
+  border: 1.5px solid #0D1126;
+  box-shadow: 0 0 6px #22C55E;
 }
