@@ -1,9 +1,8 @@
+import { STATUS_COLORS } from "./helpers";
+
 const COLORS = {
-  active: "#34d399",
-  enrolled: "#34d399",
-  pending: "#a855f7",
-  rejected: "#f97316",
-  blocked: "#ff4d6d",
+  active: STATUS_COLORS.enrolled,
+  ...STATUS_COLORS,
 };
 
 const initials = (name = "") =>

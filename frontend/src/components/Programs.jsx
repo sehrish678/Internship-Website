@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { subjects } from "../content";
@@ -19,31 +19,60 @@ const researchLabs = subjects.items.map((lab, index) => ({
 }));
 
 export default function Programs() {
-  const [showAllLabs, setShowAllLabs] = useState(false);
-  const visibleLabs = showAllLabs ? researchLabs : researchLabs.slice(0, 3);
+  const labsRef = useRef(null);
+  const [pageCount, setPageCount] = useState(1);
+  const [activePage, setActivePage] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (!showAllLabs) return undefined;
+    const labs = labsRef.current;
+    if (!labs) return undefined;
 
-    const newCards = document.querySelectorAll(
-      "#research-labs-grid .workshop-event-card.reveal:not(.in)",
-    );
-    if (!("IntersectionObserver" in window)) {
-      newCards.forEach((card) => card.classList.add("in"));
-      return undefined;
-    }
+    const updateCarousel = () => {
+      const maxScroll = labs.scrollWidth - labs.clientWidth;
+      const pages = Math.max(1, Math.ceil(labs.scrollWidth / labs.clientWidth));
+      setPageCount(pages);
+      setActivePage(maxScroll > 0 ? Math.round((labs.scrollLeft / maxScroll) * (pages - 1)) : 0);
+    };
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("in");
-        observer.unobserve(entry.target);
+    updateCarousel();
+    labs.addEventListener("scroll", updateCarousel, { passive: true });
+    const observer = new ResizeObserver(updateCarousel);
+    observer.observe(labs);
+    Array.from(labs.children).forEach((card) => observer.observe(card));
+
+    return () => {
+      labs.removeEventListener("scroll", updateCarousel);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pageCount <= 1 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const timer = window.setInterval(() => {
+      const labs = labsRef.current;
+      if (!labs) return;
+      const nextPage = (activePage + 1) % pageCount;
+      const maxScroll = labs.scrollWidth - labs.clientWidth;
+      labs.scrollTo({
+        left: pageCount > 1 ? (maxScroll * nextPage) / (pageCount - 1) : 0,
+        behavior: "smooth",
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+    }, 5000);
 
-    newCards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, [showAllLabs]);
+    return () => window.clearInterval(timer);
+  }, [activePage, pageCount, paused]);
+
+  const goToPage = (page) => {
+    const labs = labsRef.current;
+    if (!labs) return;
+    const maxScroll = labs.scrollWidth - labs.clientWidth;
+    labs.scrollTo({
+      left: pageCount > 1 ? (maxScroll * page) / (pageCount - 1) : 0,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <section className="workshops-section" id="programs">
@@ -74,63 +103,84 @@ export default function Programs() {
         </div>
 
         {/* Research lab cards */}
-        <div className="workshops-cards-grid" id="research-labs-grid">
-          {visibleLabs.map((lab, i) => {
-            const Icon = lab.icon;
-            return (
-              <div
-                key={lab.name}
-                className="workshop-event-card reveal"
-                style={{
-                  "--d": `${i * 0.12}s`,
-                  background: lab.cardBg,
-                  borderColor: lab.borderColor,
-                }}
-              >
-                <div className="event-card-top">
-                  <span
-                    className="event-badge"
-                    style={{ background: lab.badgeBg, color: lab.color }}
-                  >
-                    Research Lab
-                  </span>
+        <div
+          className="workshops-labs"
+          onPointerEnter={() => setPaused(true)}
+          onPointerLeave={(event) => setPaused(event.currentTarget.contains(document.activeElement))}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setPaused(event.currentTarget.matches(":hover"));
+            }
+          }}
+        >
+          <div
+            ref={labsRef}
+            className="workshops-cards-grid"
+            id="research-labs-grid"
+            role="region"
+            aria-label="Research labs. Scroll horizontally to explore all labs."
+            tabIndex={0}
+          >
+            {researchLabs.map((lab, i) => {
+              const Icon = lab.icon;
+              return (
+                <div
+                  key={lab.name}
+                  className="workshop-event-card reveal"
+                  style={{
+                    "--d": `${i * 0.12}s`,
+                    background: lab.cardBg,
+                    borderColor: lab.borderColor,
+                  }}
+                >
+                  <div className="event-card-top">
+                    <span
+                      className="event-badge"
+                      style={{ background: lab.badgeBg, color: lab.color }}
+                    >
+                      Research Lab
+                    </span>
 
-                  <div
-                    className="event-graphic-box"
-                    style={{ background: lab.badgeBg, color: lab.color }}
-                  >
-                    <Icon />
+                    <div
+                      className="event-graphic-box"
+                      style={{ background: lab.badgeBg, color: lab.color }}
+                    >
+                      <Icon />
+                    </div>
+                  </div>
+
+                  <div className="event-card-body">
+                    <h3 className="event-card-title">{lab.name}</h3>
+                    <p className="event-card-description">{lab.text}</p>
+                  </div>
+
+                  <div className="event-card-footer">
+                    <Link
+                      to="/login"
+                      className="event-register-link"
+                      style={{ color: lab.color }}
+                    >
+                      Register <FiArrowRight className="event-link-arrow" />
+                    </Link>
                   </div>
                 </div>
-
-                <div className="event-card-body">
-                  <h3 className="event-card-title">{lab.name}</h3>
-                  <p className="event-card-description">{lab.text}</p>
-                </div>
-
-                <div className="event-card-footer">
-                  <Link
-                    to="/login"
-                    className="event-register-link"
-                    style={{ color: lab.color }}
-                  >
-                    Register <FiArrowRight className="event-link-arrow" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-          {researchLabs.length > 3 && (
-            <button
-              type="button"
-              className="btn btn-view-events labs-show-more"
-              aria-expanded={showAllLabs}
-              aria-controls="research-labs-grid"
-              onClick={() => setShowAllLabs((showing) => !showing)}
-            >
-              {showAllLabs ? "Show Less" : "Show More"}{" "}
-              <FiArrowRight className="btn-events-arrow" />
-            </button>
+              );
+            })}
+          </div>
+          {pageCount > 1 && (
+            <div className="workshops-carousel-dots" role="group" aria-label="Research lab carousel pages">
+              {Array.from({ length: pageCount }, (_, page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={`workshops-carousel-dot${activePage === page ? " active" : ""}`}
+                  aria-label={`Show research labs page ${page + 1}`}
+                  aria-current={activePage === page ? "true" : undefined}
+                  onClick={() => goToPage(page)}
+                />
+              ))}
+            </div>
           )}
         </div>
       </div>

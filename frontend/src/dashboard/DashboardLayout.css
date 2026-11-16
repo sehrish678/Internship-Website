@@ -12,10 +12,10 @@
 .dl {
   --orange: #a855f7;
   --orange-soft: #c084fc;
-  --enrolled: #34d399;
-  --rejected: #ff4d6d;
-  --blocked: #ff4d6d;
-  --pending: #a855f7;
+  --enrolled: #9dc53a;
+  --rejected: #8a2ece;
+  --blocked: #464ed4;
+  --pending: #7338d0;
   display: grid;
   grid-template-columns: 254px minmax(0, 1fr);
   min-height: 100vh;

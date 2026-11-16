@@ -283,10 +283,10 @@ function RefDonut({ students, counts }) {
   const [chartRef, chartSeen] = useInView(0.18);
 
   const colors = {
-    Enrolled: "#a855f7",
-    Pending: "#c084fc",
-    Rejected: "#6d28d9",
-    Blocked: "#8b5cf6",
+    Enrolled: "#9dc53a",
+    Pending: "#7338d0",
+    Rejected: "#8a2ece",
+    Blocked: "#464ed4",
   };
 
   const items = [

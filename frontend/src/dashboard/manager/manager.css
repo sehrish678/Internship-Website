@@ -119,12 +119,16 @@
 }
 
 .md-green {
-  color: #34d399 !important;
-  text-shadow: 0 0 14px rgba(52, 211, 153, 0.3) !important;
+  color: #9dc53a !important;
+  text-shadow: 0 0 14px rgba(157, 197, 58, 0.3) !important;
 }
 
-.md-orange {
-  color: #a855f7 !important;
+.md-rejected {
+  color: #8a2ece !important;
+}
+
+.md-blocked {
+  color: #464ed4 !important;
 }
 
 /* ===== Section Grids & Layouts ===== */
@@ -357,30 +361,30 @@
 
 .md-status.active,
 .md-status.enrolled {
-  border-color: rgba(52, 211, 153, 0.4);
-  color: #34d399;
-  background: rgba(52, 211, 153, 0.1);
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
+  border-color: rgba(157, 197, 58, 0.4);
+  color: #9dc53a;
+  background: rgba(157, 197, 58, 0.1);
+  box-shadow: 0 0 12px rgba(157, 197, 58, 0.2);
 }
 
 .md-status.blocked {
-  border-color: rgba(255, 77, 109, 0.45);
-  color: #ff7188;
-  background: rgba(255, 77, 109, 0.1);
-  box-shadow: 0 0 12px rgba(255, 77, 109, 0.2);
+  border-color: rgba(70, 78, 212, 0.45);
+  color: #464ed4;
+  background: rgba(70, 78, 212, 0.1);
+  box-shadow: 0 0 12px rgba(70, 78, 212, 0.2);
 }
 
 .md-status.pending {
-  border-color: rgba(168, 85, 247, 0.4);
-  color: #a855f7;
-  background: rgba(168, 85, 247, 0.1);
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+  border-color: rgba(115, 56, 208, 0.4);
+  color: #7338d0;
+  background: rgba(115, 56, 208, 0.1);
+  box-shadow: 0 0 12px rgba(115, 56, 208, 0.2);
 }
 
 .md-status.rejected {
-  border-color: rgba(249, 115, 22, 0.4);
-  color: #fb923c;
-  background: rgba(249, 115, 22, 0.1);
+  border-color: rgba(138, 46, 206, 0.4);
+  color: #8a2ece;
+  background: rgba(138, 46, 206, 0.1);
 }
 
 /* ===== Links & Buttons ===== */
@@ -815,10 +819,10 @@
   box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
 }
 
-.md-mini-row i.enrolled { background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.5); }
-.md-mini-row i.rejected { background: #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.5); }
-.md-mini-row i.blocked  { background: #ff4d6d; box-shadow: 0 0 10px rgba(255, 77, 109, 0.5); }
-.md-mini-row i.pending  { background: #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.5); }
+.md-mini-row i.enrolled { background: #9dc53a; box-shadow: 0 0 10px rgba(157, 197, 58, 0.5); }
+.md-mini-row i.rejected { background: #8a2ece; box-shadow: 0 0 10px rgba(138, 46, 206, 0.5); }
+.md-mini-row i.blocked  { background: #464ed4; box-shadow: 0 0 10px rgba(70, 78, 212, 0.5); }
+.md-mini-row i.pending  { background: #7338d0; box-shadow: 0 0 10px rgba(115, 56, 208, 0.5); }
 
 .md-mini-row b,
 .md-compliance b {

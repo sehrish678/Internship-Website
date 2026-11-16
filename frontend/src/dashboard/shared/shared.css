@@ -102,20 +102,30 @@
 .sh-badge.active,
 .sh-badge.approved,
 .sh-badge.submitted {
-  background: rgba(52, 211, 153, 0.15);
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  color: #34d399;
+  background: rgba(157, 197, 58, 0.15);
+  border: 1px solid rgba(157, 197, 58, 0.45);
+  color: #9dc53a;
 }
 
 .sh-badge.pending,
 .sh-badge.open {
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  color: #a855f7;
+  background: rgba(115, 56, 208, 0.15);
+  border: 1px solid rgba(115, 56, 208, 0.45);
+  color: #7338d0;
 }
 
-.sh-badge.rejected,
-.sh-badge.blocked,
+.sh-badge.rejected {
+  background: rgba(138, 46, 206, 0.15);
+  border: 1px solid rgba(138, 46, 206, 0.45);
+  color: #8a2ece;
+}
+
+.sh-badge.blocked {
+  background: rgba(70, 78, 212, 0.15);
+  border: 1px solid rgba(70, 78, 212, 0.45);
+  color: #464ed4;
+}
+
 .sh-badge.overdue {
   background: rgba(255, 77, 109, 0.15);
   border: 1px solid rgba(255, 77, 109, 0.45);

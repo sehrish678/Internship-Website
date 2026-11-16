@@ -124,21 +124,70 @@
   transform: translateX(4px);
 }
 
-/* ----- Right column: 3 Cards Grid ----- */
-.workshops-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+.workshops-labs {
+  min-width: 0;
 }
 
-.labs-show-more {
-  grid-column: 1 / -1;
-  justify-self: center;
+/* ----- Horizontal research lab carousel ----- */
+.workshops-cards-grid {
+  display: flex;
+  min-width: 0;
+  gap: 14px;
+  padding: 8px 2px 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.workshops-cards-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.workshops-cards-grid:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.workshops-carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0 8px;
+}
+
+.workshops-carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d6d6d6;
   cursor: pointer;
-  font-family: inherit;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.workshops-carousel-dot.active {
+  width: 10px;
+  height: 10px;
+  background: #999;
+}
+
+.workshops-carousel-dot:hover {
+  transform: scale(1.15);
+}
+
+.workshops-carousel-dot:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 3px;
 }
 
 .workshop-event-card {
+  flex: 0 0 clamp(190px, 31%, 230px);
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   padding: 24px 20px;
@@ -250,14 +299,13 @@
     margin: 0 auto;
   }
   .workshops-cards-grid {
-    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
   }
 }
 
 @media (max-width: 768px) {
   .workshops-cards-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 620px;
+    width: min(100%, 620px);
     margin: 0 auto;
   }
 }
@@ -273,7 +321,18 @@
     font-size: 30px;
   }
   .workshops-cards-grid {
-    grid-template-columns: 1fr;
-    max-width: 420px;
+    width: 100%;
+  }
+  .workshop-event-card {
+    flex-basis: min(82%, 320px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshops-cards-grid {
+    scroll-behavior: auto;
+  }
+  .workshops-carousel-dot {
+    transition: none;
   }
 }
