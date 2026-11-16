@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiArrowLeft, FiMessageCircle, FiSearch, FiSend, FiZap } from "react-icons/fi";
 import * as db from "../../data/db";
 import Avatar, { getAvatarFor } from "./Avatar";
@@ -92,7 +92,7 @@ function Bubble({ msg, isSelf, onLeaveAction }) {
 }
 
 // ── Main MessagesPage ────────────────────────────────────────────────────────
-export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, preOpenUserName }) {
+export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, preOpenUserName, contacts = [] }) {
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(null); // otherId
@@ -199,9 +199,16 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
     }
   }, [messages, user.id]);
 
-  const activeThread = threads.find((t) => t.otherId === activeId) || (
-    activeId && preOpenUserId === activeId
-      ? { otherId: activeId, otherName: preOpenUserName || "Instructor", otherRole: "instructor", otherStatus: "active" }
+  const activeContact = contacts.find((contact) => contact.id === activeId);
+  const activeThread = threads.find((thread) => thread.otherId === activeId) || (
+    activeId
+      ? {
+          otherId: activeId,
+          otherName: activeContact?.name || (preOpenUserId === activeId ? preOpenUserName : "Instructor"),
+          otherRole: "instructor",
+          domain: activeContact?.domain,
+          otherStatus: activeContact?.status || "active",
+        }
       : null
   );
 
@@ -239,9 +246,26 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
     textareaRef.current?.focus();
   };
 
-  const filteredThreads = threads.filter((t) =>
-    t.otherName.toLowerCase().includes(searchQ.toLowerCase())
-  );
+  const displayThreads = useMemo(() => {
+    const byUser = new Map(threads.map((thread) => [thread.otherId, thread]));
+    contacts.forEach((contact) => {
+      if (!byUser.has(contact.id)) {
+        byUser.set(contact.id, {
+          threadId: `contact-${contact.id}`,
+          otherId: contact.id,
+          otherName: contact.name,
+          otherRole: "instructor",
+          domain: contact.domain,
+          otherStatus: contact.status,
+          lastMessage: null,
+          unreadCount: 0,
+        });
+      }
+    });
+    return [...byUser.values()].filter((thread) =>
+      thread.otherName.toLowerCase().includes(searchQ.toLowerCase())
+    );
+  }, [contacts, searchQ, threads]);
 
   // Group messages by day
   const grouped = [];
@@ -281,12 +305,12 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
         </div>
         <div className="chat-list-body" role="list" aria-label="Conversations">
           {loading && <div style={{ padding: 16 }}><div className="sh-skeleton sm" /><div className="sh-skeleton sm" style={{ marginTop: 8 }} /></div>}
-          {!loading && filteredThreads.length === 0 && (
+          {!loading && displayThreads.length === 0 && (
             <div className="chat-list-empty">
               {searchQ ? "No conversations match your search." : "No conversations yet."}
             </div>
           )}
-          {filteredThreads.map((t) => (
+          {!loading && displayThreads.map((t) => (
             <ThreadItem
               key={t.threadId}
               thread={t}

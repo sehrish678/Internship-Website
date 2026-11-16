@@ -9,38 +9,67 @@
    ========================================================================== */
 
 .dl-manager {
-  --manager-canvas: #f3f6fb;
-  --manager-surface: #ffffff;
-  --manager-ink: #172033;
-  --manager-muted: #64748b;
+  --manager-canvas: #040404;
+  --manager-surface: #0d1126;
+  --manager-ink: #f8fafc;
+  --manager-muted: #94a3b8;
   --manager-accent: #4f46e5;
   color: var(--manager-ink);
-  background: var(--manager-canvas);
+  background: #040404;
 }
 
 .dl-manager .dl-main {
-  background: var(--manager-canvas);
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
+  background: #040404;
 }
 
 .dl-manager .dl-top {
-  background: var(--manager-canvas);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+  padding-right: clamp(16px, 3vw, 40px);
+  padding-left: clamp(16px, 3vw, 40px);
+  background: #080d1a !important;
+  color: #ffffff;
 }
 
-.dl-manager .dl-top h1,
+.dl-manager .dl-top::after {
+  background: linear-gradient(90deg, #3b82f6, #a855f7 55%, #a3e635);
+}
+
+.dl-manager .dl-top h1 {
+  color: transparent;
+  background: linear-gradient(90deg, #3b82f6 0%, #a855f7 52%, #a3e635 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .dl-manager .dl-user b {
-  color: var(--manager-ink);
+  color: transparent;
+  background: linear-gradient(90deg, #3b82f6 0%, #a855f7 55%, #a3e635 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-.dl-manager .dl-top p,
+.dl-manager .dl-top p {
+  color: #cbd5e1;
+}
+
 .dl-manager .dl-role {
-  color: var(--manager-muted);
+  color: #a3e635;
 }
 
 .dl-manager .dl-user {
-  color: var(--manager-ink);
-  background: var(--manager-surface);
-  border-color: #d7dfeb;
-  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.06);
+  color: #ffffff;
+  background: #101a2d;
+  border-color: #26334a;
+  box-shadow: none;
 }
 
 .md-page {
@@ -52,7 +81,7 @@
   --coral: #f97316;
   max-width: 1400px;
   margin: 0 auto;
-  color: #172033;
+  color: #e2e8f0;
   font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
 
@@ -64,7 +93,7 @@
 }
 
 .dl-manager .dl-brand { color: #f8fafc; text-shadow: none; }
-.dl-manager .dl-brand span { color: #22d3ee; }
+.dl-manager .dl-brand span { color: #3b82f6; }
 
 .dl-manager .dl-side nav a,
 .dl-manager .dl-side nav button {
@@ -88,9 +117,17 @@
 .dl-manager .dl-side nav button:hover svg,
 .dl-manager .dl-side nav a.active svg,
 .dl-manager .dl-side nav button.active svg {
-  color: #67e8f9 !important;
   filter: none;
 }
+
+.dl-manager .dl-side nav a:nth-child(1) svg,
+.dl-manager .dl-side nav a:nth-child(4) svg { color: #3b82f6 !important; }
+
+.dl-manager .dl-side nav a:nth-child(2) svg,
+.dl-manager .dl-side nav a:nth-child(5) svg { color: #a3e635 !important; }
+
+.dl-manager .dl-side nav a:nth-child(3) svg,
+.dl-manager .dl-side nav a:nth-child(6) svg { color: #a855f7 !important; }
 
 .dl-manager .dl-sidebar-user {
   background: #101a2d;
@@ -106,8 +143,8 @@
 .dl-manager .dl-sidebar-online-dot { border-color: #101a2d; }
 
 .dl-manager .dl-out {
-  background: #19304e;
-  border-color: #294666;
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  border-color: #3b82f6;
   border-radius: 8px;
   box-shadow: none;
   transition: none;
@@ -115,8 +152,8 @@
 
 .dl-manager .dl-out:hover,
 .dl-manager .dl-out:active {
-  background: #19304e;
-  border-color: #294666;
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  border-color: #3b82f6;
   color: #ffffff;
   box-shadow: none;
   transform: none;
@@ -124,17 +161,76 @@
 
 .dl-manager .dl-menu,
 .dl-manager .dl-bell {
-  color: #334155;
-  background: #ffffff;
-  border-color: #d7dfeb;
+  color: #3b82f6;
+  background: #101a2d;
+  border-color: rgba(59, 130, 246, 0.55);
+}
+
+.dl-manager .dl-bell i {
+  color: #101a2d;
+  background: #a3e635;
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.4);
+}
+
+.dl-manager .dl-notifications {
+  width: min(360px, 88vw);
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  color: #f8fafc;
+  background: rgba(8, 13, 26, 0.88);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  box-shadow: 0 18px 48px rgba(8, 13, 26, 0.38), 0 0 22px rgba(124, 58, 237, 0.16);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.dl-manager .dl-notifications > b {
+  color: #ffffff;
+}
+
+.dl-manager .dl-notification-group {
+  color: #a3e635;
+}
+
+.dl-manager .dl-notice-item {
+  color: #e2e8f0;
+  border-bottom-color: rgba(148, 163, 184, 0.16);
+}
+
+.dl-manager .dl-notice-item:hover {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(168, 85, 247, 0.16));
+}
+
+.dl-manager .dl-notice-item small {
+  color: #aab8cc;
+}
+
+.dl-manager .dl-notice-item.read,
+.dl-manager .dl-notice-item.read small {
+  color: #8796ad;
+}
+
+.dl-manager .dl-notifications [role="alert"] {
+  color: #fda4af;
+}
+
+.dl-manager .dl-notifications > p {
+  color: #cbd5e1;
+}
+
+.dl-manager .dl-bell:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-color: #7c3aed;
+  box-shadow: none;
 }
 
 .dl-manager .md-page .panel,
 .dl-manager .md-page .md-stat {
-  color: #172033;
-  background: #ffffff;
-  border: 1px solid #dbe3ee;
-  box-shadow: 0 8px 24px rgba(23, 32, 51, 0.07);
+  color: #e2e8f0;
+  background: linear-gradient(155deg, #0d1120, #080a11);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44);
   backdrop-filter: none;
 }
 
@@ -144,8 +240,8 @@
 
 .dl-manager .md-page .panel:hover {
   transform: none;
-  border-color: #c4d2e3;
-  box-shadow: 0 8px 24px rgba(23, 32, 51, 0.07);
+  border-color: rgba(168, 85, 247, 0.36);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.52);
 }
 
 /* ===== VOXA Electric Cobalt Glowing Cards & Panels ===== */
@@ -1030,4 +1126,71 @@
 @media (prefers-reduced-motion: reduce) {
   .md-skeleton { animation: none; }
   .md-bar { transition: none; }
+}
+
+/* Manager dashboard dark surfaces; preserve the existing blue, green and purple accents. */
+.dl-manager {
+  --manager-canvas: #040404;
+  --manager-surface: #0d1126;
+  --manager-ink: #f8fafc;
+  --manager-muted: #94a3b8;
+  background: #040404;
+  color: #f8fafc;
+}
+
+.dl-manager .dl-main,
+.dl-manager .md-page {
+  background-color: #040404;
+  color: #e2e8f0;
+}
+
+.dl-manager .dl-top {
+  background: linear-gradient(180deg, #040404 0%, rgba(4, 4, 4, 0.96) 78%, rgba(4, 4, 4, 0) 100%) !important;
+}
+
+.dl-manager .md-page .panel,
+.dl-manager .md-page .md-stat {
+  color: #e2e8f0;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(168, 85, 247, 0.11), transparent 58%),
+    linear-gradient(155deg, #0d1120, #080a11);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+}
+
+.dl-manager .md-page .panel:hover {
+  border-color: rgba(168, 85, 247, 0.38);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.52);
+}
+
+.dl-manager .md-page .md-stat span,
+.dl-manager .md-page .md-stat small,
+.dl-manager .md-page .md-muted {
+  color: #aab6c8;
+}
+
+.dl-manager .md-page input,
+.dl-manager .md-page textarea,
+.dl-manager .md-page select {
+  color: #f8fafc;
+  background-color: #090e18;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+.dl-manager .md-page input::placeholder,
+.dl-manager .md-page textarea::placeholder {
+  color: #8290a5;
+}
+
+.dl-manager .md-page .md-table-scroll {
+  background: rgba(4, 6, 10, 0.72);
+}
+
+.dl-manager .md-page .md-table th {
+  background: rgba(168, 85, 247, 0.08);
+}
+
+.dl-manager .md-page .md-empty span {
+  color: #94a3b8;
 }

@@ -4,6 +4,7 @@ import { FiActivity, FiEye, FiEyeOff, FiLock, FiMail, FiShield, FiZap } from "re
 import HeroBackground from "../components/HeroBackground";
 import { useAuth } from "../auth/AuthContext";
 import "./Auth.css";
+import "./LoginDarkTheme.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
 const statusText = { pending: "Your request is waiting for an instructor to enrol you.", rejected: "Your request was not accepted.", blocked: "Your instructor has blocked your access." };

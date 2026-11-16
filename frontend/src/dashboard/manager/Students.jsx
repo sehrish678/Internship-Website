@@ -32,7 +32,7 @@ export default function Students() {
   };
 
   return (
-    <section className="vx-card">
+    <section className="md-flat-card">
       <div className="md-head">
         <div><span className="md-kicker">[ ALL DOMAINS ]</span><h2>Students</h2><p>{students.length} students across all five domains.</p></div>
       </div>

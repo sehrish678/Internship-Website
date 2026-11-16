@@ -21,7 +21,7 @@
 }
 
 .sm-manager-mode {
-  color: #172033;
+  color: #f8fafc;
 }
 
 .sm-manager-mode .sm-strip-lbl,
@@ -29,7 +29,7 @@
 .sm-manager-mode .sm-scale-labels,
 .sm-manager-mode .sm-chart-dates,
 .sm-manager-mode .sm-legend-tag {
-  color: #64748b;
+  color: #94a3b8;
 }
 
 .sm-manager-mode .sm-strip-val,
@@ -38,63 +38,65 @@
 .sm-manager-mode .sm-legend-val,
 .sm-manager-mode .sm-pipeline-head strong,
 .sm-manager-mode .sm-pipeline-value {
-  color: #172033;
+  color: #f8fafc;
   text-shadow: none;
 }
 
 .sm-manager-mode .sm-card {
-  color: #172033;
-  background: #ffffff;
-  border-color: #dbe3ee;
-  box-shadow: 0 8px 24px rgba(23, 32, 51, 0.08);
+  color: #e2e8f0;
+  background: linear-gradient(155deg, #0d1120, #080a11);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44);
 }
 
 .sm-manager-mode .sm-card:hover {
-  border-color: #c4d2e3;
+  border-color: rgba(168, 85, 247, 0.36);
   transform: none;
 }
 
 .sm-manager-mode .sm-prominent-card {
-  background: linear-gradient(145deg, #ffffff 0%, #edf4ff 100%);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.14), transparent 70%),
+    linear-gradient(155deg, #0d1120, #080a11);
 }
 
 .sm-manager-mode .sm-pipeline-chart {
-  border-bottom-color: #d5deea;
+  border-bottom-color: rgba(148, 163, 184, 0.16);
   background: repeating-linear-gradient(
     to top,
     transparent 0,
     transparent 32px,
-    rgba(100, 116, 139, 0.1) 33px
+    rgba(148, 163, 184, 0.12) 33px
   );
 }
 
-.sm-manager-mode .sm-pipeline-bar { color: #64748b; }
+.sm-manager-mode .sm-pipeline-bar { color: #94a3b8; }
 
 .sm-manager-mode .sm-pipeline-value {
-  color: #172033;
+  color: #f8fafc;
   text-shadow: none;
 }
 
 .sm-manager-mode .sm-tx-default {
-  background: #f3f6fb;
-  border-color: #e1e7f0;
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(148, 163, 184, 0.13);
 }
 
-.sm-manager-mode .sm-tx-title { color: #172033; }
+.sm-manager-mode .sm-tx-title { color: #f8fafc; }
 .sm-manager-mode .sm-tx-sub,
-.sm-manager-mode .sm-tx-date { color: #64748b; }
+.sm-manager-mode .sm-tx-date { color: #94a3b8; }
 
 .sm-manager-mode .sm-icon-btn {
-  color: #475569;
-  background: #ffffff;
-  border-color: #d7dfeb;
+  color: #cbd5e1;
+  background: #0c0f18;
+  border-color: rgba(148, 163, 184, 0.24);
   border-radius: 8px;
   box-shadow: none;
 }
 
 .sm-manager-mode .sm-icon-btn:hover {
-  background: #eef2ff;
-  border-color: #c7d2fe;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.5);
   transform: none;
 }
 
@@ -850,4 +852,626 @@
   .sm-strip-metrics {
     gap: 16px;
   }
+}
+
+/* Manager overview dashboard layout and chart alignment */
+.sm-manager-mode {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1480px;
+  gap: 20px;
+  padding: 22px clamp(18px, 2.4vw, 36px) 40px;
+}
+
+.sm-manager-mode .sm-header-strip {
+  min-height: 58px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #dbe3ee;
+}
+
+.sm-manager-mode .sm-strip-metrics {
+  gap: 12px;
+}
+
+.sm-manager-mode .sm-strip-item {
+  min-width: 136px;
+  padding: 10px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  background: #0c0f18;
+  box-shadow: none;
+}
+
+.sm-manager-mode .sm-main-grid {
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 0.9fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.sm-manager-mode .sm-left-section,
+.sm-manager-mode .sm-right-section {
+  min-width: 0;
+}
+
+.sm-manager-mode .sm-left-section {
+  gap: 18px;
+}
+
+.sm-manager-mode .sm-top-cards-row {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 16px;
+  min-height: 270px;
+}
+
+.sm-manager-mode .sm-stacked-cards {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.sm-manager-mode .sm-metric-card {
+  min-height: 0;
+  padding: 16px 18px;
+  text-align: center;
+}
+
+.sm-manager-mode .sm-metric-card .sm-card-label {
+  text-align: center;
+}
+
+.sm-manager-mode .sm-metric-amount {
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.sm-manager-mode .sm-card-header-flex {
+  position: relative;
+  justify-content: center;
+}
+
+.sm-manager-mode .sm-card-header-flex .sm-badge-lime {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.sm-manager-mode .sm-prominent-card {
+  min-width: 0;
+  min-height: 270px;
+  box-sizing: border-box;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 22px;
+  text-align: left;
+}
+
+.sm-manager-mode .sm-pipeline-chart {
+  flex: 1;
+  min-height: 132px;
+  margin: 14px 0;
+}
+
+.sm-manager-mode .sm-pipeline-action {
+  align-self: flex-start;
+}
+
+.sm-manager-mode .sm-stats-chart-card {
+  box-sizing: border-box;
+  min-height: 320px;
+  padding: 22px 24px;
+}
+
+.sm-manager-mode .sm-stats-chart-inner {
+  grid-template-columns: minmax(165px, 0.72fr) minmax(0, 1.8fr);
+  gap: 24px;
+  min-height: 274px;
+}
+
+.sm-manager-mode .sm-chart-title {
+  margin-bottom: 16px;
+  color: #f8fafc;
+}
+
+.sm-manager-mode .sm-chart-title span {
+  color: #94a3b8;
+}
+
+.sm-manager-mode .sm-chart-legend-col {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sm-manager-mode .sm-legend-rows {
+  gap: 12px;
+}
+
+.sm-manager-mode .sm-legend-item {
+  display: grid;
+  grid-template-columns: 10px 26px minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.sm-manager-mode .sm-legend-val {
+  white-space: nowrap;
+}
+
+.sm-manager-mode .sm-legend-tag {
+  margin-left: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sm-manager-mode .sm-chart-visual-col {
+  box-sizing: border-box;
+  height: 250px;
+  min-width: 0;
+  padding: 10px 12px 0;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(to top, transparent 0, transparent 47px, rgba(100, 116, 139, 0.1) 48px),
+    linear-gradient(180deg, rgba(59, 130, 246, 0.035), rgba(168, 85, 247, 0.025));
+}
+
+.sm-manager-mode .sm-wave-svg {
+  height: 205px;
+}
+
+.sm-manager-mode .sm-chart-dates {
+  padding: 7px 4px 0;
+  font-size: 11px;
+}
+
+.sm-manager-mode .sm-card {
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+}
+
+.sm-manager-mode .sm-strip-lbl,
+.sm-manager-mode .sm-card-label,
+.sm-manager-mode .sm-scale-labels,
+.sm-manager-mode .sm-chart-dates,
+.sm-manager-mode .sm-legend-tag,
+.sm-manager-mode .sm-tx-sub,
+.sm-manager-mode .sm-tx-date {
+  color: #475569;
+}
+
+.sm-manager-mode .sm-strip-item {
+  border-color: #cbd5e1;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
+}
+
+.sm-manager-mode .sm-pipeline-chart {
+  border-bottom-color: #cbd5e1;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 32px,
+    rgba(71, 85, 105, 0.14) 33px
+  );
+}
+
+.sm-manager-mode .sm-pipeline-bar {
+  color: #475569;
+}
+
+.sm-manager-mode .sm-pipeline-bar span {
+  opacity: 0.88;
+  background: linear-gradient(
+    180deg,
+    var(--bar-color) 0%,
+    color-mix(in srgb, var(--bar-color) 58%, #ffffff) 100%
+  );
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--bar-color) 35%, transparent);
+}
+
+.sm-manager-mode .sm-pipeline-bar:hover span,
+.sm-manager-mode .sm-pipeline-bar:focus-visible span,
+.sm-manager-mode .sm-pipeline-bar.active span {
+  filter: brightness(1.05) saturate(1.15);
+}
+
+.sm-manager-mode .sm-pipeline-chart.sm-pipeline-wavechart {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 140px;
+  min-height: 140px;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+
+.sm-manager-mode .sm-pipeline-wave-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sm-manager-mode .sm-pipeline-legend {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 6%;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sm-manager-mode .sm-pipeline-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 3px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sm-manager-mode .sm-pipeline-legend-item > span {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: var(--series-color);
+}
+
+.sm-manager-mode .sm-pipeline-legend-item.active {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.sm-manager-mode .sm-pipeline-legend-item:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sm-manager-mode .sm-pipeline-legend small {
+  flex: 0 0 auto;
+  color: #64748b;
+  font-size: 9px;
+}
+
+.sm-manager-mode .sm-pipeline-grid-line {
+  stroke: rgba(100, 116, 139, 0.14);
+  stroke-width: 1;
+}
+
+.sm-manager-mode .sm-pipeline-series-line {
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.17));
+}
+
+.sm-manager-mode .sm-pipeline-axis-label {
+  fill: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sm-manager-mode .sm-progress-track {
+  width: calc(100% + 8px);
+  height: 34px;
+  margin-inline: -4px;
+  border-radius: 999px;
+}
+
+.sm-manager-mode .sm-progress-fill {
+  border-radius: 999px;
+}
+
+.sm-manager-mode .sm-scale-labels {
+  margin-inline: -4px;
+  padding-inline: 0;
+}
+
+.sm-manager-mode .sm-chart-visual-col {
+  background:
+    repeating-linear-gradient(to top, transparent 0, transparent 47px, rgba(71, 85, 105, 0.14) 48px),
+    linear-gradient(180deg, rgba(37, 99, 235, 0.06), rgba(147, 51, 234, 0.04));
+}
+
+.sm-manager-mode .sm-chart-grid-line {
+  stroke: rgba(100, 116, 139, 0.18);
+  stroke-width: 1;
+}
+
+.sm-manager-mode .sm-chart-axis-label {
+  fill: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sm-manager-mode .sm-chart-series-line {
+  filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.24));
+}
+
+.sm-manager-mode .sm-chart-empty {
+  fill: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sm-manager-mode .sm-legend-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16);
+}
+
+.sm-manager-mode .sm-manager-chart-labels {
+  display: grid;
+  align-items: start;
+  gap: 2px;
+}
+
+.sm-manager-mode .sm-manager-chart-labels span {
+  min-width: 0;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sm-manager-mode .sm-manager-applications-card {
+  height: 608px;
+  max-height: 608px;
+  min-height: 0;
+  padding: 22px 18px;
+}
+
+.sm-manager-mode .sm-transactions-head {
+  margin-bottom: 16px;
+}
+
+.sm-manager-mode .sm-transactions-head h3 {
+  color: #f8fafc;
+  font-size: 18px;
+}
+
+.sm-manager-mode .sm-manager-applications-card .sm-transactions-list {
+  flex: 1;
+  overscroll-behavior: contain;
+  scrollbar-color: #a855f7 #eef2f7;
+  scrollbar-width: thin;
+}
+
+.sm-manager-mode .sm-tx-row {
+  min-height: 62px;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 10px 11px;
+}
+
+.sm-manager-mode .sm-tx-row:hover {
+  transform: none;
+}
+
+.sm-manager-mode .sm-tx-row {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(148, 163, 184, 0.13);
+}
+
+.sm-manager-mode .sm-tx-title {
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.sm-manager-mode .sm-tx-sub,
+.sm-manager-mode .sm-tx-date {
+  opacity: 1;
+}
+
+.sm-manager-mode .sm-manager-application-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sm-manager-mode .sm-manager-application-link:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
+}
+
+.sm-manager-mode .sm-manager-application-link:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.55);
+  outline-offset: 2px;
+}
+
+.sm-manager-mode .sm-status-pending {
+  color: #c026d3;
+}
+
+.sm-manager-mode .sm-status-active {
+  color: #15803d;
+}
+
+.sm-manager-mode .sm-status-rejected {
+  color: #dc2626;
+}
+
+.sm-manager-mode .sm-status-blocked {
+  color: #475569;
+}
+
+@media (max-width: 1180px) {
+  .sm-manager-mode .sm-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm-manager-mode .sm-manager-applications-card {
+    height: 430px;
+    max-height: 430px;
+  }
+}
+
+@media (max-width: 860px) {
+  .sm-manager-mode {
+    padding: 18px 14px 32px;
+  }
+
+  .sm-manager-mode .sm-header-strip {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sm-manager-mode .sm-strip-metrics {
+    width: 100%;
+  }
+
+  .sm-manager-mode .sm-strip-item {
+    flex: 1 1 130px;
+  }
+
+  .sm-manager-mode .sm-strip-actions {
+    align-self: flex-end;
+  }
+
+  .sm-manager-mode .sm-top-cards-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm-manager-mode .sm-stacked-cards {
+    grid-template-rows: auto;
+  }
+
+  .sm-manager-mode .sm-stats-chart-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm-manager-mode .sm-chart-visual-col {
+    height: 230px;
+  }
+}
+
+.sm-manager-mode {
+  color: #f8fafc;
+}
+
+.sm-manager-mode .sm-strip-lbl,
+.sm-manager-mode .sm-card-label,
+.sm-manager-mode .sm-scale-labels,
+.sm-manager-mode .sm-chart-dates,
+.sm-manager-mode .sm-legend-tag,
+.sm-manager-mode .sm-tx-sub,
+.sm-manager-mode .sm-tx-date,
+.sm-manager-mode .sm-pipeline-legend-item {
+  color: #94a3b8;
+}
+
+.sm-manager-mode .sm-strip-val,
+.sm-manager-mode .sm-welcome-head h2,
+.sm-manager-mode .sm-metric-amount,
+.sm-manager-mode .sm-legend-val,
+.sm-manager-mode .sm-pipeline-head strong,
+.sm-manager-mode .sm-pipeline-value,
+.sm-manager-mode .sm-transactions-head h3 {
+  color: #f8fafc;
+}
+
+.sm-manager-mode .sm-card {
+  color: #e2e8f0;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(168, 85, 247, 0.1), transparent 58%),
+    linear-gradient(155deg, #0d1120, #080a11);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44);
+}
+
+.sm-manager-mode .sm-card:hover {
+  border-color: rgba(168, 85, 247, 0.36);
+}
+
+.sm-manager-mode .sm-prominent-card {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.14), transparent 70%),
+    linear-gradient(155deg, #0d1120, #080a11);
+}
+
+.sm-manager-mode .sm-strip-item {
+  background: #0c0f18;
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: none;
+}
+
+.sm-manager-mode .sm-icon-btn {
+  color: #cbd5e1;
+  background: #0c0f18;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+.sm-manager-mode .sm-icon-btn:hover {
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.sm-manager-mode .sm-pipeline-chart {
+  border-bottom-color: rgba(148, 163, 184, 0.16);
+}
+
+.sm-manager-mode .sm-pipeline-grid-line {
+  stroke: rgba(148, 163, 184, 0.12);
+}
+
+.sm-manager-mode .sm-pipeline-axis-label {
+  fill: #94a3b8;
+}
+
+.sm-manager-mode .sm-pipeline-legend-item.active {
+  color: #f8fafc;
+}
+
+.sm-manager-mode .sm-pipeline-legend small {
+  color: #64748b;
+}
+
+.sm-manager-mode .sm-chart-visual-col {
+  background:
+    repeating-linear-gradient(to top, transparent 0, transparent 47px, rgba(148, 163, 184, 0.08) 48px),
+    linear-gradient(180deg, rgba(59, 130, 246, 0.04), rgba(168, 85, 247, 0.035)),
+    #090e18;
+}
+
+.sm-manager-mode .sm-chart-grid-line {
+  stroke: rgba(148, 163, 184, 0.15);
+}
+
+.sm-manager-mode .sm-chart-axis-label,
+.sm-manager-mode .sm-manager-chart-labels span {
+  fill: #94a3b8;
+  color: #94a3b8;
+}
+
+.sm-manager-mode .sm-manager-applications-card .sm-tx-row {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(148, 163, 184, 0.13);
+}
+
+.sm-manager-mode .sm-manager-applications-card .sm-tx-title {
+  color: #f8fafc;
+}
+
+.sm-manager-mode .sm-manager-application-link:hover {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(96, 165, 250, 0.38);
 }

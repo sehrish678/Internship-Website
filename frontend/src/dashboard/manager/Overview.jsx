@@ -7,6 +7,7 @@ import "./manager-pages.css";
 export default function Overview() {
   const nav = useNavigate();
   const {
+    user,
     dashboard,
     instructors,
     students,
@@ -26,21 +27,13 @@ export default function Overview() {
   const activeTeachers = instructors.filter((i) => i.status === "active").length;
   const enrolledStudents = students.filter((s) => s.status === "enrolled" || s.status === "selected").length;
   const pendingApplications = pending.length;
-  const graphData = months.map((month) => {
-    const rows = byMonth[month] || [];
-    return {
-      label: month,
-      enrolled: rows.reduce((total, row) => total + Number(row.enrolled || 0), 0),
-      rejected: rows.reduce((total, row) => total + Number(row.rejected || 0), 0),
-      blocked: rows.reduce((total, row) => total + Number(row.blocked || 0), 0),
-    };
-  });
+  const graphData = byMonth[months.at(-1)] || [];
 
   return (
     <div className="vx-dashboard-shell">
       {/* ── IMAGE 1 REPLICA: SPINMAASER DASHBOARD THEME (Manager & Instructor) ── */}
       <SpinMaaserDashboard
-        userName="Daniel"
+        userName={user?.name || "Manager"}
         role="manager"
         managerStats={{
           students: enrolledStudents || latest.enrolled,

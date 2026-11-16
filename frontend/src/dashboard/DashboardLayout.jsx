@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FiLogOut, FiMenu, FiBell } from "react-icons/fi";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import "./DashboardLayout.css";
@@ -13,9 +13,20 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
   const [bell, setBell] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [notificationError, setNotificationError] = useState("");
+  const notificationRef = useRef(null);
   const [activeSection, setActiveSection] = useState(defaultSection || links[0]?.id || "overview");
-  const unreadNotifications = notifications.filter((notification) => !notification.read);
-  const readNotifications = notifications.filter((notification) => notification.read);
+  const todayNotifications = notifications.filter((notification) => {
+    if (!notification.createdAt) return false;
+    const createdAt = new Date(notification.createdAt);
+    const now = new Date();
+    return (
+      !Number.isNaN(createdAt.getTime()) &&
+      createdAt.getFullYear() === now.getFullYear() &&
+      createdAt.getMonth() === now.getMonth() &&
+      createdAt.getDate() === now.getDate()
+    );
+  });
+  const unreadNotifications = todayNotifications.filter((notification) => !notification.read);
 
   // Allow parent to control section (e.g. "Message student" button navigates to messages)
   useEffect(() => {
@@ -35,10 +46,33 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
     return () => { live = false; };
   }, [user?.id, user?.domain]);
 
+  useEffect(() => {
+    if (!bell) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!notificationRef.current?.contains(event.target)) setBell(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setBell(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [bell]);
+
   const toggleBell = async () => {
     const next = !bell;
     setBell(next);
-    if (next) setNotifications(await db.listNotifications(user));
+    if (next) {
+      setNotificationError("");
+      try {
+        setNotifications(await db.listNotifications(user));
+      } catch (error) {
+        setNotificationError(error.message || "Could not load notifications.");
+      }
+    }
   };
 
   const readNotification = async (id) => {
@@ -141,23 +175,23 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
             <div><h1>{title}</h1><p>{subtitle}</p></div>
           </div>
           <div className="dl-top-actions">
-            <div className="dl-bell-wrap">
+            <div className="dl-bell-wrap" ref={notificationRef}>
               <button className="dl-bell" aria-label="Notifications" aria-expanded={bell} onClick={toggleBell}>
                 <FiBell />
-                {notifications.filter((n) => !n.read).length > 0 && (
-                  <i>{notifications.filter((n) => !n.read).length}</i>
+                {unreadNotifications.length > 0 && (
+                  <i>{unreadNotifications.length}</i>
                 )}
               </button>
               {bell && (
                 <div className="dl-notifications">
                   <b>Notifications</b>
                   {notificationError && <p role="alert">{notificationError}</p>}
-                  {notifications.length
+                  {todayNotifications.length
                     ? (
                       <>
                         {unreadNotifications.length > 0 && (
                           <>
-                            <span className="dl-notification-group">New</span>
+                            <span className="dl-notification-group">Today · New</span>
                             {unreadNotifications.map((n) => (
                               <button
                                 className="dl-notice-item"
@@ -169,10 +203,10 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                             ))}
                           </>
                         )}
-                        {readNotifications.length > 0 && (
+                        {todayNotifications.filter((notification) => notification.read).length > 0 && (
                           <>
-                            <span className="dl-notification-group">Earlier</span>
-                            {readNotifications.map((n) => (
+                            <span className="dl-notification-group">Today · Read</span>
+                            {todayNotifications.filter((notification) => notification.read).map((n) => (
                               <button
                                 className="dl-notice-item read"
                                 key={n.id}
@@ -185,7 +219,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                         )}
                       </>
                     )
-                    : <p>No notifications yet.</p>
+                    : <p>No notifications today.</p>
                   }
                 </div>
               )}

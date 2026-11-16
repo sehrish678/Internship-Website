@@ -49,7 +49,7 @@ export default function InstructorPerformance() {
           <div className="panel md-panel md-skeleton" aria-label="Loading instructor profile" />
         ) : (
           <>
-            <section className="panel md-panel md-performance-head">
+            <section className="panel md-panel md-flat-card md-performance-head">
               <span className="md-kicker">[ INSTRUCTOR PROFILE ]</span>
               <h2>{profile.fullName ?? profile.name}</h2>
               <p>
@@ -60,7 +60,7 @@ export default function InstructorPerformance() {
             </section>
 
             <div className="md-performance-grid">
-              <section className="panel md-panel">
+              <section className="panel md-panel md-flat-card">
                 <span className="md-kicker">[ CONTACT & QUALIFICATIONS ]</span>
                 <h2>Profile details</h2>
                 <div className="md-table-scroll">
@@ -75,7 +75,7 @@ export default function InstructorPerformance() {
                   </table>
                 </div>
               </section>
-              <section className="panel md-panel">
+              <section className="panel md-panel md-flat-card">
                 <span className="md-kicker">[ APPLICATION ]</span>
                 <h2>Instructor status</h2>
                 <p>
@@ -101,7 +101,7 @@ export default function InstructorPerformance() {
               </section>
             </div>
 
-            <section className="panel md-panel md-wide" id="students">
+            <section className="panel md-panel md-flat-card md-wide" id="students">
               <span className="md-kicker">[ ASSIGNED ROSTER ]</span>
               <h2><FiUsers /> Students</h2>
               {data.students.length === 0 ? (

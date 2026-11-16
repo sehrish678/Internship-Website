@@ -37,7 +37,7 @@ export default function Reports() {
       </div>
 
       {tab === "monthly" && (
-        <section className="vx-card" role="tabpanel">
+        <section className="md-flat-card" role="tabpanel">
           <div className="md-head">
             <div>
               <span className="md-kicker">[ ALL DOMAINS ]</span>
@@ -55,7 +55,7 @@ export default function Reports() {
       )}
 
       {tab === "performance" && (
-        <section className="vx-card" role="tabpanel">
+        <section className="md-flat-card" role="tabpanel">
           <div className="md-head">
             <div><span className="md-kicker">[ TEAM PERFORMANCE ]</span><h2>Instructor reports</h2><p>Click a name to open that instructor's students.</p></div>
           </div>
@@ -94,7 +94,7 @@ export default function Reports() {
       )}
 
       {tab === "missed" && (
-        <section className="vx-card" role="tabpanel">
+        <section className="md-flat-card" role="tabpanel">
           <div className="md-head">
             <div><span className="md-kicker">[ CROSS-DOMAIN ]</span><h2>Missed deadlines</h2><p>{feed.length} tasks passed their deadline without a submission.</p></div>
             <label>Domain
