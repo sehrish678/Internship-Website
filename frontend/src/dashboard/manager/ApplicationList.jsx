@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiCheck, FiX, FiUserCheck, FiMessageSquare } from "react-icons/fi";
 import { useManager } from "./ManagerData";
 import ConfirmModal from "./ConfirmModal";
@@ -25,11 +25,13 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
         <ul className="mg-apps">
           {items.map((i) => (
             <li className="mg-app" key={i.id}>
-              <Avatar name={i.name} size="md" />
-              <div className="mg-app-info">
-                <b>{i.name}</b>
-                <small>{[i.domain, i.email, when(i.createdAt) && `applied ${when(i.createdAt)}`].filter(Boolean).join(" · ")}</small>
-              </div>
+              <Link to={`/manager/instructors/${encodeURIComponent(i.id)}`} className="mg-app-profile">
+                <Avatar name={i.name || "Instructor"} size="md" />
+                <span className="mg-app-info">
+                  <b>{i.name}</b>
+                  <small>{[i.domain, i.email, when(i.createdAt) && `applied ${when(i.createdAt)}`].filter(Boolean).join(" · ")}</small>
+                </span>
+              </Link>
               <div className="mg-actions">
                 {i.status === "pending" && (
                   <>

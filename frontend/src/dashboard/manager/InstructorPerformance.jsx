@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiFileText, FiUsers } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import * as db from "../../data/db";
 import DashboardLayout from "../DashboardLayout";
+import Avatar from "../shared/Avatar";
 import "./manager.css";
+import "./manager-pages.css";
 import { managerLinks } from "./links";
 
 export default function InstructorPerformance() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -40,8 +43,8 @@ export default function InstructorPerformance() {
       subtitle="Review instructor details and their assigned students."
     >
       <main className="md-page" id="overview">
-        <Link className="md-back-link" to="/manager">
-          <FiArrowLeft /> Back to manager overview
+        <Link className="md-back-link" to="/manager/applications">
+          <FiArrowLeft /> Back to instructors
         </Link>
         {error ? (
           <div className="panel md-panel md-empty" role="alert"><b>{error}</b></div>
@@ -49,14 +52,15 @@ export default function InstructorPerformance() {
           <div className="panel md-panel md-skeleton" aria-label="Loading instructor profile" />
         ) : (
           <>
-            <section className="panel md-panel md-flat-card md-performance-head">
-              <span className="md-kicker">[ INSTRUCTOR PROFILE ]</span>
-              <h2>{profile.fullName ?? profile.name}</h2>
-              <p>
-                {profile.domainName ?? profile.domain ?? "No domain assigned"}
-                {" · Account "}
+            <section className="panel md-panel md-flat-card md-profile-hero">
+              <Avatar name={profile.fullName ?? profile.name ?? "Instructor"} size="xl" className="md-profile-avatar" />
+              <div className="md-profile-identity">
+                <span className="md-kicker">[ INSTRUCTOR PROFILE ]</span>
+                <h2>{profile.fullName ?? profile.name}</h2>
+                <p>{profile.domainName ?? profile.domain ?? "No domain assigned"}</p>
                 <span className={`md-status ${accountStatus}`}>{accountStatus}</span>
-              </p>
+              </div>
+              <div className="md-profile-contact"><FiUsers /><span>{profile.assignedStudents ?? data.students.length} assigned students</span></div>
             </section>
 
             <div className="md-performance-grid">
@@ -67,10 +71,10 @@ export default function InstructorPerformance() {
                   <table className="md-table">
                     <tbody>
                       <tr><th>Name</th><td>{profile.fullName ?? profile.name}</td></tr>
-                      <tr><th>Email</th><td>{profile.email || "—"}</td></tr>
-                      <tr><th>Father’s name</th><td>{profile.fatherName || "—"}</td></tr>
-                      <tr><th>Contact number</th><td>{profile.contactNumber || "—"}</td></tr>
-                      <tr><th>Qualifications</th><td>{profile.qualifications || "—"}</td></tr>
+                      <tr><th>Email</th><td>{profile.email || "â€”"}</td></tr>
+                      <tr><th>Fatherâ€™s name</th><td>{profile.fatherName || "â€”"}</td></tr>
+                      <tr><th>Contact number</th><td>{profile.contactNumber || "â€”"}</td></tr>
+                      <tr><th>Qualifications</th><td>{profile.qualifications || "â€”"}</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -112,8 +116,8 @@ export default function InstructorPerformance() {
                     <thead><tr><th>Student</th><th>Email</th><th>Status</th></tr></thead>
                     <tbody>
                       {data.students.map((student) => (
-                        <tr key={student.id}>
-                          <td>{student.name}</td>
+                        <tr key={student.id} className="md-profile-student-row" onClick={() => navigate(`/manager/students/${encodeURIComponent(student.id)}`)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") navigate(`/manager/students/${encodeURIComponent(student.id)}`); }}>
+                          <td><span className="md-profile-student-name"><Avatar name={student.name || "Student"} size="sm" />{student.name}</span></td>
                           <td>{student.email}</td>
                           <td><span className={`md-status ${student.status}`}>{student.status}</span></td>
                         </tr>

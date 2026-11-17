@@ -1,9 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiUsers } from "react-icons/fi";
 import { DOMAINS } from "../../data/db";
 import { useManager } from "./ManagerData";
-import { useAuth } from "../../auth/AuthContext";
-import * as db from "../../data/db";
 import { STATUS_COLORS } from "./helpers";
 import { Avatar } from "../shared/index";
 
@@ -11,9 +10,7 @@ const FILTERS = [["all", "All"], ["pending", "Pending"], ["enrolled", "Enrolled"
 
 export default function Students() {
   const { loading, students } = useManager();
-  const { user } = useAuth();
-  const [selected, setSelected] = useState(null);
-  const [error, setError] = useState("");
+  const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [domain, setDomain] = useState("All");
   const [status, setStatus] = useState("all");
@@ -22,15 +19,6 @@ export default function Students() {
   const base = students.filter((s) => (domain === "All" || s.domain === domain) && (s.name || "").toLowerCase().includes(q.trim().toLowerCase()));
   const count = (key) => (key === "all" ? base.length : base.filter((s) => s.status === key).length);
   const rows = status === "all" ? base : base.filter((s) => s.status === status);
-  const openStudent = async (student) => {
-    try {
-      setError("");
-      setSelected(await db.getManagerStudentDetails(student.id, user));
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-
   return (
     <section className="md-flat-card">
       <div className="md-head">
@@ -57,44 +45,20 @@ export default function Students() {
           <span>{students.length === 0 ? "The data layer returned no students." : "Nothing matches these filters."}</span>
         </div>
       ) : (
-        <div className="md-table-scroll">
-          <table className="md-table">
-            <thead><tr><th>Student</th><th>Domain</th><th>Instructor</th><th>Status</th><th>Tasks submitted</th><th>Missed</th></tr></thead>
-            <tbody>
-              {rows.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <span className="mg-cell">
-                      <button type="button" className="mg-profile-button" onClick={() => openStudent(s)}>
-                        <Avatar name={s.name} size="sm" />
-                        <span><b>{s.name}</b><small>{s.email}</small></span>
-                      </button>
-                    </span>
-                  </td>
-                  <td>{s.domain}</td>
-                  <td>{s.instructorName || "—"}</td>
-                  <td><span className={`md-status ${s.status}`}>{s.status}</span></td>
-                  <td>{s.tasksSubmitted ?? "—"} / {s.tasksTotal ?? "—"}</td>
-                  <td className={s.missedDeadlines ? "md-red" : ""}>{s.missedDeadlines ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {error && <p className="md-error">{error}</p>}
-      {selected && (
-        <div className="md-modal-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setSelected(null)}>
-          <section className="md-modal" role="dialog" aria-modal="true" aria-labelledby="manager-student-title">
-            <button type="button" className="md-modal-close" onClick={() => setSelected(null)} aria-label="Close student details">×</button>
-            <Avatar name={selected.name} size="lg" />
-            <h2 id="manager-student-title">{selected.name}</h2>
-            <p>{selected.email}</p>
-            <p><b>Domain:</b> {selected.domain || "—"}</p>
-            <p><b>Instructor:</b> {selected.instructorName || "Unassigned"}</p>
-            <p><b>Status:</b> {selected.status}</p>
-            <p><b>Education:</b> {selected.education || "—"}</p>
-          </section>
+        <div className="mg-people-grid">
+          {rows.map((s) => (
+            <article className="mg-person-card" key={s.id}>
+              <div className="mg-person-top">
+                <Avatar name={s.name} size="md" />
+                <span className={`md-status ${s.status}`}>{s.status}</span>
+              </div>
+              <h3>{s.name}</h3>
+              <p className="mg-person-email">{s.email}</p>
+              <div className="mg-person-tags"><span>{s.domain || "No domain"}</span><span>{s.instructorName || "Unassigned"}</span></div>
+              <div className="mg-person-stats"><span>Tasks submitted <b>{s.tasksSubmitted ?? "—"} / {s.tasksTotal ?? "—"}</b></span><span>Missed deadlines <b className={s.missedDeadlines ? "md-red" : ""}>{s.missedDeadlines ?? "—"}</b></span></div>
+              <button type="button" className="mg-person-open" onClick={() => navigate(`/manager/students/${encodeURIComponent(s.id)}`)}>View student profile</button>
+            </article>
+          ))}
         </div>
       )}
     </section>

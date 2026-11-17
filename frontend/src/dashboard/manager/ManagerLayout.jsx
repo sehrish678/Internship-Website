@@ -18,7 +18,10 @@ const META = {
 function Shell() {
   const { pathname } = useLocation();
   const { message, prefs } = useManager();
-  const [title, subtitle] = META[pathname.replace(/\/$/, "")] || META["/manager"];
+  const pagePath = pathname.replace(/\/$/, "");
+  const [title, subtitle] = pagePath.startsWith("/manager/students/")
+    ? ["Student profile", "Review student details, activity, and assigned work."]
+    : META[pagePath] || META["/manager"];
 
   // Every new tab opens at the top of its page
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);

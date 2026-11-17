@@ -1,9 +1,10 @@
 import SmartLabStudentDashboard from "./shared/SmartLabStudentDashboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  FiActivity, FiBell, FiCalendar, FiCheckCircle, FiClock,
+  FiActivity, FiCalendar, FiCheckCircle, FiClock,
   FiMessageCircle, FiPlus, FiSettings, FiTrendingUp, FiUploadCloud,
   FiHome, FiAlertCircle, FiFileText, FiArrowUpRight, FiCheck,
+  FiSearch,
 } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
@@ -134,13 +135,14 @@ export default function StudentDashboard() {
   const { user } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [leaves, setLeaves] = useState([]);
-  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
   const [busy, setBusy] = useState(false);
 
   /* Task form */
   const [form, setForm] = useState({ title: "", details: "", deadline: "" });
+  const [showCreateTask, setShowCreateTask] = useState(false);
+  const [taskSearch, setTaskSearch] = useState("");
   const [editTask, setEditTask] = useState(null);    // task being edited in drawer
   const [drawerTask, setDrawerTask] = useState(null); // task detail drawer
   const [upload, setUpload] = useState({});
@@ -164,12 +166,11 @@ export default function StudentDashboard() {
     setLoading(true);
     try {
       await db.runChecks(user);
-      const [t, l, n] = await Promise.all([
+      const [t, l] = await Promise.all([
         db.listTasks(user),
         db.listLeaves(user),
-        db.listNotifications(user),
       ]);
-      setTasks(t); setLeaves(l); setNotifications(n);
+      setTasks(t); setLeaves(l);
     } catch (err) {
       notify(err.message);
     } finally { setLoading(false); }
@@ -181,6 +182,7 @@ export default function StudentDashboard() {
   const submitted = tasks.filter((t) => t.status === "submitted");
   const overdueTasks = openTasks.filter((t) => t.deadline < today());
   const upcoming = openTasks.filter((t) => t.deadline >= today()).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const visibleTasks = tasks.filter((task) => `${task.title} ${task.details || ""} ${task.status || ""}`.toLowerCase().includes(taskSearch.trim().toLowerCase()));
   const submissionRate = tasks.length ? Math.round(submitted.length / tasks.length * 100) : 0;
   const streak = useMemo(() => computeStreak(tasks), [tasks]);
   const hoursThisWeek = useMemo(() => {
@@ -204,7 +206,7 @@ export default function StudentDashboard() {
     e.preventDefault(); setBusy(true);
     try {
       const t = await db.createTask(form, user);
-      setTasks((all) => [...all, t]); setForm({ title: "", details: "", deadline: "" }); notify("Task created");
+      setTasks((all) => [...all, t]); setForm({ title: "", details: "", deadline: "" }); setShowCreateTask(false); notify("Task created");
     } catch (err) { notify(err.message); } finally { setBusy(false); }
   };
 
@@ -265,23 +267,14 @@ export default function StudentDashboard() {
   };
 
   /* ── mark notification read ── */
-  const markRead = async (id) => {
-    await db.markRead(id, user);
-    setNotifications((all) => all.map((n) => n.id === id ? { ...n, read: true } : n));
-  };
-  const markAllRead = async () => {
-    await Promise.all(notifications.filter((n) => !n.read).map((n) => db.markRead(n.id, user)));
-    setNotifications((all) => all.map((n) => ({ ...n, read: true })));
-  };
 
   /* ── sidebar links ── */
   const links = [
     { id: "dashboard", label: "Overview", icon: FiHome },
     { id: "tasks", label: "My Tasks", icon: FiCheckCircle },
     { id: "updates", label: "Daily Updates", icon: FiActivity },
-    { id: "leave", label: "My Attendance", icon: FiCalendar },
-    { id: "messages", label: "Feedback", icon: FiMessageCircle },
-    { id: "notifications", label: "Notifications", icon: FiBell },
+    { id: "leave", label: "Leave Requests", icon: FiCalendar },
+    { id: "messages", label: "Messages", icon: FiMessageCircle },
   ];
 
   const recentUpdates = useMemo(() => {
@@ -363,11 +356,10 @@ export default function StudentDashboard() {
         <section className="sd2-section" id="sd2-dashboard">
           {/* IMAGE 2 REPLICA: SMARTLAB STUDENT DASHBOARD */}
           <SmartLabStudentDashboard
-            studentName={user?.name || "Employee"}
-            teamName="Team A"
-            labName={user?.domain || "AI Lab"}
-            domain={user?.domain || "AI Lab · Team A"}
+            studentName={user?.name || "Student"}
+            labName={user?.domain || "My domain"}
             tasks={tasks}
+            loading={loading}
             onSubmitDailyUpdate={() => setSection("updates")}
             onViewProjectPlan={() => setSection("tasks")}
             onReportBlocker={() => setSection("messages")}
@@ -376,14 +368,16 @@ export default function StudentDashboard() {
 
         {/* ═══════ MY TASKS ═══════ */}
         <section className="sd2-section" id="sd2-tasks">
-          <div className="sd2-page-head">
-            <span className="sh-kicker">[ TASK WORKSPACE ]</span>
-            <h2>My tasks</h2>
-            <p>Create tasks, track progress and submit your work.</p>
+          <div className="sd2-task-toolbar">
+            <div className="sd2-page-head sd2-task-page-head">
+              <div><span className="sh-kicker">[ TASK WORKSPACE ]</span><h2>Manage tasks</h2><p>Track deadlines, update progress, and submit your work.</p></div>
+              <button type="button" className="sd2-btn sd2-create-toggle" onClick={() => setShowCreateTask((shown) => !shown)}><FiPlus /> {showCreateTask ? "Close form" : "Create task"}</button>
+            </div>
+            <label className="sd2-task-search"><FiSearch /><input type="search" value={taskSearch} onChange={(e) => setTaskSearch(e.target.value)} placeholder="Search tasks by title, details, or status" aria-label="Search tasks" /></label>
           </div>
           <div className="sd2-tasks-grid">
             {/* Create form */}
-            <div className="sh-card">
+            {showCreateTask && <div className="sh-card sd2-create-card">
               <div className="sh-card-head"><div><span className="sh-kicker">[ NEW TASK ]</span><h3>Create task</h3></div></div>
               <form className="sd2-form" onSubmit={createTask}>
                 <label>Title<input required maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Build the project dashboard" /></label>
@@ -394,19 +388,19 @@ export default function StudentDashboard() {
                 </div>
                 <button className="sd2-btn" disabled={busy}><FiPlus /> Create task</button>
               </form>
-            </div>
+            </div>}
 
             {/* Task list */}
             <div className="sh-card sd2-span-2">
               <div className="sh-card-head">
-                <div><span className="sh-kicker">[ WORKSPACE ]</span><h3>Task list</h3></div>
-                <span className="sh-kicker">{tasks.length} total</span>
+                <div><span className="sh-kicker">[ WORKSPACE ]</span><h3>Your tasks</h3></div>
+                <span className="sh-kicker">{visibleTasks.length} / {tasks.length}</span>
               </div>
               {loading ? <Skeleton count={3} size="lg" /> : tasks.length === 0 ? (
                 <EmptyState icon={FiCalendar} title="No tasks yet" text="Create a task to start tracking." />
-              ) : (
+              ) : visibleTasks.length === 0 ? <EmptyState icon={FiSearch} title="No matching tasks" text="Try another search term." /> : (
                 <div className="sd2-task-list">
-                  {tasks.map((task) => (
+                  {visibleTasks.map((task) => (
                     <article key={task.id} className="sd2-task-card">
                       <div className="sd2-task-top">
                         <div>
@@ -482,9 +476,7 @@ export default function StudentDashboard() {
                 <EmptyState icon={FiFileText} title="No updates yet" text="Your logged updates appear here." />
               ) : (
                 <div className="sd2-update-list">
-                  {tasks.flatMap((t) => (t.updates || []).map((u) => ({ ...u, taskTitle: t.title })))
-                    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
-                    .map((u, i) => (
+                  {recentUpdates.map((u, i) => (
                       <div key={i} className="sd2-update-row">
                         <div>
                           <b>{u.taskTitle}</b>
@@ -551,44 +543,6 @@ export default function StudentDashboard() {
         </section>
 
         {/* ═══════ NOTIFICATIONS ═══════ */}
-        <section className="sd2-section" id="sd2-notifications">
-          <div className="sd2-page-head">
-            <span className="sh-kicker">[ INBOX ]</span>
-            <h2>Notifications</h2>
-            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-              {notifications.some((n) => !n.read) && (
-                <button className="sd2-btn sd2-btn-sm" onClick={markAllRead}>Mark all read</button>
-              )}
-            </div>
-          </div>
-          {loading ? <Skeleton count={4} /> : notifications.length === 0 ? (
-            <div className="sh-card"><EmptyState icon={FiBell} title="All clear" text="No notifications yet." /></div>
-          ) : (
-            <div className="sd2-notif-list">
-              {notifications.map((n) => (
-                <div key={n.id} className={`sh-card sd2-notif ${n.read ? "read" : ""}`} onClick={() => !n.read && markRead(n.id)} style={{ cursor: n.read ? "default" : "pointer" }}>
-                  <div className="sd2-notif-top">
-                    <b>{n.title}</b>
-                    {!n.read && <span className="sd2-chip" style={{ background: "rgba(255,106,0,.15)", color: "#ff6a00", border: "1px solid rgba(255,106,0,.3)" }}>Unread</span>}
-                  </div>
-                  <p className="sd2-muted">{n.body}</p>
-                  {n.kind === "absence" && (
-                    <button className="sd2-btn sd2-btn-sm" style={{ marginTop: 8 }} onClick={(e) => { e.stopPropagation(); setSection("leave"); }}>
-                      Submit a leave reason
-                    </button>
-                  )}
-                  {n.kind === "message" && n.chatFromId && (
-                    <button className="sd2-btn sd2-btn-sm" style={{ marginTop: 8 }} onClick={(e) => { e.stopPropagation(); openMessages(n.chatFromId); }}>
-                      Open message
-                    </button>
-                  )}
-                  <small style={{ opacity: .5, marginTop: 4, display: "block" }}>{new Date(n.createdAt || Date.now()).toLocaleDateString()}</small>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
       </div>
     </DashboardLayout>
   );

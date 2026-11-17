@@ -12,6 +12,7 @@ import Overview from "./dashboard/manager/Overview";
 import Reports from "./dashboard/manager/Reports";
 import Applications from "./dashboard/manager/Applications";
 import Students from "./dashboard/manager/Students";
+import StudentProfile from "./dashboard/manager/StudentProfile";
 import Settings from "./dashboard/manager/Settings";
 import ManagerDashboard from "./dashboard/manager/ManagerDashboard";
 import ManagerMessages from "./dashboard/manager/Messages";
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="applications" element={<Applications />} />
         <Route path="students" element={<Students />} />
+        <Route path="students/:id" element={<StudentProfile />} />
         <Route path="settings" element={<Settings />} />
         <Route path="messages" element={<ManagerMessages />} />
       </Route>

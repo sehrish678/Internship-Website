@@ -799,7 +799,6 @@ export default function InstructorDashboard() {
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(true);
-  const [notifications, setNotifications] = useState([]);
   const [chartViewFilter, setChartViewFilter] = useState("All charts");
   const [messageTarget, setMessageTarget] = useState(null);
 
@@ -811,16 +810,14 @@ export default function InstructorDashboard() {
     setLoading(true);
     try {
       await db.runChecks(user);
-      const [list, rows, taskList, notices] = await Promise.all([
+      const [list, rows, taskList] = await Promise.all([
         db.listStudents(user, { status: "all", limit: 100 }),
         db.getInstructorReport(user),
         db.listDomainTasks(user),
-        db.listNotifications(user),
       ]);
       setStudents(list);
       setReport(rows);
       setTasks(taskList);
-      setNotifications(notices);
     } catch (e) {
       setToast(e.message);
     } finally {
@@ -921,20 +918,6 @@ export default function InstructorDashboard() {
     navigate(`/instructor/students/${encodeURIComponent(student.id)}`);
   };
 
-  const markNotification = async (item) => {
-    await db.markRead(item.id, user);
-    setNotifications((all) =>
-      all.map((n) => (n.id === item.id ? { ...n, read: true } : n))
-    );
-    const student = students.find((s) => s.id === item.studentId);
-    if (student) openStudent(student);
-  };
-
-  const markAll = async () => {
-    await db.markAllRead(user);
-    setNotifications((all) => all.map((n) => ({ ...n, read: true })));
-  };
-
   const exportCsv = () => {
     const headers = [
       "Name",
@@ -974,7 +957,7 @@ export default function InstructorDashboard() {
   };
 
   const navigateSection = (sectionId) => {
-    const linkIds = ["overview", "requests", "report", "tasks", "activity", "messages"];
+    const linkIds = ["overview", "requests", "report", "tasks", "messages"];
     const idx = linkIds.indexOf(sectionId);
     if (idx !== -1) {
       const navButtons = document.querySelectorAll(".dl-side nav button");
@@ -1001,7 +984,6 @@ export default function InstructorDashboard() {
     { id: "requests", label: "Requests", icon: FiUsers },
     { id: "report", label: "Student report", icon: FiBarChart2 },
     { id: "tasks", label: "Student tasks", icon: FiFileText },
-    { id: "activity", label: "Activity", icon: FiClock },
     { id: "messages", label: "Messages", icon: FiMessageSquare },
   ];
 
@@ -1075,7 +1057,7 @@ export default function InstructorDashboard() {
                 <span>Try another status or search.</span>
               </div>
             ) : (
-              <div className="id-request-list">
+              <div className="id-request-list id-people-grid">
                 {filtered.map((student) => (
                   <article className="id-student-row" key={student.id}>
                     <button
@@ -1266,39 +1248,6 @@ export default function InstructorDashboard() {
                     ))}
                   </tbody>
                 </table>
-              </div>
-            )}
-          </section>
-
-          {/* Activity / Notifications */}
-          <section className="panel id-panel" id="activity">
-            <div className="id-section-head">
-              <div>
-                <span className="id-kicker">[ ACTIVITY ]</span>
-                <h2>Notifications</h2>
-              </div>
-              <button className="id-export" onClick={markAll}>
-                Mark all read
-              </button>
-            </div>
-            {notifications.length === 0 ? (
-              <p className="id-muted">No notifications right now.</p>
-            ) : (
-              <div className="id-notice-list">
-                {notifications.map((n) => (
-                  <button
-                    key={n.id}
-                    className={`id-notice ${n.read ? "read" : ""}`}
-                    onClick={() => markNotification(n)}
-                  >
-                    <i className={`id-notice-dot ${n.kind}`} />
-                    <span>
-                      <b>{n.title}</b>
-                      <small>{n.body}</small>
-                    </span>
-                    <time>{ago(n.createdAt)}</time>
-                  </button>
-                ))}
               </div>
             )}
           </section>

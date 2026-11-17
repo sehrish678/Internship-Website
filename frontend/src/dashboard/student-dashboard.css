@@ -25,11 +25,9 @@
 .dl-main[data-active-section="tasks"]     #sd2-tasks,
 .dl-main[data-active-section="updates"]   #sd2-updates,
 .dl-main[data-active-section="leave"]     #sd2-leave,
-.dl-main[data-active-section="messages"]  #sd2-messages,
-.dl-main[data-active-section="notifications"] #sd2-notifications {
+.dl-main[data-active-section="messages"]  #sd2-messages {
   display: block;
 }
-
 /* ── Page heading ───────────────────────────────────────────────── */
 .sd2-page-head {
   margin-bottom: 24px;
@@ -611,3 +609,295 @@
   color: #ffffff;
   margin: 0;
 }
+
+/* Manage tasks: full-width search and task cards, using the existing violet theme. */
+.sd2-task-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.sd2-task-page-head h2 { text-transform: capitalize; }
+.sd2-create-toggle { width: auto; min-width: 150px; }
+.sd2-task-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 18px;
+  padding: 0 15px;
+  min-height: 48px;
+  color: #a855f7;
+  background: rgba(9, 14, 24, .88);
+  border: 1px solid rgba(168, 85, 247, .28);
+  border-radius: 12px;
+}
+.sd2-task-search:focus-within { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168,85,247,.12); }
+.sd2-task-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+  color: #f8fafc;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: inherit;
+}
+.sd2-task-search input::placeholder { color: #64748b; }
+.sd2-tasks-grid { display: flex; flex-direction: column; gap: 16px; }
+.sd2-tasks-grid > .sd2-span-2 { width: 100%; box-sizing: border-box; grid-column: auto; }
+.sd2-tasks-grid > .sh-card:first-child { padding: 20px; }
+.sd2-tasks-grid > .sh-card:first-child .sh-card-head { margin-bottom: 12px; }
+.sd2-task-list { max-height: none; overflow: visible; gap: 10px; padding: 0; }
+.sd2-task-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(15,20,34,.9), rgba(8,11,20,.96));
+  border: 1px solid rgba(148,163,184,.14);
+}
+.sd2-task-card:hover { background: linear-gradient(145deg, rgba(24,20,42,.96), rgba(8,11,20,.98)); border-color: rgba(148,163,184,.26); transform: translateY(-1px); box-shadow: 0 12px 24px rgba(0,0,0,.25); }
+.sd2-task-top { align-items: center; margin-bottom: 10px; }
+.sd2-task-top h4 { font-size: 15px; }
+.sd2-task-top > div { min-width: 0; }
+.sd2-task-top .sd2-muted { margin: 5px 0 0; }
+.sd2-task-meta { flex-wrap: wrap; margin-bottom: 10px; }
+.sd2-task-btns { align-items: center; }
+@media (max-width: 680px) {
+  .sd2-task-page-head { align-items: flex-start; flex-direction: column; }
+  .sd2-create-toggle { width: 100%; }
+  .sd2-task-top { align-items: flex-start; }
+}
+
+/* Daily updates use calm surfaces and neutral field borders within the same theme. */
+.sd2-two-col { gap: 16px; align-items: stretch; }
+.sd2-two-col > .sh-card { box-sizing: border-box; height: 100%; }
+.sd2-two-col .sd2-update-list { max-height: none; overflow: visible; padding-right: 0; }
+.sd2-update-row { background: rgba(255,255,255,.025); border-color: rgba(148,163,184,.14); }
+.sd2-update-row:hover { background: rgba(255,255,255,.045); border-color: rgba(148,163,184,.24); }
+.sd2-form input,
+.sd2-form textarea,
+.sd2-form select {
+  border-color: rgba(148,163,184,.2);
+  background: rgba(6,11,22,.9);
+}
+.sd2-form input:focus,
+.sd2-form textarea:focus,
+.sd2-form select:focus {
+  border-color: rgba(96,165,250,.72);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.14);
+}
+.sd2-task-search { border-color: rgba(148,163,184,.2); }
+.sd2-task-search:focus-within { border-color: rgba(96,165,250,.72); box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
+.sd2-page-head { margin-bottom: 18px; }
+.sd2-page-head h2 { font-size: clamp(20px,1.8vw,24px); }
+.sd2-page-head p { font-size: 12.5px; line-height: 1.5; }
+.sd2-task-page-head h2 { font-size: clamp(20px,1.8vw,24px); }
+.sd2-content .sh-card-head h3 { font-size: 16px; }
+.sd2-task-search { min-height: 42px; margin-bottom: 14px; }
+.sd2-task-search input { font-size: 13px; }
+.sd2-tasks-grid { gap: 12px; }
+.sd2-tasks-grid > .sd2-span-2 { padding: 16px; }
+.sd2-task-list { gap: 8px; }
+.sd2-task-card { padding: 12px 14px; }
+.sd2-task-top h4 { font-size: 13px; }
+.sd2-task-top .sd2-muted { font-size: 11px; }
+.sd2-task-meta { font-size: 11px; }
+.sd2-task-btns .sd2-btn { min-height: 30px; padding: 5px 10px; font-size: 11px; }
+.sd2-task-toolbar {
+  position: sticky;
+  top: 100px;
+  z-index: 25;
+  padding: 10px 0 2px;
+  margin: -10px 0 12px;
+  background: #060b14;
+}
+.sd2-task-toolbar .sd2-page-head { margin-bottom: 10px; }
+.sd2-task-toolbar .sd2-task-search { margin-bottom: 0; }
+.sd2-tasks-grid { display: flex; flex-direction: column; align-items: stretch; }
+.sd2-task-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.sd2-task-card { min-width: 0; padding: 11px 12px; }
+.sd2-task-top { gap: 8px; margin-bottom: 7px; }
+.sd2-task-meta { gap: 7px; margin-bottom: 7px; }
+.sd2-progress-wrap { margin-bottom: 8px; }
+.sd2-task-actions { flex-direction: row; align-items: center; gap: 8px; }
+.sd2-file-pick { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 9px; font-size: 10px; }
+.sd2-task-btns { flex: 0 0 auto; flex-wrap: nowrap; gap: 5px; }
+
+/* Updates and chat use the available viewport; only the conversation itself scrolls. */
+.dl-student .dl-main[data-active-section="updates"],
+.dl-student .dl-main[data-active-section="messages"],
+.dl-student .dl-main[data-active-section="tasks"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+.dl-student .dl-main[data-active-section="updates"] > .dl-top,
+.dl-student .dl-main[data-active-section="messages"] > .dl-top,
+.dl-student .dl-main[data-active-section="tasks"] > .dl-top { flex: 0 0 auto; margin-bottom: 12px; }
+.dl-student .dl-main[data-active-section="updates"] > .sd2-content,
+.dl-student .dl-main[data-active-section="messages"] > .sd2-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0 20px 10px;
+}
+.dl-student .dl-main[data-active-section="tasks"] > .sd2-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0 20px 10px;
+}
+.dl-student .sd2-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 20px 24px;
+  box-sizing: border-box;
+}
+.dl-student .dl-main[data-active-section="tasks"] #sd2-tasks {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-toolbar {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
+  margin: 0 0 10px;
+  padding: 0 0 2px;
+  background: transparent;
+}
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-page-head { margin-bottom: 8px; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-tasks-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  gap: 10px;
+}
+.dl-student .dl-main[data-active-section="tasks"] .sd2-create-card {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+}
+.dl-student .dl-main[data-active-section="tasks"] .sd2-tasks-grid > .sd2-span-2 {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.dl-student .dl-main[data-active-section="tasks"] .sd2-tasks-grid > .sd2-span-2 > .sh-card-head { flex: 0 0 auto; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  align-content: start;
+  padding-right: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148,163,184,.28) transparent;
+}
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-list::-webkit-scrollbar { width: 6px; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-list::-webkit-scrollbar-thumb { background: rgba(148,163,184,.28); border-radius: 8px; }
+.dl-student .dl-main[data-active-section="updates"] #sd2-updates,
+.dl-student .dl-main[data-active-section="messages"] #sd2-messages {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.dl-student .dl-main[data-active-section="updates"] #sd2-updates > .sd2-page-head { flex: 0 0 auto; margin-bottom: 10px; }
+.dl-student .dl-main[data-active-section="updates"] #sd2-updates > .sd2-two-col { flex: 1 1 auto; min-height: 0; gap: 12px; }
+.dl-student .dl-main[data-active-section="updates"] #sd2-updates > .sd2-two-col > .sh-card { min-height: 0; padding: 16px; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-form { gap: 8px; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-form textarea { min-height: 62px; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-list { gap: 7px; margin-top: 0; }
+.dl-student .dl-main[data-active-section="updates"] #sd2-updates > .sd2-two-col > .sh-card:last-child {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148,163,184,.28) transparent;
+}
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-list::-webkit-scrollbar { width: 6px; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-list::-webkit-scrollbar-thumb { background: rgba(148,163,184,.28); border-radius: 8px; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-row { padding: 8px 10px; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-row p { margin-top: 2px; }
+.dl-student .dl-main[data-active-section="messages"] .chat-layout {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  border-color: rgba(148,163,184,.16);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28);
+}
+@media (max-width: 760px) {
+  .dl-student .dl-main > .sd2-content { padding-left: 12px; padding-right: 12px; }
+  .dl-student .dl-main[data-active-section="updates"] > .sd2-content,
+  .dl-student .dl-main[data-active-section="messages"] > .sd2-content,
+  .dl-student .dl-main[data-active-section="tasks"] > .sd2-content { padding-left: 12px; padding-right: 12px; }
+  .sd2-task-toolbar { top: 86px; }
+  .dl-student .dl-main[data-active-section="updates"],
+  .dl-student .dl-main[data-active-section="messages"] { overflow-y: auto; }
+  .dl-student .dl-main[data-active-section="updates"] > .sd2-content,
+  .dl-student .dl-main[data-active-section="messages"] > .sd2-content { flex: 0 0 auto; min-height: auto; }
+  .dl-student .dl-main[data-active-section="updates"] #sd2-updates > .sd2-two-col { flex: 0 0 auto; grid-template-columns: 1fr; }
+  .dl-student .dl-main[data-active-section="updates"] #sd2-updates > .sd2-two-col > .sh-card:last-child { display: block; overflow: visible; }
+  .dl-student .dl-main[data-active-section="updates"] .sd2-update-list { max-height: none; overflow: visible; padding-right: 0; }
+  .dl-student .dl-main[data-active-section="messages"] .chat-layout { flex: 0 0 auto; height: calc(100dvh - 150px); min-height: 480px; }
+  .sd2-task-actions { align-items: stretch; flex-direction: column; }
+  .sd2-task-btns { justify-content: flex-start; }
+}
+.sd2-form { gap: 11px; }
+.sd2-form label { font-size: 12px; }
+.sd2-update-row { padding: 10px 12px; }
+.sd2-update-row b { font-size: 12.5px; }
+.sd2-update-row p { font-size: 12px; }
+
+/* Blue, lime, and violet accents carry through each student workspace page. */
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-search svg,
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-meta svg { color: #3b82f6; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-page-head .sh-kicker { color: #a3e635; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-create-toggle svg { color: #a3e635; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-search:focus-within { border-color: rgba(59,130,246,.65); }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-progress-bar span { background: linear-gradient(90deg,#3b82f6,#a855f7); box-shadow: none; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-progress-wrap b { color: #60a5fa; }
+.dl-student .dl-main[data-active-section="tasks"] .sd2-task-card:has(.sh-badge.submitted) .sd2-progress-bar span { background: #a3e635; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-form input[type="range"] { accent-color: #3b82f6; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-page-head .sh-kicker { color: #a3e635; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-form button svg { color: #a3e635; }
+.dl-student .dl-main[data-active-section="updates"] .sd2-update-row small { color: #60a5fa; }
+.dl-student .dl-main[data-active-section="leave"] .sd2-form input[type="date"] { accent-color: #3b82f6; }
+.dl-student .dl-main[data-active-section="leave"] .sd2-form button svg { color: #a3e635; }
+.dl-student .dl-main[data-active-section="leave"] .sd2-page-head .sh-kicker { color: #a3e635; }
+.dl-student .dl-main[data-active-section="leave"] .sd2-leave-row .sh-badge.pending { color: #60a5fa; background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.34); }
+.dl-student .dl-main[data-active-section="messages"] .chat-search svg { color: #3b82f6; }
+.dl-student .dl-main[data-active-section="messages"] .chat-search:focus-within,
+.dl-student .dl-main[data-active-section="messages"] .chat-composer textarea:focus { border-color: rgba(59,130,246,.7); box-shadow: 0 0 0 3px rgba(59,130,246,.14); }
+.dl-student .dl-main[data-active-section="messages"] .chat-thread-item.active { background: rgba(59,130,246,.1); border-left-color: #3b82f6; }
+.dl-student .dl-main[data-active-section="messages"] .chat-bubble-wrap.self .chat-bubble { background: linear-gradient(135deg,#2563eb,#7c3aed); box-shadow: 0 4px 16px rgba(59,130,246,.22); }
+.dl-student .dl-main[data-active-section="messages"] .chat-seen-mark { color: #a3e635; }
+.dl-student .dl-main[data-active-section="messages"] .chat-send-btn { background: linear-gradient(135deg,#2563eb,#6d28d9); border-color: rgba(96,165,250,.35); box-shadow: 0 0 14px rgba(59,130,246,.22); }

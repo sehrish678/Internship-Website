@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FiPlus, FiMoreHorizontal, FiArrowUpRight, FiCheck } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import Avatar, { getAvatarFor } from "./Avatar";
 import "./SpinMaaserDashboard.css";
 
 const MANAGER_CHART_SERIES = [
@@ -29,13 +30,6 @@ const smoothLinePath = (points) => {
 const smoothAreaPath = (points, bottom) => {
   if (points.length < 2) return "";
   return `${smoothLinePath(points)} L ${points.at(-1).x},${bottom} L ${points[0].x},${bottom} Z`;
-};
-
-const PIPELINE_PERIODS = ["30.10.24", "31.10.24", "01.11.24", "02.11.24", "03.11.24"];
-const PIPELINE_SAMPLE_VALUES = {
-  Pending: [2, 6, 4, 8, 7],
-  Active: [3, 5, 9, 7, 11],
-  Roster: [4, 7, 6, 10, 9],
 };
 
 const defaultTransactions = [
@@ -159,23 +153,6 @@ export default function SpinMaaserDashboard({
   const [showFundsModal, setShowFundsModal] = useState(false);
   const [modalAmount, setModalAmount] = useState("");
   const [modalSuccess, setModalSuccess] = useState(false);
-  const [activeStatus, setActiveStatus] = useState(0);
-  const managerStatusGraph = isManager
-    ? [
-        { label: "Pending", value: managerStats.applications, color: "#A855F7" },
-        { label: "Active", value: managerStats.teachers, color: "#A3E635" },
-        { label: "Roster", value: managerInstructors.length, color: "#3B82F6" },
-      ]
-    : [];
-  const pipelineBounds = { left: 48, right: 492, top: 32, bottom: 126 };
-  const pipelineMax = Math.max(1, ...Object.values(PIPELINE_SAMPLE_VALUES).flat());
-  const managerPipelineSeries = managerStatusGraph.map((item) => ({
-    ...item,
-    points: PIPELINE_SAMPLE_VALUES[item.label].map((value, index) => ({
-      x: pipelineBounds.left + (index * (pipelineBounds.right - pipelineBounds.left)) / (PIPELINE_PERIODS.length - 1),
-      y: pipelineBounds.bottom - (value / pipelineMax) * (pipelineBounds.bottom - pipelineBounds.top),
-    })),
-  }));
   const managerChartTotals = managerGraph.reduce(
     (totals, item) => ({
       enrolled: totals.enrolled + Number(item.enrolled || 0),
@@ -232,7 +209,7 @@ export default function SpinMaaserDashboard({
         <div className="sm-strip-metrics">
           <div className="sm-strip-item">
             <span className="sm-dot sm-dot-blue" />
-            <span className="sm-strip-lbl">{isManager ? "Students" : "CF"}</span>
+            <span className="sm-strip-lbl">{isManager ? "Active students" : "CF"}</span>
             <b className="sm-strip-val">{isManager ? managerStats.students : cfValue}</b>
           </div>
           <div className="sm-strip-item">
@@ -280,51 +257,54 @@ export default function SpinMaaserDashboard({
             <div className="sm-stacked-cards">
               {/* Card 1 */}
               <div className="sm-card sm-metric-card">
-                <span className="sm-card-label">{isManager ? "Total Students" : "Your Contribution"}</span>
+                <span className="sm-card-label">{isManager ? "Active Students" : "Your Contribution"}</span>
                 <div className="sm-metric-amount">{isManager ? managerStats.students : contributionValue}</div>
 
-                {/* Progress bar with scale ticks */}
-                <div className="sm-progress-track">
-                  <div className="sm-progress-fill" style={{ width: "68%" }} />
-                  <div className="sm-ticks-grid">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                </div>
-                <div className="sm-scale-labels">
-                  <span>{isManager ? "0" : "50"}</span>
-                  <span>{isManager ? "25%" : "150"}</span>
-                  <span>{isManager ? "50%" : "250"}</span>
-                  <span>{isManager ? "100%" : "350"}</span>
-                </div>
+                {isManager ? (
+                  <>
+                    <p className="sm-manager-metric-note">Currently enrolled</p>
+                    <div className="sm-progress-track sm-manager-live-track" aria-hidden="true">
+                      <div className="sm-progress-fill" style={{ width: "68%" }} />
+                      <div className="sm-ticks-grid"><span /><span /><span /><span /></div>
+                    </div>
+                    <div className="sm-scale-labels"><span>0</span><span>25%</span><span>50%</span><span>100%</span></div>
+                  </>
+                ) : (
+                  <>
+                    <div className="sm-progress-track">
+                      <div className="sm-progress-fill" style={{ width: "68%" }} />
+                      <div className="sm-ticks-grid"><span /><span /><span /><span /></div>
+                    </div>
+                    <div className="sm-scale-labels"><span>50</span><span>150</span><span>250</span><span>350</span></div>
+                  </>
+                )}
               </div>
 
               {/* Card 2 */}
               <div className="sm-card sm-metric-card">
                 <div className="sm-card-header-flex">
                   <span className="sm-card-label">{isManager ? "Active Teachers" : "Your Required Fund"}</span>
-                  {isManager ? <span className="sm-badge-lime">STAFF</span> : <span className="sm-badge-lime">+35%</span>}
+                  {!isManager && <span className="sm-badge-lime">+35%</span>}
                 </div>
                 <div className="sm-metric-amount">{isManager ? managerStats.teachers : requiredFundValue}</div>
 
-                {/* Progress bar with scale ticks */}
-                <div className="sm-progress-track">
-                  <div className="sm-progress-fill" style={{ width: "74%" }} />
-                  <div className="sm-ticks-grid">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                </div>
-                <div className="sm-scale-labels">
-                  <span>{isManager ? "0" : "50"}</span>
-                  <span>{isManager ? "25%" : "150"}</span>
-                  <span>{isManager ? "50%" : "250"}</span>
-                  <span>{isManager ? "100%" : "350"}</span>
-                </div>
+                {isManager ? (
+                  <>
+                    <p className="sm-manager-metric-note">
+                      {managerStats.teachers} of {managerStats.totalTeachers} active
+                    </p>
+                    <div className="sm-progress-track sm-manager-live-track" aria-hidden="true">
+                      <div className="sm-progress-fill" style={{ width: "68%" }} />
+                      <div className="sm-ticks-grid"><span /><span /><span /><span /></div>
+                    </div>
+                    <div className="sm-scale-labels"><span>0</span><span>25%</span><span>50%</span><span>100%</span></div>
+                  </>
+                ) : (
+                  <>
+                    <div className="sm-progress-track"><div className="sm-progress-fill" style={{ width: "74%" }} /><div className="sm-ticks-grid"><span /><span /><span /><span /></div></div>
+                    <div className="sm-scale-labels"><span>50</span><span>150</span><span>250</span><span>350</span></div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -332,121 +312,16 @@ export default function SpinMaaserDashboard({
             <div className="sm-card sm-prominent-card">
               {isManager ? (
                 <>
-                  <div className="sm-pipeline-head">
-                    <div>
-                    <span className="sm-card-label">Instructor pipeline</span>
-                      <strong>{managerStatusGraph[activeStatus].label}</strong>
-                    </div>
-                    <span className="sm-pipeline-value">{managerStatusGraph[activeStatus].value}</span>
+                  <div className="sm-manager-applications-hero">
+                    <span className="sm-card-label">Instructor applications</span>
+                    <strong>{managerStats.applications}</strong>
+                    <span className="sm-manager-metric-note">
+                      {managerStats.applications === 1 ? "application" : "applications"} waiting for review
+                    </span>
+                    <button type="button" className="sm-btn-blue-pill sm-pipeline-action" onClick={handleAddFunds}>
+                      Review applications
+                    </button>
                   </div>
-                  <div className="sm-pipeline-chart sm-pipeline-wavechart">
-                    <div className="sm-pipeline-legend">
-                      {managerPipelineSeries.map((series, index) => (
-                        <button
-                          key={series.label}
-                          type="button"
-                          className={`sm-pipeline-legend-item ${activeStatus === index ? "active" : ""}`}
-                          style={{ "--series-color": series.color }}
-                          aria-pressed={activeStatus === index}
-                          onMouseEnter={() => setActiveStatus(index)}
-                          onFocus={() => setActiveStatus(index)}
-                          onClick={() => setActiveStatus(index)}
-                        >
-                          <span />
-                          {series.label}
-                        </button>
-                      ))}
-                      <small>Sample trend</small>
-                    </div>
-                    <svg
-                      viewBox="0 0 540 170"
-                      className="sm-pipeline-wave-svg"
-                      role="img"
-                      aria-label="Illustrative trends for pending applications, active instructors, and roster"
-                      preserveAspectRatio="none"
-                    >
-                      <defs>
-                        {managerPipelineSeries.map((series) => (
-                          <linearGradient
-                            key={series.label}
-                            id={`sm-pipeline-${series.label.toLowerCase()}-area`}
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop offset="0%" stopColor={series.color} stopOpacity="0.28" />
-                            <stop offset="100%" stopColor={series.color} stopOpacity="0.015" />
-                          </linearGradient>
-                        ))}
-                      </defs>
-                      {[0, 0.5, 1].map((ratio) => {
-                        const y = pipelineBounds.bottom - ratio * (pipelineBounds.bottom - pipelineBounds.top);
-                        return (
-                          <line
-                            key={ratio}
-                            x1={pipelineBounds.left}
-                            y1={y}
-                            x2={pipelineBounds.right}
-                            y2={y}
-                            className="sm-pipeline-grid-line"
-                          />
-                        );
-                      })}
-                      {PIPELINE_PERIODS.map((period, index) => {
-                        const x = pipelineBounds.left + (index * (pipelineBounds.right - pipelineBounds.left)) / (PIPELINE_PERIODS.length - 1);
-                        return (
-                          <line
-                            key={`${period}-grid`}
-                            x1={x}
-                            y1={pipelineBounds.top}
-                            x2={x}
-                            y2={pipelineBounds.bottom}
-                            className="sm-pipeline-grid-line"
-                          />
-                        );
-                      })}
-                      {managerPipelineSeries.map((series, index) => (
-                        <g key={series.label}>
-                          <path
-                            d={smoothAreaPath(series.points, pipelineBounds.bottom)}
-                            fill={`url(#sm-pipeline-${series.label.toLowerCase()}-area)`}
-                          />
-                          <path
-                            d={smoothLinePath(series.points)}
-                            fill="none"
-                            stroke={series.color}
-                            strokeWidth={activeStatus === index ? "3.5" : "2.75"}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="sm-pipeline-series-line"
-                          />
-                          <circle
-                            cx={series.points.at(-1).x}
-                            cy={series.points.at(-1).y}
-                            r={activeStatus === index ? "5" : "3.5"}
-                            fill={series.color}
-                            stroke="#ffffff"
-                            strokeWidth="2"
-                          />
-                        </g>
-                      ))}
-                      {PIPELINE_PERIODS.map((period, index) => (
-                        <text
-                          key={period}
-                          x={pipelineBounds.left + (index * (pipelineBounds.right - pipelineBounds.left)) / (PIPELINE_PERIODS.length - 1)}
-                          y="154"
-                          textAnchor="middle"
-                          className="sm-pipeline-axis-label"
-                        >
-                          {period}
-                        </text>
-                      ))}
-                    </svg>
-                  </div>
-                  <button type="button" className="sm-btn-blue-pill sm-pipeline-action" onClick={handleAddFunds}>
-                    Open applications
-                  </button>
                 </>
               ) : (
                 <>
@@ -658,7 +533,7 @@ export default function SpinMaaserDashboard({
         <div className="sm-right-section">
           <div className={`sm-card sm-transactions-card ${isManager ? "sm-manager-applications-card" : ""}`}>
             <div className="sm-transactions-head">
-              <h3>{isManager ? "Instructor applications" : "Transactions"}</h3>
+              <h3>{isManager ? "Instructor directory" : "Transactions"}</h3>
               <button type="button" className="sm-more-btn" aria-label="More options">
                 <FiMoreHorizontal />
               </button>
@@ -669,19 +544,18 @@ export default function SpinMaaserDashboard({
                 const rowKey = tx.id || tx.applicationId;
                 const rowContent = (
                   <>
-                    <div
-                      className="sm-tx-avatar"
-                      style={{
-                        background: tx.avatarBg || (tx.status === "pending" ? "#A855F7" : "#3B82F6"),
-                        boxShadow: `0 0 10px ${(tx.avatarBg || "#3B82F6")}55`,
-                      }}
-                    >
-                      <span>{tx.avatarInitial || tx.name?.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
-                    </div>
+                    {isManager ? (
+                      <Avatar src={getAvatarFor(tx.id || tx.name)} name={tx.name || "Instructor"} size="sm" className="sm-tx-profile-image" />
+                    ) : (
+                      <div className="sm-tx-avatar" style={{ background: tx.avatarBg || (tx.status === "pending" ? "#A855F7" : "#3B82F6"), boxShadow: `0 0 10px ${(tx.avatarBg || "#3B82F6")}55` }}>
+                        <span>{tx.avatarInitial || tx.name?.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
+                      </div>
+                    )}
 
                     <div className="sm-tx-info">
                       <span className="sm-tx-title">{isManager ? tx.name : tx.title}</span>
                       <span className="sm-tx-sub">{isManager ? tx.domain || "General" : tx.subtitle}</span>
+                      {isManager && <span className="sm-tx-date sm-manager-email">{tx.email || "Email unavailable"}</span>}
                     </div>
 
                     <div className="sm-tx-meta">
@@ -694,7 +568,7 @@ export default function SpinMaaserDashboard({
                           ? tx.status === "pending" ? "Pending" : tx.status === "rejected" ? "Rejected" : tx.status === "blocked" ? "Blocked" : "Active"
                           : tx.amount}
                       </span>
-                      <span className="sm-tx-date">{isManager ? tx.email || "Application received" : tx.date}</span>
+                      {!isManager && <span className="sm-tx-date">{tx.date}</span>}
                     </div>
                   </>
                 );

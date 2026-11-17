@@ -8,20 +8,11 @@ export default function Overview() {
   const nav = useNavigate();
   const {
     user,
-    dashboard,
     instructors,
     students,
     months,
     byMonth,
   } = useManager();
-
-  const latest = dashboard?.students
-    ? {
-        enrolled: Number(dashboard.students.selected ?? 0),
-        rejected: Number(dashboard.students.rejected ?? 0),
-        blocked: Number(dashboard.students.blocked ?? 0),
-      }
-    : { enrolled: 1248, rejected: 140, blocked: 25 };
 
   const pending = instructors.filter((i) => i.status === "pending");
   const activeTeachers = instructors.filter((i) => i.status === "active").length;
@@ -36,8 +27,10 @@ export default function Overview() {
         userName={user?.name || "Manager"}
         role="manager"
         managerStats={{
-          students: enrolledStudents || latest.enrolled,
-          teachers: activeTeachers || instructors.length,
+          students: enrolledStudents,
+          enrolledStudents,
+          teachers: activeTeachers,
+          totalTeachers: instructors.length,
           applications: pendingApplications,
         }}
         managerInstructors={instructors}

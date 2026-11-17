@@ -1,14 +1,3 @@
-/* ==========================================================================
-   VOXA Electric Cobalt & Cyber Blue Theme — Dashboard Shell & Layout
-   Shared across Student, Instructor, and Manager Dashboards.
-   Palette:
-   - Deep Void Black:   #040404
-   - Deep Space Navy:   #060B14
-   - Intense Cobalt:    #6d28d9
-   - Electric Azure:    #a855f7
-   - Pure Crisp White:  #ffffff
-   ========================================================================== */
-
 .dl {
   --orange: #a855f7;
   --orange-soft: #c084fc;
@@ -18,7 +7,10 @@
   --pending: #7338d0;
   display: grid;
   grid-template-columns: 254px minmax(0, 1fr);
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
   color: #ffffff;
   background:
     radial-gradient(ellipse at 80% 0%, rgba(168, 85, 247, 0.14), transparent 42%),
@@ -35,6 +27,8 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
@@ -201,7 +195,14 @@
 
 .dl-main {
   min-width: 0;
-  padding: 24px clamp(16px, 3vw, 40px) 60px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  padding: 24px clamp(16px, 3vw, 40px) 32px;
   background: transparent;
 }
 
@@ -251,17 +252,107 @@
 }
 
 .dl-top h1 {
-  font-size: clamp(22px, 2.5vw, 28px);
+  font-size: clamp(20px, 2vw, 25px);
   font-weight: 600;
   letter-spacing: -0.035em;
   color: #ffffff;
   margin: 0;
 }
 
+.dl-student .dl-top h1 {
+  color: transparent;
+  background: linear-gradient(90deg, #3b82f6 0%, #a855f7 52%, #a3e635 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dl-student .dl-top {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: 24px;
+  padding-right: clamp(16px, 3vw, 40px);
+  padding-left: clamp(16px, 3vw, 40px);
+  background: #080d1a;
+}
+
+.dl-student .dl-main {
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* Match the student navigation to the manager dashboard's navy sidebar. */
+.dl-student .dl-side {
+  background: #080d1a;
+  border-right: 1px solid #26334a;
+  box-shadow: 4px 0 18px rgba(8, 13, 26, 0.18);
+  backdrop-filter: none;
+}
+
+.dl-student .dl-brand { color: #f8fafc; text-shadow: none; }
+.dl-student .dl-brand span { color: #3b82f6; }
+.dl-student .dl-brand img { border-color: #26334a; box-shadow: none; }
+.dl-student .dl-side nav a,
+.dl-student .dl-side nav button { border-radius: 8px; transition: none; }
+.dl-student .dl-side nav a:hover,
+.dl-student .dl-side nav button:hover,
+.dl-student .dl-side nav a.active,
+.dl-student .dl-side nav button.active {
+  color: #ffffff !important;
+  background: #19304e !important;
+  border: 1px solid #294666;
+  border-radius: 8px !important;
+  box-shadow: none;
+  transform: none;
+}
+.dl-student .dl-side nav a:hover svg,
+.dl-student .dl-side nav button:hover svg,
+.dl-student .dl-side nav a.active svg,
+.dl-student .dl-side nav button.active svg { filter: none; }
+.dl-student .dl-side nav a:nth-child(1) svg,
+.dl-student .dl-side nav button:nth-child(1) svg,
+.dl-student .dl-side nav a:nth-child(4) svg,
+.dl-student .dl-side nav button:nth-child(4) svg { color: #3b82f6 !important; }
+.dl-student .dl-side nav a:nth-child(2) svg,
+.dl-student .dl-side nav button:nth-child(2) svg,
+.dl-student .dl-side nav a:nth-child(5) svg,
+.dl-student .dl-side nav button:nth-child(5) svg { color: #a3e635 !important; }
+.dl-student .dl-side nav a:nth-child(3) svg,
+.dl-student .dl-side nav button:nth-child(3) svg,
+.dl-student .dl-side nav a:nth-child(6) svg,
+.dl-student .dl-side nav button:nth-child(6) svg { color: #a855f7 !important; }
+.dl-student .dl-sidebar-user { background: #101a2d; border-color: #26334a; }
+.dl-student .dl-sidebar-user-info b { color: #f8fafc; }
+.dl-student .dl-sidebar-user-info small { color: #9aabc3; }
+.dl-student .dl-sidebar-avatar { background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: none; }
+.dl-student .dl-sidebar-online-dot { border-color: #101a2d; }
+.dl-student .dl-out {
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  border-color: #3b82f6;
+  border-radius: 8px;
+  box-shadow: none;
+  transition: none;
+}
+.dl-student .dl-out:hover,
+.dl-student .dl-out:active {
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  border-color: #3b82f6;
+  color: #ffffff;
+  box-shadow: none;
+  transform: none;
+}
+
 .dl-top p {
   margin: 3px 0 0;
   color: #94A3B8;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 
 .dl-top-actions {
