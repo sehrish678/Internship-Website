@@ -224,10 +224,10 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                 </div>
               )}
             </div>
-            <div className="dl-user">
+            {/* <div className="dl-user">
               <span className="dl-av">{initials}</span>
               <div><b>{user?.name}</b><small className="dl-role">{user?.role} · {user?.domain || ""}</small></div>
-            </div>
+            </div> */}
           </div>
         </header>
         {children}
