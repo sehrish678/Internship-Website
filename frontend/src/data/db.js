@@ -65,6 +65,13 @@ async function request(path, options = {}) {
   return result.data ?? result;
 }
 
+export async function subscribeToNewsletter(email) {
+  return request("/newsletter", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
 function normalizeUser(user) {
   if (!user) return null;
 
