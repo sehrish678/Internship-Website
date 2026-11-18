@@ -1369,13 +1369,39 @@
   overflow: hidden;
 }
 .dl-instructor .dl-top { width: 100%; max-width: none; margin: 0 0 14px; }
-.dl-instructor .dl-side { background: linear-gradient(180deg, #0b0e18 0%, #07090f 52%, #040404 100%); border-right-color: rgba(148, 163, 184, .14); box-shadow: 6px 0 24px rgba(0, 0, 0, .42); }
+.dl-instructor .dl-side { background: #080d1a; border-right: 1px solid #26334a; box-shadow: 4px 0 18px rgba(8, 13, 26, .18); }
+.dl-instructor .dl-brand { color: #f8fafc; text-shadow: none; }
+.dl-instructor .dl-brand span { color: #3b82f6; }
+.dl-instructor .dl-side nav a,
+.dl-instructor .dl-side nav button { border-radius: 8px; transition: none; }
 .dl-instructor .dl-side nav a svg,
-.dl-instructor .dl-side nav button svg { color: #60a5fa; filter: none; }
+.dl-instructor .dl-side nav button svg { color: #3b82f6; filter: none; }
 .dl-instructor .dl-side nav a.active,
-.dl-instructor .dl-side nav button.active { background: rgba(59, 130, 246, .17); border-color: rgba(96, 165, 250, .26); box-shadow: none; color: #f8fafc !important; }
+.dl-instructor .dl-side nav button.active,
+.dl-instructor .dl-side nav a:hover,
+.dl-instructor .dl-side nav button:hover { background: #19304e !important; border: 1px solid #294666; border-radius: 8px !important; box-shadow: none; color: #ffffff !important; transform: none; }
 .dl-instructor .dl-side nav a.active svg,
-.dl-instructor .dl-side nav button.active svg { color: #60a5fa !important; filter: none; }
+.dl-instructor .dl-side nav button.active svg,
+.dl-instructor .dl-side nav a:hover svg,
+.dl-instructor .dl-side nav button:hover svg { filter: none; }
+.dl-instructor .dl-side nav a:nth-child(1) svg,
+.dl-instructor .dl-side nav button:nth-child(1) svg,
+.dl-instructor .dl-side nav a:nth-child(3) svg,
+.dl-instructor .dl-side nav button:nth-child(3) svg { color: #3b82f6 !important; }
+.dl-instructor .dl-side nav a:nth-child(2) svg,
+.dl-instructor .dl-side nav button:nth-child(2) svg,
+.dl-instructor .dl-side nav a:nth-child(4) svg,
+.dl-instructor .dl-side nav button:nth-child(4) svg { color: #a3e635 !important; }
+.dl-instructor .dl-side nav a:nth-child(5) svg,
+.dl-instructor .dl-side nav button:nth-child(5) svg { color: #a855f7 !important; }
+.dl-instructor .dl-sidebar-user { background: #101a2d; border-color: #26334a; }
+.dl-instructor .dl-sidebar-user-info b { color: #f8fafc; }
+.dl-instructor .dl-sidebar-user-info small { color: #9aabc3; }
+.dl-instructor .dl-sidebar-avatar { background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: none; }
+.dl-instructor .dl-sidebar-online-dot { border-color: #101a2d; }
+.dl-instructor .dl-out { background: linear-gradient(100deg, #2563eb, #7c3aed); border-color: #3b82f6; border-radius: 8px; box-shadow: none; transition: none; }
+.dl-instructor .dl-out:hover,
+.dl-instructor .dl-out:active { background: linear-gradient(100deg, #2563eb, #7c3aed); box-shadow: none; transform: none; }
 .id-instructor-dashboard .sm-main-grid { flex: 1 1 auto; min-height: 0; }
 .id-instructor-dashboard .sm-top-cards-row { min-height: 248px; }
 .id-instructor-dashboard .sm-stacked-cards { grid-template-rows: repeat(2, minmax(0, 1fr)); }
@@ -1612,4 +1638,20 @@
   .id-overview-task { grid-template-columns: 30px minmax(0, 1fr) auto; }
   .id-overview-task time { grid-column: 2; }
   .id-overview-task-status { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* The overview contains stacked dashboard panels, so let the main workspace scroll through them. */
+.dl-instructor .dl-main[data-active-section="overview"] { overflow-y: auto; overscroll-behavior-y: contain; }
+.dl-instructor .dl-main[data-active-section="overview"] .id-page { flex: 0 0 auto; height: auto; overflow: visible; }
+.dl-instructor .dl-main[data-active-section="overview"] .id-page .id-overview-view { flex: 0 0 auto; height: auto; overflow: visible; }
+.dl-instructor .dl-main[data-active-section="overview"] .id-instructor-dashboard { height: auto; min-height: calc(100dvh - 170px); overflow: visible; }
+.dl-instructor .dl-main[data-active-section="overview"] .id-instructor-dashboard .sm-main-grid { flex: 0 0 auto; overflow: visible; }
+.dl-instructor .dl-main[data-active-section="overview"] { padding-top: 0; }
+.dl-instructor .dl-main[data-active-section="overview"] .dl-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  margin: 0 0 8px;
+  padding: 4px 0 8px;
+  background: #040b18;
 }
