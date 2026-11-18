@@ -1,4 +1,3 @@
-import SpinMaaserDashboard from "./shared/SpinMaaserDashboard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -22,6 +21,7 @@ import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
 import { Avatar } from "./shared/index";
+import "./shared/SpinMaaserDashboard.css";
 import MessagesPage from "./shared/MessagesPage";
 import useInView from "../hooks/useInView";
 import "./instructor-dashboard.css";
@@ -787,6 +787,63 @@ function KpiMetricsWidget({ studentsCount, tasksCount, completedCount, pendingCo
 /* ==========================================================================
    MAIN INSTRUCTOR DASHBOARD
    ========================================================================== */
+function InstructorOverview({ user, students, tasks, overdueCount, onNavigate, onOpenStudent, onChangeStatus }) {
+  const pendingStudents = students.filter((student) => student.status === "pending");
+  const activeStudents = students.filter((student) => student.status === "enrolled").length;
+  const completedTasks = tasks.filter((task) => task.status === "submitted").length;
+  const openTasks = tasks.length - completedTasks;
+  const recentTasks = [...tasks]
+    .sort((a, b) => String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")))
+    .slice(0, 5);
+
+  const taskStatusData = [
+    { label: "Open", value: openTasks, color: "#3B82F6" },
+    { label: "Submitted", value: completedTasks, color: "#A3E635" },
+    { label: "Overdue", value: overdueCount, color: "#A855F7" },
+  ];
+  const taskMax = Math.max(1, ...taskStatusData.map((item) => item.value));
+
+  return (
+    <section className="sm-dashboard-root sm-manager-mode id-instructor-dashboard">
+      <div className="sm-header-strip">
+        <div className="sm-strip-metrics">
+          <div className="sm-strip-item"><span className="sm-dot sm-dot-blue" /><span className="sm-strip-lbl">Active students</span><b className="sm-strip-val">{activeStudents}</b></div>
+          <div className="sm-strip-item"><span className="sm-dot sm-dot-green" /><span className="sm-strip-lbl">Open tasks</span><b className="sm-strip-val">{openTasks}</b></div>
+          <div className="sm-strip-item"><span className="sm-dot sm-dot-purple" /><span className="sm-strip-lbl">New requests</span><b className="sm-strip-val">{pendingStudents.length}</b></div>
+        </div>
+        <div className="sm-strip-actions"><button type="button" className="sm-btn-primary" onClick={() => onNavigate("requests")}>Review requests</button></div>
+      </div>
+
+      <div className="sm-welcome-head"><h2>Welcome, {user?.name || "Instructor"}!</h2></div>
+      <div className="sm-main-grid id-instructor-main-grid">
+        <div className="sm-left-section">
+          <div className="sm-top-cards-row">
+            <div className="sm-stacked-cards">
+              <article className="sm-card sm-metric-card"><span className="sm-card-label">Active students</span><div className="sm-metric-amount">{activeStudents}</div><p className="sm-manager-metric-note">Enrolled in {user?.domain || "your domain"}</p><div className="sm-progress-track sm-manager-live-track" aria-hidden="true"><div className="sm-progress-fill" style={{ width: "68%" }} /><div className="sm-ticks-grid"><span /><span /><span /><span /></div></div><div className="sm-scale-labels"><span>0</span><span>25%</span><span>50%</span><span>100%</span></div></article>
+              <article className="sm-card sm-metric-card"><span className="sm-card-label">Task progress</span><div className="sm-metric-amount">{completedTasks} / {tasks.length}</div><p className="sm-manager-metric-note">Tasks submitted by students</p><div className="sm-progress-track sm-manager-live-track" aria-label={`${tasks.length ? Math.round(completedTasks / tasks.length * 100) : 0}% of tasks submitted`}><div className="sm-progress-fill" style={{ width: `${tasks.length ? Math.round(completedTasks / tasks.length * 100) : 0}%` }} /></div><div className="sm-scale-labels"><span>0</span><span>25%</span><span>50%</span><span>100%</span></div></article>
+            </div>
+
+            <article className="sm-card sm-prominent-card id-instructor-chart-card">
+              <div className="sm-pipeline-head"><div><span className="sm-card-label">Student task status</span><strong>Current roster</strong></div><span className="sm-pipeline-value">{tasks.length}</span></div>
+              <div className="id-instructor-status-bars">{taskStatusData.map((item) => <div className="id-instructor-status-row" key={item.label}><span><i style={{ background: item.color }} />{item.label}</span><div><b style={{ width: `${item.value / taskMax * 100}%`, background: item.color }} /></div><strong>{item.value}</strong></div>)}</div>
+              <button type="button" className="sm-btn-blue-pill sm-pipeline-action" onClick={() => onNavigate("tasks")}>View student tasks</button>
+            </article>
+          </div>
+
+          <section className="sm-card sm-stats-chart-card">
+            <div className="sm-stats-chart-inner id-instructor-task-list-panel">
+              <div className="sm-chart-legend-col"><h3 className="sm-chart-title">Task deadlines<br /><span>By student</span></h3><div className="sm-legend-rows">{taskStatusData.map((item) => <div className="sm-legend-item" key={item.label}><span className="sm-legend-dot" style={{ background: item.color }} /><span className="sm-legend-val">{item.value}</span><span className="sm-legend-tag">{item.label}</span></div>)}</div><button type="button" className="id-text-btn" onClick={() => onNavigate("tasks")}>All tasks <FiArrowUpRight /></button></div>
+              <div className="id-instructor-recent-tasks">{recentTasks.length === 0 ? <p>Tasks from enrolled students will appear here.</p> : recentTasks.map((task) => { const student = students.find((item) => item.id === task.studentId); const submitted = task.status === "submitted"; const overdue = !submitted && task.deadline && task.deadline < today(); return <article className="id-instructor-task-row" key={task.id}><span><b>{task.title || "Domain task"}</b><small>{student?.name || task.studentName || "Student"}</small></span><time>{task.deadline ? ago(task.deadline) : "No deadline"}</time><i className={submitted ? "done" : overdue ? "late" : "open"}>{submitted ? "Submitted" : overdue ? "Overdue" : "In progress"}</i></article>; })}</div>
+            </div>
+          </section>
+        </div>
+
+        <aside className="sm-right-section"><div className="sm-card sm-transactions-card sm-manager-applications-card id-instructor-request-card"><div className="sm-transactions-head"><h3>Student requests</h3><button type="button" className="sm-more-btn" aria-label="Open all student requests" onClick={() => onNavigate("requests")}><FiArrowUpRight /></button></div><div className="sm-transactions-list">{pendingStudents.length === 0 ? <div className="id-instructor-no-requests"><FiUserCheck /><b>No pending requests</b><span>New student requests will appear here.</span></div> : pendingStudents.map((student) => <article className="id-instructor-request-row" key={student.id}><button type="button" className="id-instructor-request-person" onClick={() => onOpenStudent(student)}><Avatar name={student.name || "Student"} size="sm" /><span><b>{student.name || "Student"}</b><small>{student.domain || user?.domain || "Domain unavailable"}</small><small>{student.email || "Email unavailable"}</small></span></button><div className="id-instructor-request-actions"><button type="button" className="enrol" onClick={() => onChangeStatus(student, "enrolled")}>Enrol</button><button type="button" className="reject" onClick={() => onChangeStatus(student, "rejected")}>Decline</button></div></article>)}</div><button type="button" className="sm-btn-blue-pill id-instructor-all-requests" onClick={() => onNavigate("requests")}>View all requests</button></div></aside>
+      </div>
+    </section>
+  );
+}
+
 export default function InstructorDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -963,21 +1020,13 @@ export default function InstructorDashboard() {
       const navButtons = document.querySelectorAll(".dl-side nav button");
       if (navButtons[idx]) {
         navButtons[idx].click();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
   };
 
-  const completedTasksCount = activeTasks.filter((t) => t.status === "submitted").length;
-  const submissionRateVal = activeTasks.length
-    ? Math.round((completedTasksCount / activeTasks.length) * 100)
-    : 94;
   const overdueCount = activeTasks.filter(
     (t) => t.status !== "submitted" && t.deadline < today()
   ).length;
-  const overdueRateVal = activeTasks.length
-    ? ((overdueCount / activeTasks.length) * 100).toFixed(1)
-    : "3.2";
 
   const links = [
     { id: "overview", label: "Overview", icon: FiHome },
@@ -1001,15 +1050,16 @@ export default function InstructorDashboard() {
           </div>
         )}
 
-        {/* OVERVIEW VIEW (IMAGE 1 REPLICA: SPINMAASER DASHBOARD THEME) */}
+        {/* Instructor overview: live domain work and student requests. */}
         <div className="id-overview-view">
-          <SpinMaaserDashboard
-            userName={user?.name || "Daniel"}
-            role="instructor"
-            cfValue="$20,184.34"
-            contributionValue="$541,840.00"
-            requiredFundValue="$285,371.00"
-            charityFundValue="$120,184.34"
+          <InstructorOverview
+            user={user}
+            students={students}
+            tasks={activeTasks}
+            overdueCount={overdueCount}
+            onNavigate={navigateSection}
+            onOpenStudent={openStudent}
+            onChangeStatus={changeStatus}
           />
         </div>
 

@@ -147,7 +147,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                 type="button"
                 className={activeSection === id ? "active" : ""}
                 aria-current={activeSection === id ? "page" : undefined}
-                onClick={() => { setActiveSection(id); setMenu(false); onSectionChange?.(id); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                onClick={() => { setActiveSection(id); setMenu(false); onSectionChange?.(id); }}
               >
                 <Icon /> {label}
                 {badge > 0 && <span className="dl-nav-badge" aria-label={`${badge} unread`}>{badge > 99 ? "99+" : badge}</span>}
