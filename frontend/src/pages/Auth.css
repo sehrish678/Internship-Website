@@ -6,6 +6,23 @@
 .auth-input input:-webkit-autofill,.auth-input input:-webkit-autofill:hover,.auth-input input:-webkit-autofill:focus{-webkit-text-fill-color:#f5f0e8;caret-color:#f5f0e8;-webkit-box-shadow:0 0 0 1000px #111016 inset;transition:background-color 9999s ease-in-out 0s}
 .auth-input .auth-eye{flex:none;padding:6px;font-size:11px;white-space:nowrap}
 .auth-eyebrow{text-transform:uppercase}
+.auth-page .btn-primary,
+.auth-page .btn-outline {
+  border: 1px solid rgba(139, 92, 246, 0.8);
+  background: linear-gradient(90deg, #2563EB 0%, #7C3AED 100%);
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.25);
+}
+.auth-page .btn-primary:hover:not(:disabled),
+.auth-page .btn-outline:hover:not(:disabled) {
+  background: linear-gradient(90deg, #1D4ED8 0%, #6D28D9 100%);
+  box-shadow: 0 7px 18px rgba(79, 70, 229, 0.4);
+}
+.auth-page .btn-primary:focus-visible,
+.auth-page .btn-outline:focus-visible {
+  outline: 2px solid #C4B5FD;
+  outline-offset: 3px;
+}
 .auth-page.login-page{height:100vh;height:100svh;min-height:0;overflow:hidden;padding:72px 24px 18px}
 @media(max-height:760px){.auth-shell{min-height:0}.auth-aside{padding:30px 32px}.auth-mark{margin:28px 0 18px}.auth-chips{padding-top:18px}.auth-content{padding-top:28px;padding-bottom:24px}}
 @media(max-height:620px){.auth-page.login-page{padding-top:54px;padding-bottom:10px}.auth-aside{padding:22px 26px}.auth-aside h2{font-size:32px}.auth-mark{width:54px;height:54px;margin:16px 0;font-size:24px}.auth-chips{gap:6px;padding-top:10px}.auth-chips span{padding:7px 10px}.auth-content{padding-top:20px;padding-bottom:16px}.auth-content h1{font-size:26px;margin-top:8px}.auth-intro{margin-bottom:14px}.auth-label{margin-top:10px}.auth-input{min-height:42px}.auth-input input{padding:9px 0}.auth-options{margin:10px 0 12px}.auth-switch{margin:11px 0}}
