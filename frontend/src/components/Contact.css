@@ -269,22 +269,22 @@
   gap: 10px;
   padding: 13px 32px;
   border-radius: 9999px;
-  background: #FFB52E;
-  color: #070B19;
-  border: 1px solid #FFB52E;
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+  color: #FFFFFF;
+  border: 1px solid #7C3AED;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 6px 20px rgba(255, 181, 46, 0.35);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
   cursor: pointer;
   transition: all 0.25s ease;
 }
 
 .c-submit:hover {
-  background: #F59E0B;
-  border-color: #F59E0B;
+  background: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%);
+  border-color: #6D28D9;
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(255, 181, 46, 0.5);
+  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.5);
 }
 
 .c-submit:disabled {
