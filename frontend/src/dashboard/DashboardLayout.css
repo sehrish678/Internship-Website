@@ -685,3 +685,271 @@
   background: linear-gradient(100deg, #1d4ed8, #6d28d9);
   box-shadow: 0 7px 20px rgba(37, 99, 235, 0.25);
 }
+
+/* Unified neural learning dashboard theme */
+.dl {
+  --orange: #24d9f4; --orange-soft: #a48cff;
+  --dashboard-bg: #070d20; --dashboard-card: rgba(14, 25, 51, .92);
+  background: radial-gradient(ellipse at 85% 0%, rgba(20, 91, 172, .2), transparent 38%), radial-gradient(ellipse at 16% 90%, rgba(91, 48, 171, .16), transparent 40%), #070d20;
+  color: #edf6ff;
+}
+.dl-side { background: linear-gradient(180deg, #09132a, #080f21); border-right: 1px solid rgba(85, 176, 255, .2); box-shadow: 8px 0 32px rgba(0,0,0,.22); }
+.dl-brand { text-shadow: 0 0 20px rgba(43,205,255,.24); }
+.dl-brand img { border-color: rgba(67,199,255,.3); box-shadow: 0 0 16px rgba(37,173,255,.17); }
+.dl-side nav a, .dl-side nav button { color: #b8c7e0; border-radius: 9px; }
+.dl-side nav a svg, .dl-side nav button svg { color: #70c9ff; }
+.dl-side nav a:hover, .dl-side nav button:hover { background: rgba(44,161,232,.1); border-color: rgba(75,190,255,.2); }
+.dl-side nav a.active, .dl-side nav button.active { background: linear-gradient(100deg, #1768a8, #4539a8); border-color: rgba(89,207,255,.45); box-shadow: 0 7px 22px rgba(27,111,195,.24); }
+.dl-out { background: linear-gradient(100deg,#147ab2,#5640ba); border-color: rgba(102,204,255,.42); box-shadow: 0 5px 20px rgba(26,128,205,.2); }
+.dl-top { isolation: isolate; overflow: hidden; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; background: linear-gradient(100deg, rgba(8,17,38,.94) 0%, rgba(8,17,38,.89) 60%, rgba(15,31,66,.58) 100%); border: 1px solid rgba(82,158,233,.16); }
+.dl-top::after { z-index: -1; background: linear-gradient(90deg, rgba(40,197,255,.52), rgba(133,91,255,.34), transparent); }
+.dl-hero-art { position:absolute; z-index:-2; right: 74px; top:-94px; width:250px; height:220px; object-fit:contain; opacity:.5; filter: drop-shadow(0 0 24px rgba(40,194,255,.45)); pointer-events:none; }
+.dl-top h1, .dl-student .dl-top h1 { color:#f4f8ff; background:none; -webkit-text-fill-color:currentColor; }
+.dl-top p { color:#a6b8d5; }
+.dl-user, .dl-bell { background:rgba(10,20,42,.84); border-color:rgba(81,172,238,.25); }
+.dl-bell { color:#58d9f4; }
+.dl-bell i { background:#35d9ed; color:#071222; }
+.dl-notifications { background:#0b1730; border-color:rgba(75,178,245,.28); }
+.dl-student .dl-side { background:linear-gradient(180deg,#09132a,#080f21); border-color:rgba(85,176,255,.2); }
+.dl-student .dl-side nav a:hover, .dl-student .dl-side nav button:hover, .dl-student .dl-side nav a.active, .dl-student .dl-side nav button.active { background:linear-gradient(100deg,#1768a8,#4539a8)!important; border-color:rgba(89,207,255,.45); }
+.dl-student .dl-main { background:transparent; }
+.dl-student .dl-top { background:linear-gradient(100deg,rgba(8,17,38,.94),rgba(8,17,38,.88)); }
+.dl-student .dl-sidebar-user { background:#0e1933; border-color:rgba(85,176,255,.17); }
+.dl-student .dl-out { background:linear-gradient(100deg,#147ab2,#5640ba); border-color:rgba(102,204,255,.42); }
+.dl :is(.panel,.sh-card,.sd2-task-card,.chat-layout,.id-card,.md-card) { background-color:var(--dashboard-card); border-color:rgba(92,158,220,.2); box-shadow:0 12px 32px rgba(0,0,0,.2); }
+.dl :is(input,select,textarea) { background-color:#0a1630; color:#edf6ff; border-color:rgba(102,164,218,.28); }
+.dl ::placeholder { color:#8296b4; }
+@media(max-width:860px) { .dl-hero-art { right:48px; width:190px; opacity:.3; } }
+
+/* ==========================================================================
+   STUDENT DASHBOARD — Electric Blue-Violet Override Block
+   Applied after all existing rules so they win the cascade.
+   ========================================================================== */
+
+/* Global background: deep navy space */
+.dl-student.dl {
+  background:
+    radial-gradient(ellipse at 80% 0%,  rgba(59, 130, 246, 0.14), transparent 42%),
+    radial-gradient(ellipse at 15% 92%, rgba(139, 92, 246, 0.12), transparent 44%),
+    #070d1f;
+  color: #e2e8f0;
+}
+
+/* ── Sidebar: Deep navy, blue-tinted border, colorful icons ── */
+.dl-student .dl-side {
+  background: linear-gradient(180deg, #0a0e24 0%, #07091c 55%, #060818 100%);
+  border-right: 1px solid rgba(59, 130, 246, 0.18);
+  box-shadow: 6px 0 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: none;
+}
+
+.dl-student .dl-brand {
+  color: #f1f5f9;
+  text-shadow: 0 0 18px rgba(96, 165, 250, 0.3);
+}
+
+.dl-student .dl-brand span {
+  background: linear-gradient(90deg, #60a5fa, #a78bfa);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.dl-student .dl-brand img {
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.2);
+}
+
+/* Nav links base */
+.dl-student .dl-side nav a,
+.dl-student .dl-side nav button {
+  color: #94a3b8;
+  border-radius: 10px;
+  font-size: 13.5px;
+  transition: all 0.2s ease;
+}
+
+/* Nav icons: rotate through blue / green / purple */
+.dl-student .dl-side nav a:nth-child(1) svg,
+.dl-student .dl-side nav button:nth-child(1) svg,
+.dl-student .dl-side nav a:nth-child(4) svg,
+.dl-student .dl-side nav button:nth-child(4) svg { color: #60a5fa !important; }
+
+.dl-student .dl-side nav a:nth-child(2) svg,
+.dl-student .dl-side nav button:nth-child(2) svg,
+.dl-student .dl-side nav a:nth-child(5) svg,
+.dl-student .dl-side nav button:nth-child(5) svg { color: #34d399 !important; }
+
+.dl-student .dl-side nav a:nth-child(3) svg,
+.dl-student .dl-side nav button:nth-child(3) svg,
+.dl-student .dl-side nav a:nth-child(6) svg,
+.dl-student .dl-side nav button:nth-child(6) svg { color: #a78bfa !important; }
+
+/* Nav hover */
+.dl-student .dl-side nav a:hover,
+.dl-student .dl-side nav button:hover {
+  background: rgba(59, 130, 246, 0.1) !important;
+  border: 1px solid rgba(59, 130, 246, 0.22) !important;
+  color: #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: none;
+  transform: translateX(2px);
+}
+
+/* Nav active: blue-purple gradient */
+.dl-student .dl-side nav a.active,
+.dl-student .dl-side nav button.active {
+  background: linear-gradient(100deg, rgba(37, 99, 235, 0.55) 0%, rgba(109, 40, 217, 0.45) 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.35) !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25), inset 0 0 12px rgba(96, 165, 250, 0.08);
+  transform: none;
+}
+
+.dl-student .dl-side nav a.active svg,
+.dl-student .dl-side nav button.active svg {
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+}
+
+/* Sidebar user card */
+.dl-student .dl-sidebar-user {
+  background: rgba(10, 16, 40, 0.8);
+  border-color: rgba(59, 130, 246, 0.16);
+}
+
+.dl-student .dl-sidebar-avatar {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+}
+
+.dl-student .dl-sidebar-user-info b { color: #f1f5f9; }
+.dl-student .dl-sidebar-user-info small { color: #64748b; }
+.dl-student .dl-sidebar-online-dot { border-color: #07091c; }
+
+/* Logout button */
+.dl-student .dl-out {
+  background: linear-gradient(100deg, #2563eb 0%, #7c3aed 100%);
+  border-color: rgba(96, 165, 250, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+  transition: all 0.2s ease;
+}
+
+.dl-student .dl-out:hover {
+  background: linear-gradient(100deg, #1d4ed8 0%, #6d28d9 100%);
+  box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+  transform: translateY(-1px);
+}
+
+.dl-student .dl-out:active {
+  transform: scale(0.98);
+}
+
+/* ── Top header bar: glassmorphism card look ── */
+.dl-student .dl-top {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: 20px;
+  padding-bottom: 16px;
+  padding-right: clamp(16px, 3vw, 40px);
+  padding-left: clamp(16px, 3vw, 40px);
+  /* Glassmorphism */
+  background: linear-gradient(
+    100deg,
+    rgba(10, 15, 36, 0.96) 0%,
+    rgba(10, 15, 36, 0.90) 60%,
+    rgba(13, 22, 56, 0.70) 100%
+  );
+  border-bottom: 1px solid rgba(59, 130, 246, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Gradient accent line at the bottom of the header */
+.dl-student .dl-top::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0.6),
+    rgba(139, 92, 246, 0.4),
+    transparent
+  );
+  z-index: 1;
+}
+
+/* Heading: gradient text blue → violet → teal */
+.dl-student .dl-top h1 {
+  color: transparent !important;
+  background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 55%, #34d399 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-shadow: none;
+}
+
+.dl-student .dl-top p {
+  color: #475569;
+  font-size: 12px;
+}
+
+/* Main content area */
+.dl-student .dl-main {
+  background: transparent;
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* User pill & bell */
+.dl-student .dl-user {
+  background: rgba(10, 16, 40, 0.85);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.dl-student .dl-bell {
+  background: rgba(10, 16, 40, 0.85);
+  border-color: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+.dl-student .dl-bell:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+}
+
+.dl-student .dl-bell i {
+  background: #3b82f6;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+}
+
+.dl-student .dl-notifications {
+  background: rgba(10, 15, 36, 0.98);
+  border-color: rgba(59, 130, 246, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(59, 130, 246, 0.1);
+}
+
+/* Responsive: keep sidebar slide-in working */
+@media (max-width: 860px) {
+  .dl-student .dl-top {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

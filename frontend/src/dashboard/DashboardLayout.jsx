@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import "./DashboardLayout.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
+import dashboardBrain from "../assets/NeuroThrive___Brain_Energy___Focus_Support-removebg-preview.png";
 
 export default function DashboardLayout({ links, title, subtitle, children, onSectionChange, onNotificationOpen, defaultSection }) {
   const { user, signOut } = useAuth();
@@ -120,7 +121,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
   };
 
   const displayName = user?.name || (user?.role === "manager" ? "Daniel Lewis" : user?.role === "instructor" ? "Dr. Usman Ghani" : "Employee");
-  const displayHandle = user?.role === "manager" ? "@danellew02" : user?.role === "instructor" ? "@instructor" : "AI Lab · Team A";
+  const displayHandle = user?.role === "manager" ? "@danellew02" : user?.role === "instructor" ? "@instructor" : user?.role === "student" ? `Student · ${user?.domain || "Domain"}` : "AI Lab · Team A";
 
   return (
     <div className={`dl dl-${user?.role || "user"}`}>
@@ -170,9 +171,10 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
 
       <div className="dl-main" data-active-section={activeSection}>
         <header className="dl-top">
+          <img className="dl-hero-art" src={dashboardBrain} alt="" aria-hidden="true" />
           <div className="dl-title">
             <button className="dl-menu" aria-label="Toggle navigation" onClick={() => setMenu(!menu)}><FiMenu /></button>
-            <div><h1>{title}</h1><p>{subtitle}</p></div>
+            <div>{user?.role === "student" ? <><small className="sd-shell-greeting">Welcome back, {user?.name?.split(" ")[0] || "Student"}! <span aria-hidden="true">👋</span></small><h1>Continue <em>Learning</em></h1></> : <h1>{title}</h1>}<p>{subtitle}</p></div>
           </div>
           <div className="dl-top-actions">
             <div className="dl-bell-wrap" ref={notificationRef}>
@@ -224,10 +226,10 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                 </div>
               )}
             </div>
-            {/* <div className="dl-user">
-              <span className="dl-av">{initials}</span>
+            {user?.role === "student" && <div className="dl-user sd-user-chip">
+              <img className="sd-avatar-photo" src="https://res.cloudinary.com/demo/image/upload/woman.jpg" alt=""/><span className="sd-chev" aria-hidden="true">⌄</span>
               <div><b>{user?.name}</b><small className="dl-role">{user?.role} · {user?.domain || ""}</small></div>
-            </div> */}
+            </div>}
           </div>
         </header>
         {children}

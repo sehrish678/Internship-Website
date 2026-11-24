@@ -1,4 +1,4 @@
-import SmartLabStudentDashboard from "./shared/SmartLabStudentDashboard";
+import StudentOverview from "./StudentOverview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   FiActivity, FiCalendar, FiCheckCircle, FiClock,
@@ -270,11 +270,12 @@ export default function StudentDashboard() {
 
   /* ── sidebar links ── */
   const links = [
-    { id: "dashboard", label: "Overview", icon: FiHome },
-    { id: "tasks", label: "My Tasks", icon: FiCheckCircle },
-    { id: "updates", label: "Daily Updates", icon: FiActivity },
-    { id: "leave", label: "Leave Requests", icon: FiCalendar },
+    { id: "dashboard", label: "Dashboard", icon: FiHome },
+    { id: "tasks", label: "My tasks", icon: FiCheckCircle },
+    { id: "updates", label: "Daily updates", icon: FiActivity },
+    { id: "leave", label: "Leave", icon: FiCalendar },
     { id: "messages", label: "Messages", icon: FiMessageCircle },
+    { id: "settings", label: "Settings", icon: FiSettings },
   ];
 
   const recentUpdates = useMemo(() => {
@@ -286,7 +287,7 @@ export default function StudentDashboard() {
 
   return (
     <DashboardLayout
-      title="Student workspace"
+      title="Continue Learning"
       subtitle="Stay on top of tasks, updates and your learning journey."
       links={links}
       defaultSection={section}
@@ -354,15 +355,14 @@ export default function StudentDashboard() {
 
         {/* ═══════ DASHBOARD ═══════ */}
         <section className="sd2-section" id="sd2-dashboard">
-          {/* IMAGE 2 REPLICA: SMARTLAB STUDENT DASHBOARD */}
-          <SmartLabStudentDashboard
+          <StudentOverview
             studentName={user?.name || "Student"}
-            labName={user?.domain || "My domain"}
+            domain={user?.domain || "My domain"}
             tasks={tasks}
+            leaves={leaves}
             loading={loading}
-            onSubmitDailyUpdate={() => setSection("updates")}
-            onViewProjectPlan={() => setSection("tasks")}
-            onReportBlocker={() => setSection("messages")}
+            onUpdate={(taskId) => { setUpdate((current) => ({ ...current, taskId })); setSection("updates"); }}
+            onTasks={() => setSection("tasks")}
           />
         </section>
 
@@ -541,6 +541,9 @@ export default function StudentDashboard() {
             onOpenLeaveForm={() => setSection("leave")}
           />
         </section>
+
+        <section className="sd2-section" id="sd2-notifications"><div className="sd2-page-head"><span className="sh-kicker">[ UPDATES ]</span><h2>Notifications</h2><p>Stay up to date with messages and task activity.</p></div><div className="sh-card"><p>Open the bell in the header to read your notifications.</p></div></section>
+        <section className="sd2-section" id="sd2-settings"><div className="sd2-page-head"><span className="sh-kicker">[ ACCOUNT ]</span><h2>Settings</h2><p>Your student account details.</p></div><div className="sh-card"><p><b>{user?.name}</b><br/>{user?.domain}</p></div></section>
 
         {/* ═══════ NOTIFICATIONS ═══════ */}
       </div>
