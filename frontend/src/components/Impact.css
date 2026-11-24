@@ -30,7 +30,7 @@
 /* ----- Heading ----- */
 .im-head { max-width: 720px; margin-bottom: 36px; }
 .im-head h2 { font-family: "Inter", sans-serif; font-weight: 600; font-size: clamp(32px, 4vw, 54px); line-height: 1.08; letter-spacing: -0.04em; color: var(--text-primary, #F1F7FC); }
-.im-head h2 em { font-style: normal; color: var(--accent-yellow, #FFB52E); background: none; -webkit-background-clip: unset; background-clip: unset; }
+.im-head h2 em { font-style: normal; color: #8B5CF6; background: none; -webkit-background-clip: unset; background-clip: unset; }
 .im-head p { margin-top: 16px; max-width: 540px; font-size: 15.5px; line-height: 1.75; color: var(--text-secondary, #B7C8D8); }
 
 /* ----- Panels ----- */
@@ -107,7 +107,7 @@
   animation: ix-tip-in 0.2s ease;
 }
 @keyframes ix-tip-in { from { opacity: 0; translate: 0 6px; } }
-.ix-tip b { display: block; margin-bottom: 8px; font: 600 11px/1 var(--font-mono, monospace); letter-spacing: 0.14em; color: var(--accent-yellow, #FFB52E); }
+.ix-tip b { display: block; margin-bottom: 8px; font: 600 11px/1 var(--font-mono, monospace); letter-spacing: 0.14em; color: #8B5CF6; }
 .ix-tip-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; color: var(--text-secondary, #B7C8D8); }
 .ix-tip-row i { width: 8px; height: 8px; border-radius: 50%; }
 .ix-tip-row strong { margin-left: auto; color: #fff; }

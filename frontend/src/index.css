@@ -10,9 +10,9 @@
   --cyan-light: #ADD1DF;
   --text-primary: #F1F7FC;
   --text-secondary: #B7C8D8;
-  --accent-yellow: #FFB52E;
-  --accent-yellow-hover: #e69d19;
-  --yellow-stat: #FFC247;
+  --accent-yellow: #3B82F6;
+  --accent-yellow-hover: #2563EB;
+  --yellow-stat: #8B5CF6;
   --gradient-primary: linear-gradient(110deg, #07182D, #103A5F, #103B70);
   --gradient-card: linear-gradient(135deg, #0B1C32, #10304D);
   --gradient-hero: linear-gradient(180deg, #020817 0%, #030B1C 56%, #06172F 100%);
@@ -121,13 +121,13 @@ img, svg { max-width: 100%; }
 }
 button, .btn, .pg-btn { border-radius: 8px !important; }
 .btn:hover { transform: translateY(-2px); }
-.btn-primary { background: var(--accent-yellow); color: #0B1B33; border-color: var(--accent-yellow); box-shadow: none; }
-.btn-primary:hover { background: var(--accent-yellow-hover); border-color: var(--accent-yellow-hover); color: #0B1B33; box-shadow: none; }
+.btn-primary { background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%); color: #FFFFFF; border-color: rgba(139, 92, 246, 0.55); box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25); }
+.btn-primary:hover { background: linear-gradient(90deg, #2563EB 0%, #7C3AED 100%); border-color: #7C3AED; color: #FFFFFF; box-shadow: 0 10px 28px rgba(139, 92, 246, 0.35); }
 .btn-glass { background: rgba(74, 153, 185, 0.12); color: var(--text-primary); border-color: var(--border-color); backdrop-filter: blur(8px); }
 .btn-glass:hover { background: rgba(74, 153, 185, 0.22); border-color: var(--cyan); }
 .btn-ghost { background: var(--bg-card); color: var(--ink); border-color: var(--border-color); }
-.home-page .btn-primary { background: var(--accent-yellow); color: #0B1B33; border-color: var(--accent-yellow); box-shadow: none; }
-.home-page .btn-primary:hover { background: var(--accent-yellow-hover); border-color: var(--accent-yellow-hover); color: #0B1B33; box-shadow: none; }
+.home-page .btn-primary { background: linear-gradient(90deg, #3B82F6 0%, #8B5CF6 100%); color: #FFFFFF; border-color: rgba(139, 92, 246, 0.55); box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25); }
+.home-page .btn-primary:hover { background: linear-gradient(90deg, #2563EB 0%, #7C3AED 100%); border-color: #7C3AED; color: #FFFFFF; box-shadow: 0 10px 28px rgba(139, 92, 246, 0.35); }
 
 /* ----- Scroll reveal (class "in" is added by IntersectionObserver in Home.jsx) ----- */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0s); }
