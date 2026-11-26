@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useManager } from "./ManagerData";
 import ApplicationList from "./ApplicationList";
 import { STATUS_COLORS } from "./helpers";
+import "./Applications.css";
 
 // chip -> the instructor status it shows ("Approved" = active)
 const FILTERS = [["all", "All", null], ["pending", "Pending", "pending"], ["approved", "Approved", "active"], ["rejected", "Rejected", "rejected"], ["blocked", "Blocked", "blocked"]];
@@ -18,7 +19,7 @@ export default function Applications() {
   const items = wanted ? searched.filter((i) => i.status === wanted) : searched;
 
   return (
-    <section className="md-flat-card">
+    <section className="md-flat-card mg-applications-page">
       <div className="md-head">
         <div><span className="md-kicker">[ INSTRUCTORS ]</span><h2>Applications</h2><p>Approve instructors before they can sign in.</p></div>
       </div>
