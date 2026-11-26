@@ -158,7 +158,7 @@ export const how = {
   // PLACEHOLDER: all dashboard numbers and names below are sample data
   dashboard: {
     bars: [
-      { name: "CyberSecurity", v: 88, color: "#ff7a1a" },      // orange
+      { name: "CyberSecurity", v: 88, color: "#3B82F6" },
       { name: "AI", v: 72, color: "#22d3ee" },                  // cyan
       { name: "Gaming", v: 65, color: "#a78bfa" },              // violet
       { name: "Web Development", v: 54, color: "#ff4d6d" },     // pink-red

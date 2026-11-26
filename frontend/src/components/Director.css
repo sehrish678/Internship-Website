@@ -4,7 +4,7 @@
   padding: 112px 0;
   color: #f5f8fc;
   background:
-    radial-gradient(circle at 88% 85%, rgba(255, 176, 32, .22), transparent 38%),
+    radial-gradient(circle at 88% 85%, rgba(59, 130, 246, .22), transparent 38%),
     radial-gradient(circle at 8% 10%, rgba(90, 162, 250, .35), transparent 42%),
     linear-gradient(135deg, #1b1558 0%, #2a2199 45%, #0f43a8 100%);
 }
@@ -112,7 +112,7 @@
 
 .director .dm-eyebrow {
   display: block;
-  color: var(--accent-yellow, #FFB52E);
+  color: #8B5CF6;
   font: 700 clamp(16px, 1.8vw, 22px)/1.2 var(--font-body, sans-serif);
   letter-spacing: .08em;
   text-transform: uppercase;

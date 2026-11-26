@@ -195,7 +195,7 @@ export default function StudentDashboard() {
   const hoursSeries = useMemo(() => hoursPerWeekSeries(tasks), [tasks]);
   const taskStatusSegments = useMemo(() => [
     { label: "Submitted", count: submitted.length, color: "#34d399" },
-    { label: "Open", count: openTasks.length - overdueTasks.length, color: "#ff8a1f" },
+    { label: "Open", count: openTasks.length - overdueTasks.length, color: "#8B5CF6" },
     { label: "Overdue", count: overdueTasks.length, color: "#ff4d6d" },
   ], [tasks]);
 
