@@ -12,25 +12,45 @@ const statsItems = [
   { icon: FiGlobe, end: 300, suffix: "+", label: "Community Members", color: "#06B6D4" },
 ];
 
-function Count({ end, suffix, run }) {
+const DURATION = 1600;
+const easeOutExpo = (p) => (p === 1 ? 1 : 1 - Math.pow(2, -10 * p));
+
+function Count({ end, suffix, run, delay = 0 }) {
   const reduced = useReducedMotion();
   const [val, setVal] = useState(0);
 
   useEffect(() => {
-    if (!run) return;
-    if (reduced) { setVal(end); return; }
+    if (!run) return undefined;
+    if (reduced) {
+      setVal(end);
+      return undefined;
+    }
     let raf;
-    const t0 = performance.now();
-    const tick = (now) => {
-      const p = Math.min((now - t0) / 1400, 1);
-      setVal(Math.round((1 - Math.pow(1 - p, 3)) * end));
-      if (p < 1) raf = requestAnimationFrame(tick);
+    let timer;
+    timer = setTimeout(() => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - t0) / DURATION, 1);
+        setVal(Math.round(easeOutExpo(p) * end));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run, end, reduced]);
+  }, [run, end, reduced, delay]);
 
-  return <>{val}<span>{suffix}</span></>;
+  return (
+    <>
+      <span aria-hidden="true">
+        {val.toLocaleString()}
+        <span className="stats-suffix">{suffix}</span>
+      </span>
+      <span className="sr-only">{`${end}${suffix}`}</span>
+    </>
+  );
 }
 
 export default function StatsBand() {
@@ -40,21 +60,32 @@ export default function StatsBand() {
     <div className="stats-capsule-wrapper" ref={ref}>
       <div className="container">
         <div className={`stats-capsule ${seen ? "stats-go" : ""}`}>
-          <div className="stats-capsule-list">
+          <ul className="stats-capsule-list" role="list">
             {statsItems.map(({ icon: Icon, end, suffix, label, color }, i) => (
-              <div key={label} className="stats-capsule-item" style={{ "--i": i, "--item-color": color }}>
-                <div className="stats-capsule-icon" style={{ color: color, background: `${color}18` }}>
+              <li
+                key={label}
+                className="stats-capsule-item"
+                style={{ "--i": i, "--item-color": color }}
+              >
+                <div
+                  className="stats-capsule-icon"
+                  style={{
+                    color,
+                    background: `color-mix(in srgb, ${color} 14%, transparent)`,
+                  }}
+                  aria-hidden="true"
+                >
                   <Icon />
                 </div>
                 <div className="stats-capsule-info">
                   <strong className="stats-capsule-num">
-                    <Count end={end} suffix={suffix} run={seen} />
+                    <Count end={end} suffix={suffix} run={seen} delay={i * 120} />
                   </strong>
                   <span className="stats-capsule-label">{label}</span>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </div>

@@ -1,37 +1,34 @@
-import { useState } from "react";
-import {
-  FaGithub,
-  FaLinkedinIn,
-  FaYoutube,
-  FaTwitter,
-} from "react-icons/fa";
-import {
-  FiAlertCircle,
-  FiArrowUpRight,
-  FiCheckCircle,
-  FiLoader,
-} from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaGithub, FaLinkedinIn, FaYoutube, FaXTwitter } from "react-icons/fa6";
+import { FiAlertCircle, FiArrowUpRight, FiCheckCircle, FiLoader } from "react-icons/fi";
 import { subscribeToNewsletter } from "../data/db";
 import "./Footer.css";
-import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
+import ncaiLogo from "../assets/ncai-logo.jpeg";
 
 const quickLinks = [
   { label: "Home", href: "#home" },
   { label: "Research", href: "#subjects" },
-  { label: "Projects", href: "#community" },
+  { label: "Research Labs", href: "#programs" },
 ];
 
 const resourceLinks = [
-  { label: "Workshops", href: "#programs" },
-  { label: "Publications", href: "#subjects" },
   { label: "About NCAI", href: "#about" },
+  { label: "Contact", href: "#contact" },
 ];
 
+/* TODO: apne NCAI ke asli social page links yahan daalein */
 const socialLinks = [
-  { icon: FaGithub, href: "https://github.com", label: "GitHub" },
-  { icon: FaLinkedinIn, href: "https://linkedin.com", label: "LinkedIn" },
-  { icon: FaYoutube, href: "https://youtube.com", label: "YouTube" },
-  { icon: FaTwitter, href: "https://twitter.com", label: "Twitter" },
+  { icon: FaGithub, href: "https://github.com/", label: "GitHub" },
+  { icon: FaLinkedinIn, href: "https://www.linkedin.com/", label: "LinkedIn" },
+  { icon: FaYoutube, href: "https://www.youtube.com/", label: "YouTube" },
+  { icon: FaXTwitter, href: "https://x.com/", label: "X (Twitter)" },
+];
+
+const portalLinks = [
+  { label: "Student Portal", role: "student" },
+  { label: "Instructor Dashboard", role: "instructor" },
+  { label: "Manager Console", role: "manager" },
 ];
 
 export default function Footer() {
@@ -39,8 +36,19 @@ export default function Footer() {
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
 
+  // Success message 6 second baad khud hat jaye
+  useEffect(() => {
+    if (status !== "success") return undefined;
+    const t = window.setTimeout(() => {
+      setStatus("idle");
+      setMessage("");
+    }, 6000);
+    return () => window.clearTimeout(t);
+  }, [status]);
+
   const handleSubscribe = async (event) => {
     event.preventDefault();
+    if (status === "loading") return;
     setStatus("loading");
     setMessage("");
 
@@ -51,7 +59,7 @@ export default function Footer() {
       setEmail("");
     } catch (error) {
       setStatus("error");
-      setMessage(error.message);
+      setMessage(error?.message || "Something went wrong. Please try again.");
     }
   };
 
@@ -63,9 +71,15 @@ export default function Footer() {
       <div className="container footer-content-wrap">
         <div className="footer-grid">
           <div className="footer-brand-col">
-            <a href="#home" className="footer-brand-logo">
+            <a href="#home" className="footer-brand-logo" aria-label="NCAI UET Lahore, back to top">
               <div className="footer-logo-badge">
-                <img src={ncaiLogo} alt="NCAI Logo" className="footer-ncai-logo" />
+                <img
+                  src={ncaiLogo}
+                  alt=""
+                  className="footer-ncai-logo"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="footer-brand-text-group">
                 <span className="footer-brand-name">NCAI</span>
@@ -83,7 +97,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer-social-btn"
-                  aria-label={label}
+                  aria-label={`${label} (opens in a new tab)`}
                 >
                   <Icon aria-hidden="true" />
                 </a>
@@ -91,27 +105,23 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="footer-nav-col">
+          <nav className="footer-nav-col" aria-label="Quick links">
             <h4 className="footer-col-title">Quick Links</h4>
             <ul className="footer-nav-list">
               {quickLinks.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
+                <li key={link.label}><a href={link.href}>{link.label}</a></li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          <div className="footer-nav-col">
+          <nav className="footer-nav-col" aria-label="Resources">
             <h4 className="footer-col-title">Resources</h4>
             <ul className="footer-nav-list">
               {resourceLinks.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
+                <li key={link.label}><a href={link.href}>{link.label}</a></li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <div className="footer-connect-col">
             <h4 className="footer-col-title">Connect With Us</h4>
@@ -125,6 +135,7 @@ export default function Footer() {
                 id="footer-email"
                 name="email"
                 type="email"
+                inputMode="email"
                 autoComplete="email"
                 maxLength={254}
                 value={email}
@@ -133,11 +144,7 @@ export default function Footer() {
                 required
                 disabled={status === "loading"}
               />
-              <button
-                className="footer-subscribe-btn"
-                type="submit"
-                disabled={status === "loading"}
-              >
+              <button className="footer-subscribe-btn" type="submit" disabled={status === "loading"}>
                 {status === "loading" ? (
                   <>
                     <FiLoader className="footer-loading-icon" aria-hidden="true" />
@@ -156,7 +163,6 @@ export default function Footer() {
               <div
                 className={`footer-subscribe-status is-${status}`}
                 role={status === "error" ? "alert" : "status"}
-                aria-live="polite"
               >
                 {status === "success" ? (
                   <FiCheckCircle aria-hidden="true" />
@@ -170,11 +176,11 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom-line">
-          <p>© 2026 NCAI UET Lahore. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} NCAI UET Lahore. All rights reserved.</p>
           <nav className="footer-portal-links" aria-label="Portals">
-            <a href="/login?role=student">Student Portal</a>
-            <a href="/login?role=instructor">Instructor Dashboard</a>
-            <a href="/login?role=manager">Manager Console</a>
+            {portalLinks.map(({ label, role }) => (
+              <Link key={role} to={`/login?role=${role}`}>{label}</Link>
+            ))}
           </nav>
         </div>
       </div>

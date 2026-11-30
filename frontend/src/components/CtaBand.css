@@ -6,7 +6,45 @@
   color: #F8FAFC;
   margin-top: -2px;
 }
+.cta-audience {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cta-audience li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: 500 12px/1 var(--font-body);
+  color: #4C1D95;
+  background: rgba(124, 58, 237, 0.08);
+  border: 1px solid rgba(124, 58, 237, 0.2);
+}
 
+.cta-action-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 14px/1 var(--font-body);
+  color: #6D28D9;
+  text-decoration: none;
+  transition: color .2s, transform .2s;
+}
+.cta-secondary-link:hover { color: #15803D; transform: translateY(-1px); }
+.cta-secondary-link:focus-visible { outline: 2px solid #06B6D4; outline-offset: 3px; border-radius: 6px; }
+
+@media (max-width: 768px) {
+  .cta-audience { justify-content: center; }
+}
 /* Ambient glows on the white background */
 .cta-glow-purple {
   position: absolute;

@@ -6,7 +6,142 @@
   color: #F8FAFC;
   margin-top: -2px;
 }
+.research-card {
+  background: linear-gradient(150deg, var(--card-from), var(--card-to));
+  border: 1px solid rgba(var(--rgb), 0.3);
+  --card-glow: rgba(var(--rgb), 0.35);
+}
 
+.research-card-icon {
+  color: var(--card-color);
+  background: rgba(var(--rgb), 0.18);
+  border: 1px solid rgba(var(--rgb), 0.4);
+}
+
+/* Arrow ab <button> hai */
+button.research-circle-arrow {
+  font: inherit; cursor: pointer; border: 0;
+  color: inherit; background: inherit;
+}
+.research-circle-arrow:focus-visible {
+  outline: 2px solid var(--card-color);
+  outline-offset: 3px;
+}
+
+/* ---------- Tags ---------- */
+.rs-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rs-tag {
+  padding: 5px 11px; border-radius: 999px;
+  font: 500 12px/1 var(--font-body);
+  color: var(--page-body);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Modal ---------- */
+.rs-modal {
+  position: fixed; inset: 0; z-index: 3000;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(6, 7, 20, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: rsFade .25s ease both;
+}
+
+.rs-modal-box {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: 90vh; overflow-y: auto;
+  padding: 36px 32px 32px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #0E1530 0%, #060714 100%);
+  border: 1px solid rgba(var(--rgb), 0.45);
+  box-shadow: 0 30px 80px rgba(var(--rgb), 0.3);
+  animation: rsPop .35s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.rs-modal-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--page-heading); font-size: 18px; cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.rs-modal-close:hover { background: rgba(var(--rgb), 0.35); transform: rotate(90deg); }
+
+.rs-modal-icon {
+  width: 56px; height: 56px; border-radius: 16px;
+  display: grid; place-items: center; font-size: 26px;
+  color: var(--accent);
+  background: rgba(var(--rgb), 0.18);
+  border: 1px solid rgba(var(--rgb), 0.4);
+  margin-bottom: 18px;
+}
+
+.rs-modal-title {
+  font: 700 26px/1.2 var(--font-display);
+  color: var(--page-heading); margin: 0 0 10px;
+}
+.rs-modal-text { color: var(--page-body); line-height: 1.65; margin: 0 0 18px; }
+
+.rs-modal-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.rs-modal-list li {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--page-heading); font-size: 15px;
+}
+.rs-modal-list svg { color: var(--accent); flex-shrink: 0; }
+
+.rs-modal-box .rs-tags { margin: 0 0 24px; }
+
+@keyframes rsFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rsPop {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-modal, .rs-modal-box { animation: none; }
+}
+/* Labs ki tadaad jo bhi ho, grid khud adjust hoga */
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Har card same height, arrow hamesha neeche right par */
+.research-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.research-card-body { flex: 1; }
+.research-card-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* Arrow ka button style sab cards par ek jaisa (hover ke bina bhi) */
+button.research-circle-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--rgb), 0.4);
+  background: rgba(var(--rgb), 0.12);
+  color: var(--card-color);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+button.research-circle-arrow:hover {
+  background: rgba(var(--rgb), 0.3);
+  transform: translateX(2px);
+}
 /* Ambient glows */
 .research-glow-purple {
   position: absolute;
@@ -258,4 +393,89 @@
   .research-card {
     min-height: auto;
   }
+}
+/* ---------- Grid: desktop 4, tablet 2, mobile 1 ---------- */
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+@media (max-width: 1024px) { .research-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .research-grid { grid-template-columns: 1fr; } }
+
+/* Cards barabar height, arrow hamesha neeche */
+.research-card { display: flex; flex-direction: column; height: 100%; }
+.research-card-body { flex: 1; }
+.research-card-action { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+/* Lambi description 4 lines par cut (poori modal mein dikhti hai) */
+.research-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rs-card-lead {
+  display: flex; align-items: center; gap: 6px;
+  margin: 12px 0 0;
+  font: 500 12px/1.3 var(--font-body);
+  color: var(--card-color);
+}
+
+/* Arrow button */
+button.research-circle-arrow {
+  display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(var(--rgb), 0.4);
+  background: rgba(var(--rgb), 0.12);
+  color: var(--card-color);
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+button.research-circle-arrow:hover { background: rgba(var(--rgb), 0.3); transform: translateX(2px); }
+button.research-circle-arrow:focus-visible { outline: 2px solid var(--card-color); outline-offset: 3px; }
+
+/* Naye khulne wale cards ka animation */
+.rs-extra { animation: rsExtraIn .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0s); }
+@keyframes rsExtraIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- See more button ---------- */
+.rs-more-wrap { display: flex; justify-content: center; margin-top: 36px; }
+.rs-more-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 26px; border-radius: 999px;
+  font: 600 15px/1 var(--font-body);
+  color: var(--page-heading);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(124, 58, 237, 0.5);
+  cursor: pointer;
+  transition: background .25s, box-shadow .25s, transform .25s;
+}
+.rs-more-btn:hover {
+  background: rgba(124, 58, 237, 0.2);
+  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+  transform: translateY(-2px);
+}
+.rs-more-btn:focus-visible { outline: 2px solid #06B6D4; outline-offset: 4px; }
+.rs-more-icon { transition: transform .3s; }
+.rs-more-icon.up { transform: rotate(180deg); }
+
+/* Modal ke liye lab lead line */
+.rs-lead {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 22px;
+  color: var(--page-body); font-size: 15px;
+}
+.rs-lead svg { color: var(--accent); }
+.rs-lead strong { color: var(--page-heading); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-extra { animation: none; }
+  .rs-more-icon { transition: none; }
 }

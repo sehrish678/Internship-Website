@@ -23,7 +23,13 @@
 .home-page > main > section {
   scroll-margin-top: 74px;
 }
-
+.nav-header { transition: background .3s, backdrop-filter .3s, box-shadow .3s; }
+.nav-header.is-scrolled {
+  background: rgba(6, 7, 20, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.35);
+}
 .nav-inner {
   max-width: 1360px;
   margin: 0 auto;
@@ -34,7 +40,35 @@
   justify-content: space-between;
   gap: 24px;
 }
+/* Desktop: mobile CTA chhupa dein */
+.nav-menu .nav-cta-mobile { display: none; }
 
+@media (max-width: 991px) {
+  /* Mobile: header wala CTA chhupa kar menu ke andar wala dikhayein */
+  .nav-inner > .nav-cta-desktop { display: none; }
+
+  .nav-menu .nav-cta-mobile {
+    display: inline-flex;
+    justify-content: center;
+    margin-top: 12px;
+    width: 100%;
+  }
+}
+
+/* Mobile menu khulte hi glass background */
+.nav-header.menu-open {
+  background: rgba(6, 7, 20, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav-link:focus-visible,
+.nav-logo:focus-visible,
+.nav-burger-btn:focus-visible {
+  outline: 2px solid #06B6D4;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
 /* Brand logo */
 .nav-logo {
   display: flex;

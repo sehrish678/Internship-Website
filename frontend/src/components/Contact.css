@@ -12,7 +12,23 @@
   color: #F8FAFC;
   margin-top: -2px;
 }
+/* Honeypot: screen se bahar, lekin DOM mein */
+.c-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 
+.c-form-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.c-submit:disabled { opacity: 0.7; cursor: not-allowed; }
 /* Ambient glows */
 .contact-glow-purple {
   position: absolute;

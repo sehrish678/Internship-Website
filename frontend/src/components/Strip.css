@@ -52,7 +52,39 @@
   background: linear-gradient(160deg, color-mix(in srgb, var(--c) 13%, transparent), rgba(255, 255, 255, 0.02));
   box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--c) 70%, transparent);
 }
+.stats-capsule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 
+.stats-capsule-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  display: inline-block;
+  min-width: 3.4ch;
+}
+
+.stats-suffix { opacity: 0.85; }
+
+/* Screen-reader only text */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Icon hover glow, item ke apne color ke saath */
+.stats-capsule-item { transition: transform .25s ease; }
+.stats-capsule-item:hover { transform: translateY(-3px); }
+.stats-capsule-item:hover .stats-capsule-icon {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--item-color) 55%, transparent);
+}
+.stats-capsule-icon { transition: box-shadow .25s ease; }
 /* icon bubble glows in the item's colour */
 .trust-ic {
   flex: none;

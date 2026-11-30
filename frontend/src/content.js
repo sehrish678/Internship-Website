@@ -121,28 +121,69 @@ export const features = {
   ],
 };
 
-import { FiEye, FiMessageSquare, FiHeart, FiSun, FiShield } from "react-icons/fi";
+import {
+  FiEye, FiBarChart2, FiMessageCircle, FiSun, FiHeart, FiShield,
+} from "react-icons/fi";
 
 export const subjects = {
-  eyebrow: "Research labs",
-  title: "Explore our",
-  gradient: "research labs",
-  sub: "Explore the teams working across software, intelligent systems, health, agriculture, security, games, and biology.",
+  sub: "Explore the teams working across AI, health, agriculture, security, games, and software.",
   items: [
-    { name: "Full Stack Development Lab", icon: FiMonitor,
-      text: "Building complete software products, from responsive interfaces to backend services." },
-    { name: "Robotics and IoT Lab", icon: FiTool,
-      text: "Connecting robotics, sensors, and embedded devices to solve practical problems." },
-    { name: "AI for Health", icon: FiHeart,
-      text: "Applying artificial intelligence to healthcare data, tools, and research." },
-    { name: "Agritech Lab", icon: FiSun,
-      text: "Exploring smart agriculture, crop insights, and technology for food systems." },
-    { name: "Cyber Intelligence Lab", icon: FiShield,
-      text: "Studying digital threats and developing intelligent ways to protect systems." },
-    { name: "Game Studio Lab", icon: FiLayers,
-      text: "Designing and developing interactive games, experiences, and creative tools." },
-    { name: "Bioinformatics Lab", icon: FiActivity,
-      text: "Using computation and data analysis to explore biological and health questions." },
+    {
+      name: "Computer Vision & Machine Learning Lab",
+      text: "Teaches machines to interpret images and video with precision, powering inspection, surveillance, and recognition systems that perform reliably at scale.",
+      icon: FiEye,
+      lead: "Bisma Saleem",
+    },
+    {
+      name: "Data Science Lab",
+      text: "Transforms large, complex datasets into clear evidence and forecasts that help institutions, industry, and government make confident decisions.",
+      icon: FiBarChart2,
+      lead: "Muhammad Kamran",
+    },
+    {
+      name: "Generative AI Lab",
+      text: "Builds responsible generative-AI capabilities for knowledge work, language technologies, and human-centred intelligent assistants.",
+      icon: FiMessageCircle,
+      lead: "Tooba Pervaiz",
+    },
+    {
+      name: "AgriTech Lab",
+      text: "Combines AI, satellite imagery, and field sensing to help farmers monitor crops, anticipate yields, and use resources more sustainably.",
+      icon: FiSun,
+      lead: "Muhammad Abdullah Javaid",
+    },
+    {
+      name: "AI for Health Lab",
+      text: "Partners with clinicians to build trustworthy AI for earlier diagnosis, medical imaging, and more accessible patient care.",
+      icon: FiHeart,
+      lead: "Sadaf",
+    },
+    {
+      name: "Robotics & IoT Lab",
+      text: "Designs connected intelligent systems that perceive their environment, make informed decisions, and operate reliably in real-world settings.",
+      icon: FiCpu,
+    },
+    {
+      name: "Bioinformatics Lab",
+      text: "Applies data science and machine learning to biological data, supporting discovery, analysis, and evidence-led healthcare research.",
+      icon: FiActivity,
+    },
+    {
+      name: "Game Studio Lab",
+      text: "Designs intelligent games, simulations, and extended-reality experiences that engage players and make learning and training more effective.",
+      icon: FiLayers,
+      lead: "Taiba Sanaullah",
+    },
+    {
+      name: "Cyber Intelligence Lab",
+      text: "Develops AI-driven defences that anticipate, detect, and contain cyber threats, protecting critical digital infrastructure and sensitive data.",
+      icon: FiShield,
+    },
+    {
+      name: "Full Stack Development Lab",
+      text: "Builds modern web applications end to end, from interface design and APIs to databases, cloud deployment, and scaling real products.",
+      icon: FiMonitor,
+    },
   ],
 };
 
