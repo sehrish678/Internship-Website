@@ -1886,3 +1886,241 @@
 
 /* Match the manager header's pale-to-navy network backdrop. */
 .dl-instructor .dl-main:has(.id-overview-view) .dl-top { background:linear-gradient(105deg,#e9f1ff 0%,#cbdfff 48%,#0a2348 100%); }
+
+/* Keep instructor pages below Overview on the same light canvas as the home view. */
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) {
+  background: linear-gradient(135deg,#eaf4ff 0%,#dcecff 54%,#c9e2ff 100%);
+  color: #18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-page {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-tab-view > section.panel {
+  border: 1px solid #b7d1f3;
+  background: linear-gradient(135deg,rgba(250,252,255,.98),rgba(225,239,255,.96));
+  box-shadow: 0 9px 22px rgba(36,74,139,.11);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-section-head h2,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-panel h2 {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-kicker {
+  color: #2874c7;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-search {
+  border-color: #c5dcf8;
+  background: #f8fbff;
+  color: #4974a8;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-search input {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-search input::placeholder {
+  color: #7185a2;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-filters button {
+  border-color: #c5d8f1;
+  background: #f6faff;
+  color: #466184;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-filters button.active {
+  border-color: #3184d3;
+  background: linear-gradient(100deg,#247bd1,#5265d7);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(36,123,209,.2);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-filters b {
+  color: inherit;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-people-grid .id-student-row {
+  border-color: #d3e2f5;
+  background: linear-gradient(145deg,#fff,#f3f8ff);
+  box-shadow: 0 4px 12px rgba(36,74,139,.06);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-people-grid .id-student-row:hover {
+  border-color: #a9c8ee;
+  background: linear-gradient(145deg,#fff,#eaf3ff);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-student-main,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-student-main b {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-student-main small,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-shared-filter {
+  color: #7185a2;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-people-grid .id-actions {
+  border-top-color: #e0eaf7;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-actions .enrol,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-modal-actions .enrol {
+  border-color: #3184d3;
+  background: linear-gradient(100deg,#247bd1,#5265d7);
+  color: #fff;
+  box-shadow: none;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-actions .reject,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-actions .quiet {
+  border-color: #cbd9eb;
+  background: #f4f8ff;
+  color: #456080;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-export {
+  border-color: #91b9e8;
+  background: #eaf3ff;
+  color: #246eb8;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-export:hover {
+  border-color: #3184d3;
+  background: #247bd1;
+  color: #fff;
+  box-shadow: none;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-table-scroll {
+  border-color: #d3e2f5;
+  background: rgba(255,255,255,.7);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-table th {
+  background: #e8f2ff;
+  color: #286bad;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-table td {
+  border-top-color: #e1eaf6;
+  color: #304969;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-row-link {
+  color: #246eb8;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-row-link:hover {
+  color: #174f8b;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-empty {
+  color: #7185a2;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="messages"]) .id-empty svg {
+  color: #3184d3;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-layout {
+  border-color: #b7d1f3;
+  background: #f8fbff;
+  box-shadow: 0 9px 22px rgba(36,74,139,.11);
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-list-pane,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-header,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-composer {
+  border-color: #d7e4f4;
+  background: #f3f8ff;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-list-header h2,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-name,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-meta h3,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-no-thread b {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-search,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-composer textarea {
+  border-color: #c5dcf8;
+  background: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-search input,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-composer textarea {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-search input::placeholder,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-preview,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-time,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-meta small,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-char-count,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-no-thread,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-no-thread p {
+  color: #7185a2;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-item {
+  border-bottom-color: #e2ebf7;
+  color: #304969;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-item:hover,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-item.active {
+  background: #e7f1ff;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-item.active {
+  border-left-color: #3184d3;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-messages {
+  background: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-day-separator {
+  border-color: #d7e4f4;
+  background: #f0f6ff;
+  color: #526b8d;
+  box-shadow: none;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-bubble-wrap.other .chat-bubble {
+  border-color: #d7e4f4;
+  background: #f0f6ff;
+  color: #304969;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-bubble-wrap.self .chat-bubble,
+.dl-instructor .dl-main[data-active-section="messages"] .chat-send-btn {
+  border-color: #3184d3;
+  background: linear-gradient(135deg,#247bd1,#5265d7);
+  color: #fff;
+  box-shadow: none;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-quick-btn {
+  border-color: #c5dcf8;
+  background: #eaf3ff;
+  color: #246eb8;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-quick-menu {
+  border-color: #c5dcf8;
+  background: #f8fbff;
+  box-shadow: 0 12px 30px rgba(36,74,139,.16);
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-quick-item {
+  border-color: #e0eaf7;
+  background: #fff;
+  color: #304969;
+}
