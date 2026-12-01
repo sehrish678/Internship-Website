@@ -87,6 +87,14 @@
     linear-gradient(145deg,rgba(244,250,255,.96),rgba(220,235,255,.92));
   border-color:rgba(99,164,231,.58);
 }
+
+.mo-bottom-grid>.mo-panel:last-child{
+  background:
+    radial-gradient(ellipse at 100% 100%,rgba(139,92,246,.16),transparent 50%),
+    radial-gradient(ellipse at 100% 0%,rgba(64,175,255,.24),transparent 46%),
+    linear-gradient(145deg,rgba(246,251,255,.96),rgba(223,237,255,.92));
+  border-color:rgba(99,164,231,.58);
+}
 .mo-status-line-wrap{display:grid;grid-template-rows:auto minmax(0,1fr);gap:2px;min-width:0;min-height:0;height:calc(100% - 42px)}
 .mo-status-line-chart{display:block;width:100%;height:clamp(120px,16vh,150px);min-height:0;overflow:visible}
 .mo-status-gridline{stroke:rgba(57,117,183,.16);stroke-width:1}

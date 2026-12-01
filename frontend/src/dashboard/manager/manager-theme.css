@@ -52,16 +52,16 @@
 
 .dl-manager .dl-side nav a.active,
 .dl-manager .dl-side nav button.active {
-  border-color: #c5dafa !important;
-  border-radius: 12px !important;
-  background: linear-gradient(100deg, #e1efff, #eeeaff) !important;
-  box-shadow: inset 3px 0 #35bfd9, 0 5px 16px rgba(37, 99, 198, 0.08);
-  color: #194f91 !important;
+  border: 1px solid #315b89 !important;
+  border-radius: 9px !important;
+  background: #173963 !important;
+  box-shadow: none;
+  color: #ffffff !important;
 }
 
 .dl-manager .dl-side nav a.active svg,
 .dl-manager .dl-side nav button.active svg {
-  color: #2563c6 !important;
+  color: #69b8f8 !important;
   filter: none;
 }
 
