@@ -11,24 +11,22 @@ const empty = { name: "", email: "", topic: topics[0], message: "" };
 const LAB_ADDRESS = "National Center of Artificial Intelligence, UET Lahore, Pakistan";
 const mapQuery = encodeURIComponent(LAB_ADDRESS);
 
-/*
-  Real sending: Formspree ka endpoint yahan daalein
-  (formspree.io par free form banayein), e.g.
-  "https://formspree.io/f/xxxxxxx"
-  Khali ho to form clear error dikhayega, jhoota success nahi.
-*/
-const FORM_ENDPOINT = "";
+const API_BASE = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/+$/, "");
+const FORM_ENDPOINT = `${API_BASE}/contact`;
 
 async function sendMessage(data) {
-  if (!FORM_ENDPOINT) {
-    throw new Error("Contact form is not connected yet. Please email us directly.");
-  }
   const res = await fetch(FORM_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
+    credentials: "include",
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error("Could not send your message. Please try again.");
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(result.message || "Could not send your message. Please try again.");
+  }
 }
 
 export default function Contact() {

@@ -22,26 +22,54 @@ const cards = subjects.items.map((item, i) => ({
 /* ---------- Detail modal ---------- */
 function LabModal({ card, onClose }) {
   const closeRef = useRef(null);
+  const modalRef = useRef(null);
   const Icon = card.icon;
 
   useEffect(() => {
     const previous = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
-    const onKey = (e) => e.key === "Escape" && onClose();
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !modalRef.current) return;
+
+      const focusable = modalRef.current.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
   }, [onClose]);
 
   return (
-    <div className="rs-modal" role="dialog" aria-modal="true" aria-labelledby="rs-modal-title" onClick={onClose}>
+    <div className="rs-modal" onClick={onClose}>
       <div
+        ref={modalRef}
         className="rs-modal-box"
         style={{ "--rgb": card.rgb, "--accent": card.color }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rs-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
         <button ref={closeRef} type="button" className="rs-modal-close" aria-label="Close" onClick={onClose}>

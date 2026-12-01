@@ -15,4 +15,5 @@ router.use('/reports', require('./report.routes'));
 router.use('/notifications', require('./notification.routes'));
 router.use('/messages', require('./message.routes'));
 router.use('/newsletter', require('./newsletter.routes'));
+router.use('/contact', require('./contact.routes'));
 module.exports = router;

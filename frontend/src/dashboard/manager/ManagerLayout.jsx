@@ -5,6 +5,7 @@ import { ManagerProvider, useManager } from "./ManagerData";
 import { managerLinks } from "./links";
 import "./manager.css";
 import "./manager-pages.css";
+import "./manager-theme.css";
 
 const META = {
   "/manager": ["Manager overview", "Students, applications and instructor activity at a glance."],

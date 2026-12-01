@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FiArrowRight, FiArrowLeft, FiPause, FiPlay } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { subjects } from "../content";
 import "./Programs.css";
@@ -20,20 +20,14 @@ const researchLabs = subjects.items.map((lab, index) => ({
   slug: String(lab.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
 }));
 
-const AUTOPLAY_MS = 5000;
-
 export default function Programs() {
   const labsRef = useRef(null);
   const [pageCount, setPageCount] = useState(1);
   const [activePage, setActivePage] = useState(0);
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
 
   const reduceMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const paused = hoverPaused || userPaused || reduceMotion;
 
   /* ---------- Page maths (gap-safe) ---------- */
   const measure = useCallback(() => {
@@ -85,13 +79,6 @@ export default function Programs() {
     [pageCount, reduceMotion]
   );
 
-  /* ---------- Autoplay ---------- */
-  useEffect(() => {
-    if (pageCount <= 1 || paused) return undefined;
-    const timer = window.setInterval(() => goToPage(activePage + 1), AUTOPLAY_MS);
-    return () => window.clearInterval(timer);
-  }, [activePage, pageCount, paused, goToPage]);
-
   /* ---------- Keyboard arrows on the region ---------- */
   const onKeyDown = (e) => {
     if (e.key === "ArrowRight") { e.preventDefault(); goToPage(activePage + 1); }
@@ -126,16 +113,6 @@ export default function Programs() {
 
         <div
           className="workshops-labs"
-          onPointerEnter={() => setHoverPaused(true)}
-          onPointerLeave={(e) =>
-            setHoverPaused(e.currentTarget.contains(document.activeElement))
-          }
-          onFocusCapture={() => setHoverPaused(true)}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) {
-              setHoverPaused(e.currentTarget.matches(":hover"));
-            }
-          }}
         >
           <div
             ref={labsRef}
@@ -143,7 +120,7 @@ export default function Programs() {
             id="research-labs-grid"
             role="region"
             aria-label="Research labs. Use left and right arrow keys to browse."
-            aria-live={paused ? "polite" : "off"}
+            aria-live="polite"
             tabIndex={0}
             onKeyDown={onKeyDown}
           >
@@ -189,15 +166,6 @@ export default function Programs() {
 
           {pageCount > 1 && (
             <div className="workshops-carousel-controls">
-              <button
-                type="button"
-                className="wk-ctrl"
-                aria-label="Previous labs"
-                onClick={() => goToPage(activePage - 1)}
-              >
-                <FiArrowLeft />
-              </button>
-
               <div className="workshops-carousel-dots" role="group" aria-label="Research lab carousel pages">
                 {Array.from({ length: pageCount }, (_, page) => (
                   <button
@@ -210,27 +178,6 @@ export default function Programs() {
                   />
                 ))}
               </div>
-
-              <button
-                type="button"
-                className="wk-ctrl"
-                aria-label="Next labs"
-                onClick={() => goToPage(activePage + 1)}
-              >
-                <FiArrowRight />
-              </button>
-
-              {!reduceMotion && (
-                <button
-                  type="button"
-                  className="wk-ctrl wk-ctrl-play"
-                  aria-label={userPaused ? "Play automatic scrolling" : "Pause automatic scrolling"}
-                  aria-pressed={userPaused}
-                  onClick={() => setUserPaused((v) => !v)}
-                >
-                  {userPaused ? <FiPlay /> : <FiPause />}
-                </button>
-              )}
             </div>
           )}
         </div>
