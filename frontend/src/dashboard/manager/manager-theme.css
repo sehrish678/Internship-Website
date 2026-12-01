@@ -11,51 +11,51 @@
 }
 
 .dl-manager .dl-side {
-  border-right: 1px solid var(--manager-border);
-  background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
-  box-shadow: 6px 0 24px rgba(20, 46, 102, 0.06);
+  border-right: 1px solid #315b89;
+  background: #173963;
+  box-shadow: 6px 0 24px rgba(9, 31, 57, 0.18);
 }
 
 .dl-manager .dl-brand {
-  color: #172b50;
+  color: #f5f8ff;
   text-shadow: none;
 }
 
 .dl-manager .dl-brand span {
-  color: #2563c6;
+  color: #69b8f8;
 }
 
 .dl-manager .dl-brand img {
-  border-color: #d5e2f6;
-  box-shadow: 0 4px 12px rgba(37, 99, 198, 0.12);
+  border-color: #315b89;
+  box-shadow: none;
 }
 
 .dl-manager .dl-side nav a,
 .dl-manager .dl-side nav button {
   border-color: transparent;
-  color: #425675;
+  color: #d6e5f7;
 }
 
 .dl-manager .dl-side nav a svg,
 .dl-manager .dl-side nav button svg {
-  color: #4a78b8;
+  color: #69b8f8;
   filter: none;
 }
 
 .dl-manager .dl-side nav a:hover,
 .dl-manager .dl-side nav button:hover {
-  border-color: #d3e2f8;
-  background: #f0f6ff;
-  color: #1d4f91;
+  border-color: #315b89;
+  background: #204a75;
+  color: #ffffff;
   transform: none;
 }
 
 .dl-manager .dl-side nav a.active,
 .dl-manager .dl-side nav button.active {
-  border: 1px solid #315b89 !important;
+  border: 1px solid #4a81b8 !important;
   border-radius: 9px !important;
-  background: #173963 !important;
-  box-shadow: none;
+  background: #245486 !important;
+  box-shadow: inset 3px 0 #69b8f8;
   color: #ffffff !important;
 }
 
@@ -72,21 +72,21 @@
 }
 
 .dl-manager .dl-sidebar-user {
-  border-color: var(--manager-border);
-  background: #fff;
+  border-color: #315b89;
+  background: #204a75;
 }
 
 .dl-manager .dl-sidebar-user:hover {
-  border-color: #b6cef0;
-  background: #f8fbff;
+  border-color: #4a81b8;
+  background: #245486;
 }
 
 .dl-manager .dl-sidebar-user-info b {
-  color: #1d2e50;
+  color: #f5f8ff;
 }
 
 .dl-manager .dl-sidebar-user-info small {
-  color: #71809b;
+  color: #b7cce5;
 }
 
 .dl-manager .dl-sidebar-avatar {
@@ -95,7 +95,7 @@
 }
 
 .dl-manager .dl-sidebar-online-dot {
-  border-color: #fff;
+  border-color: #204a75;
 }
 
 .dl-manager .dl-out,
