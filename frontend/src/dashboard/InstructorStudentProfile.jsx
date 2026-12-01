@@ -35,10 +35,11 @@ export default function InstructorStudentProfile() {
   return (
     <DashboardLayout
       links={dashboardLinks}
+      defaultSection="student-profile"
       title="Student profile"
       subtitle="Student information and instructor assignment details."
     >
-      <main className="id-page">
+      <main className="id-page id-student-profile-page">
         <Link className="id-text-btn" to="/instructor">
           <FiArrowLeft /> Back to instructor dashboard
         </Link>

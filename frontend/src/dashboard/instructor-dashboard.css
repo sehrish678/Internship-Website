@@ -2124,3 +2124,157 @@
   background: #fff;
   color: #304969;
 }
+
+.dl-instructor .dl-bell {
+  border-color: #b8d3f2;
+  background: rgba(255,255,255,.62);
+  color: #2874c7;
+  box-shadow: 0 3px 10px rgba(36,74,139,.08);
+}
+
+.dl-instructor .dl-bell:hover,
+.dl-instructor .dl-bell[aria-expanded="true"] {
+  border-color: #86b5e8;
+  background: #eaf3ff;
+  color: #1d5eaa;
+  box-shadow: 0 4px 12px rgba(36,123,209,.16);
+}
+
+.dl-instructor .dl-bell i {
+  border: 2px solid #f5f9ff;
+  background: #247bd1;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(36,123,209,.25);
+}
+
+.dl-instructor .dl-notifications {
+  border-color: #b7d1f3;
+  background: rgba(250,252,255,.98);
+  box-shadow: 0 16px 36px rgba(36,74,139,.2);
+  color: #304969;
+}
+
+.dl-instructor .dl-notifications > b {
+  color: #18345f;
+}
+
+.dl-instructor .dl-notification-group {
+  color: #2874c7;
+}
+
+.dl-instructor .dl-notice-item {
+  border-bottom-color: #e1eaf6;
+  color: #304969;
+}
+
+.dl-instructor .dl-notice-item:hover,
+.dl-instructor .dl-notice-item:focus-visible {
+  color: #1d5eaa;
+}
+
+.dl-instructor .dl-notice-item small,
+.dl-instructor .dl-notifications > p {
+  color: #7185a2;
+}
+
+.dl-instructor .dl-notice-item.read,
+.dl-instructor .dl-notice-item.read small {
+  color: #8798ae;
+}
+
+.dl-instructor .dl-main[data-active-section="student-profile"] {
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: linear-gradient(135deg,#eaf4ff 0%,#dcecff 54%,#c9e2ff 100%);
+}
+
+.dl-instructor .dl-main[data-active-section="student-profile"] .dl-top {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 17px clamp(18px,3vw,42px) 13px;
+  background: linear-gradient(110deg,#eff7ff,#d9ebff 65%,#c7e2ff);
+}
+
+.dl-instructor .dl-main[data-active-section="student-profile"] .dl-top::after {
+  background: linear-gradient(90deg,#168cf0,#20c7de,#a34df0);
+}
+
+.dl-instructor .id-student-profile-page {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: start;
+  gap: 14px;
+  width: 100%;
+  max-width: 1400px;
+  height: auto;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 0 20px;
+  overflow: visible;
+  color: #18345f;
+}
+
+.dl-instructor .id-student-profile-page > .panel {
+  min-width: 0;
+  border: 1px solid #b7d1f3;
+  background: linear-gradient(135deg,rgba(250,252,255,.98),rgba(225,239,255,.96));
+  box-shadow: 0 9px 22px rgba(36,74,139,.11);
+}
+
+.dl-instructor .id-student-profile-page h2 {
+  color: #18345f;
+}
+
+.dl-instructor .id-student-profile-page p {
+  color: #526b8d;
+}
+
+.dl-instructor .id-student-profile-page .id-kicker {
+  color: #2874c7;
+}
+
+.dl-instructor .id-student-profile-page .id-text-btn {
+  color: #246eb8;
+}
+
+.dl-instructor .id-student-profile-page .id-text-btn:hover {
+  color: #174f8b;
+}
+
+.dl-instructor .id-student-profile-details > div,
+.dl-instructor .id-student-profile-history article {
+  min-width: 0;
+  border-color: #d3e2f5;
+  background: rgba(255,255,255,.76);
+  color: #304969;
+}
+
+.dl-instructor .id-student-profile-details dt,
+.dl-instructor .id-student-profile-history small {
+  color: #7185a2;
+}
+
+.dl-instructor .id-student-profile-details dd,
+.dl-instructor .id-student-profile-history article > b,
+.dl-instructor .id-student-profile-history article > span,
+.dl-instructor .id-student-profile-updates > div > b,
+.dl-instructor .id-student-profile-updates > div > span {
+  color: #304969;
+}
+
+.dl-instructor .id-student-profile-updates {
+  border-left-color: #8ab5e6;
+}
+
+@media (max-width: 760px) {
+  .dl-instructor .dl-main[data-active-section="student-profile"] {
+    padding: 0 14px 20px;
+  }
+
+  .dl-instructor .dl-main[data-active-section="student-profile"] .dl-top {
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+}
