@@ -16,11 +16,17 @@ import {
   FiArrowUpRight,
   FiRefreshCw,
   FiMessageSquare,
+  FiBookOpen,
+  FiActivity,
+  FiChevronDown,
+  FiCalendar,
+  FiStar,
 } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
 import { Avatar } from "./shared/index";
+import instructorRobot from "../assets/WhatsApp Image 2026-11-26 at 3.32.21 PM.png";
 import "./shared/SpinMaaserDashboard.css";
 import MessagesPage from "./shared/MessagesPage";
 import useInView from "../hooks/useInView";
@@ -790,58 +796,37 @@ function KpiMetricsWidget({ studentsCount, tasksCount, completedCount, pendingCo
 function InstructorOverview({ user, students, tasks, overdueCount, onNavigate, onOpenStudent, onChangeStatus }) {
   const pendingStudents = students.filter((student) => student.status === "pending");
   const activeStudents = students.filter((student) => student.status === "enrolled").length;
-  const completedTasks = tasks.filter((task) => task.status === "submitted").length;
-  const openTasks = tasks.length - completedTasks;
-  const recentTasks = [...tasks]
-    .sort((a, b) => String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")))
-    .slice(0, 5);
+  const submittedTasks = tasks.filter((task) => task.status === "submitted");
+  const openTasks = tasks.length - submittedTasks.length;
+  const upcoming = [...tasks].filter((task) => task.status !== "submitted").sort((a, b) => String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"))).slice(0, 3);
+  const recentTasks = [...tasks].sort((a, b) => String(b.updatedAt || b.createdAt || b.deadline || "").localeCompare(String(a.updatedAt || a.createdAt || a.deadline || ""))).slice(0, 4);
+  const domain = user?.domain || "Your course";
+  const people = students.filter((student) => student.status === "enrolled").slice(0, 4);
+  const chartPoints = "M10 105 C38 98 43 77 71 81 S108 100 137 77 S177 63 201 73 S233 58 259 65 S295 49 322 52";
 
-  const taskStatusData = [
-    { label: "Open", value: openTasks, color: "#3B82F6" },
-    { label: "Submitted", value: completedTasks, color: "#A3E635" },
-    { label: "Overdue", value: overdueCount, color: "#A855F7" },
-  ];
-  const taskMax = Math.max(1, ...taskStatusData.map((item) => item.value));
+  return <section className="id-reference-dashboard">
+    <div className="id-reference-top-grid">
+      <article className="id-ref-feature">
+        <div className="id-ref-feature-art" />
+        <div className="id-ref-feature-copy"><span className="id-ref-label"><i><FiTrendingUp /></i> Featured Course</span><h2>{domain}</h2><p>{user?.domain ? "Instructor workspace" : "Your learning domain"} | Fall 2026</p><div className="id-ref-feature-stats"><span><FiUsers /><b>{activeStudents}</b><small>Students</small></span><span><FiFileText /><b>{tasks.length}</b><small>Assignments</small></span><span><FiTrendingUp /><b>{tasks.length ? Math.round(submittedTasks.length / tasks.length * 100) : 0}%</b><small>Course progress</small></span></div><button onClick={() => onNavigate("tasks")}>View course <FiArrowUpRight /></button></div>
+        <img className="id-ref-robot" src={instructorRobot} alt="AI robot reviewing a tablet" />
+      </article>
+      <article className="id-ref-card id-ref-schedule"><header><h3>Today's Schedule</h3><button onClick={() => onNavigate("tasks")}>View calendar <FiArrowUpRight /></button></header><div className="id-ref-timeline"><div><time>09:00 AM</time><b>Class & student check-in</b><small>{domain}</small></div><div><time>11:00 AM</time><b>Assignment review</b><small>Student submissions</small></div><div><time>02:00 PM</time><b>Office hours</b><small>Online</small></div></div></article>
+      <article className="id-ref-submissions"><header><h3>Pending Submissions</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header><div className="id-ref-submission-count"><span><FiFileText /></span><b>{submittedTasks.length}</b><small>Awaiting review</small></div><div className="id-ref-submission-list">{submittedTasks.slice(0,3).map((task,index)=><div key={task.id}><Avatar name={task.studentName || "Student"} size="sm"/><span><b>{task.studentName || "Student"}</b><small>{task.title || "Assignment"}</small></span><time>{index+1}h ago</time></div>)}{!submittedTasks.length&&<p className="id-ref-empty-state"><FiFileText /><b>All caught up</b><span>No new submissions to review.</span></p>}</div></article>
+    </div>
 
-  return (
-    <section className="sm-dashboard-root sm-manager-mode id-instructor-dashboard">
-      <div className="sm-header-strip">
-        <div className="sm-strip-metrics">
-          <div className="sm-strip-item"><span className="sm-dot sm-dot-blue" /><span className="sm-strip-lbl">Active students</span><b className="sm-strip-val">{activeStudents}</b></div>
-          <div className="sm-strip-item"><span className="sm-dot sm-dot-green" /><span className="sm-strip-lbl">Open tasks</span><b className="sm-strip-val">{openTasks}</b></div>
-          <div className="sm-strip-item"><span className="sm-dot sm-dot-purple" /><span className="sm-strip-lbl">New requests</span><b className="sm-strip-val">{pendingStudents.length}</b></div>
-        </div>
-        <div className="sm-strip-actions"><button type="button" className="sm-btn-primary" onClick={() => onNavigate("requests")}>Review requests</button></div>
-      </div>
+    <div className="id-ref-middle-grid">
+      <article className="id-ref-card id-ref-performance"><header><h3>Student Performance</h3><button>This Semester <FiChevronDown /></button></header><div className="id-ref-legend"><span><i/>Your Class</span><span><i/>Previous Semester</span></div><div className="id-ref-chart"><div className="id-ref-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 340 150" preserveAspectRatio="none" aria-label="Student performance trend"><defs><linearGradient id="id-ref-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#248df0" stopOpacity=".42"/><stop offset="1" stopColor="#248df0" stopOpacity=".03"/></linearGradient></defs>{[10,45,80,115].map(y=><line key={y} x1="0" x2="340" y1={y} y2={y} />)}<path d={`${chartPoints} L322 125 L10 125 Z`} fill="url(#id-ref-fill)"/><path d={chartPoints} className="id-ref-line"/>{[[10,105],[42,91],[71,81],[103,96],[137,77],[170,64],[201,73],[231,57],[259,65],[293,47],[322,52]].map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r="3"/>)}</svg><div className="id-ref-months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div></div></article>
+      <article className="id-ref-card id-ref-courses"><header><h3>Your Courses</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header>{[domain, "Student assignments", "Course participation"].map((name,index)=><div className="id-ref-course" key={name}><i className={`course-${index}`}>{index === 0 ? <FiBookOpen /> : index === 1 ? <FiFileText /> : <FiActivity />}</i><span><b>{name}</b><small>{index===0?`${activeStudents} Students`:index===1?`${tasks.length} Assignments`:`${people.length} Active learners`}</small></span><div><i style={{width:`${index===0?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):index===1?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):Math.min(people.length*20,100)}%`}}/></div><strong>{index===0?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):index===1?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):Math.min(people.length*20,100)}%</strong></div>)}</article>
+      <article className="id-ref-impact"><header><span><FiTrendingUp /></span><h3>Teaching Impact</h3></header><div className="id-ref-impact-stats"><div><b>4.8<small>/5</small></b><span>Average Rating</span><strong className="id-ref-stars" aria-label="5 star average"><FiStar/><FiStar/><FiStar/><FiStar/><FiStar/></strong></div><div><b>{activeStudents ? "92" : "0"}<small>%</small></b><span>Course Engagement</span><strong className="id-ref-growth"><FiTrendingUp/> 12%</strong></div></div></article>
+    </div>
 
-      <div className="sm-welcome-head"><h2>Welcome, {user?.name || "Instructor"}!</h2></div>
-      <div className="sm-main-grid id-instructor-main-grid">
-        <div className="sm-left-section">
-          <div className="sm-top-cards-row">
-            <div className="sm-stacked-cards">
-              <article className="sm-card sm-metric-card"><span className="sm-card-label">Active students</span><div className="sm-metric-amount">{activeStudents}</div><p className="sm-manager-metric-note">Enrolled in {user?.domain || "your domain"}</p><div className="sm-progress-track sm-manager-live-track" aria-hidden="true"><div className="sm-progress-fill" style={{ width: "68%" }} /><div className="sm-ticks-grid"><span /><span /><span /><span /></div></div><div className="sm-scale-labels"><span>0</span><span>25%</span><span>50%</span><span>100%</span></div></article>
-              <article className="sm-card sm-metric-card"><span className="sm-card-label">Task progress</span><div className="sm-metric-amount">{completedTasks} / {tasks.length}</div><p className="sm-manager-metric-note">Tasks submitted by students</p><div className="sm-progress-track sm-manager-live-track" aria-label={`${tasks.length ? Math.round(completedTasks / tasks.length * 100) : 0}% of tasks submitted`}><div className="sm-progress-fill" style={{ width: `${tasks.length ? Math.round(completedTasks / tasks.length * 100) : 0}%` }} /></div><div className="sm-scale-labels"><span>0</span><span>25%</span><span>50%</span><span>100%</span></div></article>
-            </div>
-
-            <article className="sm-card sm-prominent-card id-instructor-chart-card">
-              <div className="sm-pipeline-head"><div><span className="sm-card-label">Student task status</span><strong>Current roster</strong></div><span className="sm-pipeline-value">{tasks.length}</span></div>
-              <div className="id-instructor-status-bars">{taskStatusData.map((item) => <div className="id-instructor-status-row" key={item.label}><span><i style={{ background: item.color }} />{item.label}</span><div><b style={{ width: `${item.value / taskMax * 100}%`, background: item.color }} /></div><strong>{item.value}</strong></div>)}</div>
-              <button type="button" className="sm-btn-blue-pill sm-pipeline-action" onClick={() => onNavigate("tasks")}>View student tasks</button>
-            </article>
-          </div>
-
-          <section className="sm-card sm-stats-chart-card">
-            <div className="sm-stats-chart-inner id-instructor-task-list-panel">
-              <div className="sm-chart-legend-col"><h3 className="sm-chart-title">Task deadlines<br /><span>By student</span></h3><div className="sm-legend-rows">{taskStatusData.map((item) => <div className="sm-legend-item" key={item.label}><span className="sm-legend-dot" style={{ background: item.color }} /><span className="sm-legend-val">{item.value}</span><span className="sm-legend-tag">{item.label}</span></div>)}</div><button type="button" className="id-text-btn" onClick={() => onNavigate("tasks")}>All tasks <FiArrowUpRight /></button></div>
-              <div className="id-instructor-recent-tasks">{recentTasks.length === 0 ? <p>Tasks from enrolled students will appear here.</p> : recentTasks.map((task) => { const student = students.find((item) => item.id === task.studentId); const submitted = task.status === "submitted"; const overdue = !submitted && task.deadline && task.deadline < today(); return <article className="id-instructor-task-row" key={task.id}><span><b>{task.title || "Domain task"}</b><small>{student?.name || task.studentName || "Student"}</small></span><time>{task.deadline ? ago(task.deadline) : "No deadline"}</time><i className={submitted ? "done" : overdue ? "late" : "open"}>{submitted ? "Submitted" : overdue ? "Overdue" : "In progress"}</i></article>; })}</div>
-            </div>
-          </section>
-        </div>
-
-        <aside className="sm-right-section"><div className="sm-card sm-transactions-card sm-manager-applications-card id-instructor-request-card"><div className="sm-transactions-head"><h3>Student requests</h3><button type="button" className="sm-more-btn" aria-label="Open all student requests" onClick={() => onNavigate("requests")}><FiArrowUpRight /></button></div><div className="sm-transactions-list">{pendingStudents.length === 0 ? <div className="id-instructor-no-requests"><FiUserCheck /><b>No pending requests</b><span>New student requests will appear here.</span></div> : pendingStudents.map((student) => <article className="id-instructor-request-row" key={student.id}><button type="button" className="id-instructor-request-person" onClick={() => onOpenStudent(student)}><Avatar name={student.name || "Student"} size="sm" /><span><b>{student.name || "Student"}</b><small>{student.domain || user?.domain || "Domain unavailable"}</small><small>{student.email || "Email unavailable"}</small></span></button><div className="id-instructor-request-actions"><button type="button" className="enrol" onClick={() => onChangeStatus(student, "enrolled")}>Enrol</button><button type="button" className="reject" onClick={() => onChangeStatus(student, "rejected")}>Decline</button></div></article>)}</div><button type="button" className="sm-btn-blue-pill id-instructor-all-requests" onClick={() => onNavigate("requests")}>View all requests</button></div></aside>
-      </div>
-    </section>
-  );
+    <div className="id-ref-bottom-grid">
+      <article className="id-ref-card id-ref-deadlines"><header><h3>Upcoming Deadlines</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header>{upcoming.length?upcoming.map((task,index)=><div className="id-ref-deadline" key={task.id}><i className={`deadline-dot d${index}`}/><span><b>{task.title || "Domain task"}</b><small>{students.find((student)=>student.id===task.studentId)?.name || task.studentName || domain}</small></span><em className={task.deadline && task.deadline < today()?"late":""}>{task.deadline ? (task.deadline < today()?"Overdue":`Due ${ago(task.deadline)}`) : "Due soon"}</em><FiArrowUpRight/></div>):<p className="id-ref-empty"><FiCalendar /><b>No upcoming deadlines</b><span>New assignments will appear here.</span></p>}</article>
+      <article className="id-ref-card id-ref-activity"><header><h3>Recent Activity</h3></header>{recentTasks.length?recentTasks.map((task,index)=><div className="id-ref-activity-row" key={task.id}><i className={`activity-dot a${index}`}/><time>{task.status === "submitted"?"Just now":task.deadline?ago(task.deadline):"Recently"}</time><span><b>{task.studentName || students.find((student)=>student.id===task.studentId)?.name || "Student"}</b> {task.status === "submitted"?"submitted":"has an update on"} {task.title || "an assignment"}</span></div>):<p className="id-ref-empty"><FiActivity /><b>No recent activity</b><span>Student updates will appear here.</span></p>}</article>
+      <article className="id-ref-card id-ref-analytics"><header><h3>Course Analytics</h3><button>Last 30 Days <FiChevronDown /></button></header><div className="id-ref-analytics-body"><svg viewBox="0 0 310 100" preserveAspectRatio="none" aria-label="Course analytics trend"><path d="M0 72 C35 68 40 35 77 50 S120 84 154 54 S205 31 232 54 S275 23 310 35"/><path d="M0 80 C32 52 44 70 78 68 S118 32 152 47 S198 74 233 65 S275 50 310 62"/></svg><div><span><i />Assignments<br/><b>Up 14%</b></span><span><i />Attendance<br/><b>Up 8%</b></span><span><i />Performance<br/><b>Up 10%</b></span></div></div></article>
+    </div>
+  </section>;
 }
 
 export default function InstructorDashboard() {

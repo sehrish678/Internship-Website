@@ -1194,3 +1194,197 @@
 .dl-manager .md-page .md-empty span {
   color: #94a3b8;
 }
+
+/* Light, airy manager workspace paired with the persistent midnight navigation. */
+.dl-manager {
+  --manager-canvas: #edf5ff;
+  --manager-surface: #ffffff;
+  --manager-ink: #142b59;
+  --manager-muted: #60738f;
+  grid-template-columns: 254px minmax(0, 1fr);
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(76, 171, 255, .34), transparent 42%),
+    radial-gradient(ellipse at 4% 67%, rgba(162, 121, 255, .2), transparent 43%),
+    radial-gradient(ellipse at 90% 96%, rgba(78, 226, 212, .2), transparent 37%),
+    linear-gradient(136deg, #eef5ff 0%, #dcecff 44%, #e9e5ff 72%, #ddf7fb 100%) !important;
+  color: #142b59;
+}
+.dl-manager .dl-side {
+  background:
+    radial-gradient(ellipse at 25% 100%, rgba(77, 54, 199, .24), transparent 46%),
+    linear-gradient(180deg, #07142f 0%, #06112a 55%, #040c1d 100%);
+  border-right: 1px solid rgba(67, 159, 238, .32);
+}
+.dl-manager .dl-main {
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(76, 171, 255, .34), transparent 42%),
+    radial-gradient(ellipse at 4% 67%, rgba(162, 121, 255, .2), transparent 43%),
+    radial-gradient(ellipse at 90% 96%, rgba(78, 226, 212, .2), transparent 37%),
+    linear-gradient(136deg, #eef5ff 0%, #dcecff 44%, #e9e5ff 72%, #ddf7fb 100%) !important;
+}
+.dl-manager .dl-hero-art { top: 0; right: 94px; width: 300px; height: 154px; object-fit: cover; object-position: center 45%; opacity: .26; filter: saturate(1.18); mask-image: linear-gradient(90deg, transparent, #000 28%); }
+.dl-manager .dl-top {
+  overflow: visible !important;
+  border-radius: 0 !important;
+  padding-top: 18px;
+  padding-bottom: 15px;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(39, 116, 195, .14), transparent 42%),
+    linear-gradient(180deg, #07142f 0%, #06112a 55%, #040c1d 100%) !important;
+  color: #f8fbff;
+  border-bottom: 1px solid rgba(67, 159, 238, .32);
+  box-shadow: 0 10px 28px rgba(4, 12, 29, .2);
+  backdrop-filter: blur(18px);
+}
+.dl-manager .dl-hero-art { display: none; }
+.dl-manager .dl-bell-wrap { position: relative; z-index: 110; }
+.dl-manager .dl-notifications { z-index: 120; }
+.dl-manager .dl-top::after { background: linear-gradient(90deg, #1b9bf0, #8d56ea 58%, #23c69b); }
+.dl-manager .dl-top h1 {
+  color: transparent;
+  background: linear-gradient(100deg, #67caff 0%, #8ba9ff 52%, #65e5d1 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dl-manager .dl-top p { color: #9dc5e9; }
+.dl-manager .dl-role { color: #3a72b6; }
+.dl-manager .dl-user { background: rgba(255,255,255,.8); color: #17315c; border-color: #d1e0f1; }
+.dl-manager .dl-menu, .dl-manager .dl-bell { color: #67caff; background: rgba(14,35,68,.86); border-color: rgba(92,177,239,.4); }
+.dl-manager .dl-notifications { color: #19345d; background: rgba(250,253,255,.97); border-color: #c8dcef; }
+.dl-manager .dl-notifications > b { color: #142b59; }
+.dl-manager .dl-notice-item { color: #263f66; }
+.dl-manager .dl-notice-item small { color: #647994; }
+.dl-manager .md-page { max-width: none; padding: 18px clamp(16px, 2.4vw, 34px) 30px; color: #142b59; background: transparent !important; }
+.dl-manager .md-page .panel, .dl-manager .md-page .md-stat {
+  color: #142b59;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(235,244,255,.9));
+  border-color: rgba(152,184,226,.46);
+  box-shadow: 0 14px 34px rgba(29,79,137,.09);
+}
+.dl-manager .md-page .panel:hover { border-color: rgba(61,151,226,.55); box-shadow: 0 18px 38px rgba(29,79,137,.14); }
+.dl-manager .md-page .md-stat > b, .dl-manager .md-page .md-head h2, .dl-manager .md-page .md-panel h2 { color: #142b59; text-shadow: none; }
+.dl-manager .md-page .md-head p, .dl-manager .md-page .md-muted, .dl-manager .md-page .md-stat span, .dl-manager .md-page .md-stat small { color: #637994; }
+.dl-manager .md-page input, .dl-manager .md-page textarea, .dl-manager .md-page select { color: #19345d; background-color: #fff; border-color: #c9daed; }
+.dl-manager .md-page .md-table-scroll { background: rgba(255,255,255,.82); }
+.dl-manager .md-page .md-table th { color: #58708f; background: #eaf3ff; }
+.dl-manager .md-page .md-table td { color: #263f66; }
+
+/* Reference-style manager greeting, network glow, and working search controls. */
+.dl-manager .dl-top {
+  position: sticky;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 96px;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  padding: 18px clamp(22px, 3vw, 42px);
+  border: 0;
+  border-bottom: 1px solid rgba(73, 165, 242, .48);
+  border-radius: 0 !important;
+  overflow: visible !important;
+  background:
+    radial-gradient(ellipse at 90% 20%, rgba(24, 168, 255, .32), transparent 30%),
+    linear-gradient(110deg, #f4f8ff 0%, #e5f0ff 35%, #b9d9ff 56%, #12396d 78%, #06152f 100%) !important;
+  box-shadow: 0 12px 32px rgba(23, 70, 128, .2);
+}
+.dl-manager .dl-network-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 20% 0 35%;
+  overflow: hidden;
+  color: #4bc9ff;
+  opacity: .56;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 28%, #000 88%, transparent);
+}
+.dl-manager .dl-network-art svg { width: 100%; height: 100%; min-width: 450px; filter: drop-shadow(0 0 5px rgba(39, 183, 255, .7)); }
+.dl-manager .dl-network-art circle { transform-box: fill-box; transform-origin: center; animation: manager-network-pulse 2.4s ease-in-out infinite alternate; }
+.dl-manager .dl-network-art circle:nth-of-type(3n) { animation-delay: -.8s; }
+.dl-manager .dl-network-art circle:nth-of-type(3n + 1) { animation-delay: -1.6s; }
+@keyframes manager-network-pulse { from { opacity: .35; transform: scale(.7); } to { opacity: 1; transform: scale(1.35); } }
+.dl-manager .dl-title { position: relative; z-index: 1; min-width: 250px; }
+.dl-manager .dl-manager-greeting {
+  margin: 0;
+  color: transparent;
+  background: linear-gradient(95deg, #102e62 0%, #2368af 54%, #644bb8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(20px, 2.1vw, 27px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+.dl-manager .dl-top h1.dl-manager-greeting {
+  color: #173d72;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.dl-manager .dl-greeting-text {
+  color: transparent;
+  background: linear-gradient(95deg, #102e62 0%, #2368af 54%, #644bb8 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dl-manager .dl-greeting-wave { color: initial; background: none; -webkit-text-fill-color: initial; }
+.dl-manager .dl-title p { margin-top: 5px; color: #3c5f8b; font-size: 12px; }
+.dl-manager .dl-top-actions { position: relative; z-index: 3; margin-left: auto; gap: 12px; }
+.dl-manager .dl-manager-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: clamp(205px, 24vw, 330px);
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 9px 0 13px;
+  border: 1px solid rgba(186, 220, 255, .8);
+  border-radius: 999px;
+  background: linear-gradient(110deg, rgba(255,255,255,.96), rgba(226,241,255,.94));
+  color: #24558c;
+  box-shadow: 0 5px 18px rgba(4, 23, 55, .18), inset 0 1px 0 #fff;
+}
+.dl-manager .dl-manager-search > svg { flex: none; font-size: 16px; }
+.dl-manager .dl-manager-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #163866; font: inherit; font-size: 12px; }
+.dl-manager .dl-manager-search input::placeholder { color: #607a9b; }
+.dl-manager .dl-manager-search button { flex: none; padding: 4px 7px; border: 0; border-radius: 999px; background: linear-gradient(110deg,#dceaff,#e8e0ff); color: #385c91; font: inherit; font-size: 9px; white-space: nowrap; cursor: pointer; }
+.dl-manager .dl-bell { width: 42px; height: 42px; color: #d9f6ff; background: linear-gradient(145deg,#184c83,#101f49); border-color: rgba(110,204,255,.5); box-shadow: 0 5px 18px rgba(3,18,44,.22); }
+.dl-manager .dl-bell:hover { background: linear-gradient(135deg,#148bd0,#6048be); border-color: #76ddff; }
+.dl-manager .dl-manager-profile { display: flex; align-items: center; gap: 7px; padding: 3px 7px 3px 3px; border: 1px solid rgba(126,200,255,.5); border-radius: 999px; background: linear-gradient(110deg,rgba(12,40,79,.92),rgba(28,44,91,.95)); color: #d8edff; font: inherit; cursor: pointer; }
+.dl-manager .dl-manager-profile span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(140deg,#1db9dc,#5866d9 70%,#aa5ee9); color: #fff; font-size: 10px; font-weight: 800; }
+.dl-manager .dl-manager-profile b { font-size: 10px; }
+.dl-manager .dl-manager-profile svg { font-size: 13px; }
+@media(max-width:900px){.dl-manager .dl-top{gap:12px;padding-inline:18px}.dl-manager .dl-title{min-width:0}.dl-manager .dl-manager-search{width:clamp(170px,25vw,240px)}.dl-manager .dl-manager-profile b{display:none}}
+@media(max-width:650px){.dl-manager .dl-top{min-height:unset;align-items:flex-start;flex-wrap:wrap;padding:14px 16px}.dl-manager .dl-top-actions{width:100%;margin-left:0;justify-content:flex-end}.dl-manager .dl-manager-search{flex:1;width:auto}.dl-manager .dl-network-art{inset:0 0 0 24%;opacity:.3}.dl-manager .dl-title p{max-width:300px}.dl-manager .dl-manager-greeting{font-size:21px}}
+
+/* Keep the manager overview within the app viewport like the instructor dashboard. */
+.dl-manager .dl-main:has(.mo-dashboard) {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+  padding:0;
+}
+.dl-manager .dl-main:has(.mo-dashboard) .dl-top {
+  flex:0 0 auto;
+  min-height:92px;
+  margin:0;
+  padding-block:12px;
+}
+.dl-manager .dl-main:has(.mo-dashboard) .md-page {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  overflow:hidden;
+  padding:12px clamp(14px,2vw,28px) 14px;
+  box-sizing:border-box;
+}
+.dl-manager .dl-main:has(.mo-dashboard) .md-page > div[aria-live] { flex:0 0 auto; }
+@media(max-width:1050px) {
+  .dl-manager .dl-main:has(.mo-dashboard) { overflow-y:auto; }
+  .dl-manager .dl-main:has(.mo-dashboard) .md-page { overflow:visible; }
+}

@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import useInView from "../../hooks/useInView";
-import { STATUS_COLORS } from "./helpers";
 import "../../components/Impact.css"; // reuses the Impact chart styles (im-plot, im-line, im-tip ...)
 
 // Turns points into a smooth curve (same maths as the Impact chart)
@@ -144,6 +143,7 @@ export function DomainBars({ rows }) {
   const [on, setOn] = useState(null);
   const max = Math.max(1, ...rows.map((r) => r.enrolled + r.rejected + r.blocked));
   const kinds = ["enrolled", "rejected", "blocked"];
+  const colors = { enrolled: "#168ff0", rejected: "#a34df0", blocked: "#11bd94" };
 
   return (
     <div ref={ref} className={`mg-bars ${seen ? "go" : ""}`}>
@@ -153,7 +153,7 @@ export function DomainBars({ rows }) {
             onPointerEnter={() => setOn(i)} onPointerLeave={() => setOn(null)} onFocus={() => setOn(i)} onBlur={() => setOn(null)}>
             <span className="mg-bars-name">{r.domain}</span>
             <div className="mg-stack" role="img" aria-label={`${r.domain}: ${r.enrolled} enrolled, ${r.rejected} rejected, ${r.blocked} blocked`}>
-              {kinds.map((k) => <i key={k} style={{ "--w": `${(r[k] / max) * 100}%`, background: STATUS_COLORS[k] }} />)}
+              {kinds.map((k) => <i key={k} style={{ "--w": `${(r[k] / max) * 100}%`, background: colors[k] }} />)}
             </div>
             <b>{r.enrolled + r.rejected + r.blocked}</b>
             <span className="mg-bars-detail">{r.enrolled} enrolled · {r.rejected} rejected · {r.blocked} blocked</span>
@@ -161,7 +161,7 @@ export function DomainBars({ rows }) {
         ))}
       </ul>
       <div className="mg-legend">
-        {kinds.map((k) => <span key={k}><i style={{ background: STATUS_COLORS[k] }} />{k}</span>)}
+        {kinds.map((k) => <span key={k}><i style={{ background: colors[k] }} />{k}</span>)}
       </div>
     </div>
   );

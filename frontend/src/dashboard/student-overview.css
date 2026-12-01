@@ -7,3 +7,14 @@
 @media(prefers-reduced-motion:reduce){.sd-top-grid,.sd-mid-grid,.sd-bottom-grid{animation:none}}
 .dl-student .sd-schedule-row,.dl-student .sd-activity-row{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;text-align:left;font:inherit;width:100%;cursor:pointer;padding-top:0;padding-bottom:0}.dl-student .sd-schedule-row:hover,.dl-student .sd-activity-row:hover{background:rgba(65,117,207,.07);border-radius:10px}.dl-student .sd-schedule-row:focus-visible,.dl-student .sd-activity-row:focus-visible{outline:2px solid #2777df;outline-offset:2px;background:rgba(65,117,207,.07)}.dl-student .sd-table-card tbody tr{cursor:pointer}.dl-student .sd-table-card tbody tr:hover{background:rgba(65,117,207,.07)}.dl-student .sd-table-card tbody tr:focus-visible{outline:2px solid #2777df;outline-offset:-2px}.dl-student .dl-top-actions{position:relative;z-index:220}.dl-student .dl-bell-wrap{z-index:230}.dl-student .dl-notifications{position:absolute!important;z-index:240!important;max-height:min(70vh,520px);overflow-y:auto;}
 .sd-robot-art{position:absolute;z-index:-1;right:-12px;bottom:-28px;width:40%;height:118%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 20px rgba(80,194,255,.38));pointer-events:none}.sd-hero-copy{isolation:isolate}.sd-orb{display:none}@media(max-width:767px){.sd-robot-art{display:none}}
+
+
+/* Scroll long lists inside their cards without scrolling the dashboard canvas. */
+.dl-student .sd-table-card,.dl-student .sd-activity-card { display:flex; flex-direction:column; min-height:0; }
+.dl-student .sd-table-card .sd-card-title,.dl-student .sd-activity-card .sd-card-title { flex:0 0 auto; }
+.dl-student .sd-table-scroll { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#9bb9df transparent; }
+.dl-student .sd-table-card table { min-width:520px; }
+.dl-student .sd-table-card thead { position:sticky; top:0; z-index:2; background:#eef5ff; }
+.dl-student .sd-activity-list { display:grid; flex:1 1 auto; min-height:0; align-content:start; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#9bb9df transparent; }
+.dl-student .sd-activity-row { min-height:34px; grid-template-columns:14px minmax(0,1fr) auto; gap:8px; }
+.dl-student .sd-activity-row b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

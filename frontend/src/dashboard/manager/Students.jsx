@@ -1,26 +1,29 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FiUsers } from "react-icons/fi";
 import { DOMAINS } from "../../data/db";
 import { useManager } from "./ManagerData";
 import { STATUS_COLORS } from "./helpers";
 import { Avatar } from "../shared/index";
+import "./Students.css";
 
 const FILTERS = [["all", "All"], ["pending", "Pending"], ["enrolled", "Enrolled"], ["rejected", "Rejected"], ["blocked", "Blocked"]];
 
 export default function Students() {
   const { loading, students } = useManager();
   const navigate = useNavigate();
-  const [q, setQ] = useState("");
+  const location = useLocation();
+  const [q, setQ] = useState(location.state?.search || "");
   const [domain, setDomain] = useState("All");
   const [status, setStatus] = useState("all");
+  useEffect(() => { if (location.state?.search != null) setQ(location.state.search); }, [location.key, location.state]);
 
   // counts follow the search and domain, so the chips always match what you see
   const base = students.filter((s) => (domain === "All" || s.domain === domain) && (s.name || "").toLowerCase().includes(q.trim().toLowerCase()));
   const count = (key) => (key === "all" ? base.length : base.filter((s) => s.status === key).length);
   const rows = status === "all" ? base : base.filter((s) => s.status === status);
   return (
-    <section className="md-flat-card">
+    <section className="md-flat-card mg-students-page">
       <div className="md-head">
         <div><span className="md-kicker">[ ALL DOMAINS ]</span><h2>Students</h2><p>{students.length} students across all five domains.</p></div>
       </div>
