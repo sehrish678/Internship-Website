@@ -837,6 +837,7 @@ export default function InstructorDashboard() {
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
+  const [selectedRequestId, setSelectedRequestId] = useState(null);
   const [taskFilter, setTaskFilter] = useState("All");
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState("");
@@ -1055,7 +1056,7 @@ export default function InstructorDashboard() {
             <div className="id-section-head">
               <div>
                 <span className="id-kicker">[ STUDENT ACCESS ]</span>
-                <h2>Requests and roster</h2>
+                <h2>Requests</h2>
               </div>
               <label className="id-search">
                 <FiSearch />
@@ -1092,64 +1093,11 @@ export default function InstructorDashboard() {
                 <span>Try another status or search.</span>
               </div>
             ) : (
-              <div className="id-request-list id-people-grid">
-                {filtered.map((student) => (
-                  <article className="id-student-row" key={student.id}>
-                    <button
-                      className="id-student-main"
-                      onClick={() => openStudent(student)}
-                    >
-<Avatar name={student.name} size="md" />
-                      <span>
-                        <b>{student.name}</b>
-                        <small>
-                          {student.email} · Requested {ago(student.requestedAt)}
-                        </small>
-                      </span>
-                    </button>
-                    <span className={`id-badge ${student.status}`}>
-                      {student.status}
-                    </span>
-                    <div className="id-actions">
-                      {student.status === "pending" ? (
-                        <>
-                          <button
-                            className="enrol"
-                            onClick={() => changeStatus(student, "enrolled")}
-                          >
-                            Enrol
-                          </button>
-                          <button
-                            className="reject"
-                            onClick={() => changeStatus(student, "rejected")}
-                          >
-                            Reject
-                          </button>
-                          <button
-                            className="block"
-                            onClick={() => setConfirm({ student, status: "blocked" })}
-                          >
-                            Block
-                          </button>
-                        </>
-                      ) : student.status === "blocked" ? (
-                        <button
-                          className="enrol"
-                          onClick={() => changeStatus(student, "unblocked")}
-                        >
-                          Unblock
-                        </button>
-                      ) : (
-                        <button
-                          className="quiet"
-                          onClick={() => setConfirm({ student, status: "blocked" })}
-                        >
-                          Block
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
+              <div className="id-request-split">
+                <div className="id-request-list" role="listbox" aria-label="Student requests">
+                  {filtered.map((student) => <button type="button" role="option" aria-selected={selectedRequestId === student.id} className={`id-request-item ${selectedRequestId === student.id ? "active" : ""}`} key={student.id} onClick={() => setSelectedRequestId(student.id)}><Avatar name={student.name} size="md" /><span className="id-request-item-copy"><b>{student.name}</b><small>{student.email || "No email provided"}</small><small>Requested {ago(student.requestedAt)}</small></span><span className={`id-badge ${student.status}`}>{student.status}</span></button>)}
+                </div>
+                {(() => { const selected = filtered.find((student) => student.id === selectedRequestId) || filtered[0]; if (!selected) return <div className="id-request-detail id-empty"><FiUsers /><b>Select a request</b><span>Choose a student from the list to view their details.</span></div>; return <article className="id-request-detail"><div className="id-request-applicant"><Avatar name={selected.name} size="lg" /><div><span className="id-kicker">APPLICANT DETAILS</span><h3>{selected.name}</h3><p>{selected.email || "No email provided"}</p></div><span className={`id-badge ${selected.status}`}>{selected.status}</span></div><div className="id-request-fields"><div><small>Email</small><b>{selected.email || "Not provided"}</b></div><div><small>Application submitted</small><b>{ago(selected.requestedAt)}</b></div><div><small>Application status</small><b className="id-request-capitalize">{selected.status}</b></div><div><small>Student ID</small><b>{selected.id}</b></div></div><div className="id-request-detail-actions">{selected.status === "pending" ? <><button className="enrol" onClick={() => changeStatus(selected, "enrolled")}>Enrol student</button><button className="reject" onClick={() => changeStatus(selected, "rejected")}>Reject</button><button className="block" onClick={() => setConfirm({ student: selected, status: "blocked" })}>Block</button></> : selected.status === "blocked" ? <button className="enrol" onClick={() => changeStatus(selected, "unblocked")}>Unblock student</button> : <button className="quiet" onClick={() => setConfirm({ student: selected, status: "blocked" })}>Block student</button>}</div></article>; })()}
               </div>
             )}
           </section>

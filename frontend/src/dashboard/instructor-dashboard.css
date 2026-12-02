@@ -2278,3 +2278,289 @@
     padding: 12px 0;
   }
 }
+/* Applicant requests use a compact queue beside the selected student profile. */
+.dl-instructor .id-request-split { display:grid; grid-template-columns:minmax(250px,.78fr) minmax(0,1.55fr); flex:1 1 auto; min-height:0; gap:16px; }
+.dl-instructor .id-request-list { display:flex; flex-direction:column; gap:7px; min-width:0; overflow:auto; padding:2px 5px 2px 0; }
+.dl-instructor .id-request-item { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; padding:12px; border:1px solid #c4d8f3; border-radius:12px; background:linear-gradient(135deg,#fbfdff,#eaf3ff); color:#18345f; text-align:left; cursor:pointer; }
+.dl-instructor .id-request-item:hover,.dl-instructor .id-request-item.active { border-color:#6651d9; background:linear-gradient(135deg,#f6f2ff,#e4edff); box-shadow:0 5px 14px rgba(55,79,150,.12); }
+.id-request-item-copy { display:grid; min-width:0; gap:4px; }.id-request-item-copy b,.id-request-item-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.id-request-item-copy b { color:#132750; font-size:13px; }.id-request-item-copy small { color:#5d7398; font-size:10px; }
+.dl-instructor .id-request-detail { min-width:0; overflow:auto; padding:24px; border:1px solid #b7d1f3; border-radius:15px; background:linear-gradient(135deg,rgba(250,252,255,.98),rgba(225,239,255,.96)); box-shadow:0 9px 22px rgba(36,74,139,.11); }
+.id-request-applicant { display:flex; align-items:center; gap:14px; padding-bottom:20px; border-bottom:1px solid #cfdef1; }.id-request-applicant > div { min-width:0; flex:1; }.id-request-applicant h3 { margin:5px 0 3px; color:#122750; font-size:22px; }.id-request-applicant p { margin:0; color:#5d7398; font-size:13px; }
+.id-request-fields { display:grid; grid-template-columns:1fr 1fr; gap:0; margin-top:8px; }.id-request-fields > div { display:grid; gap:7px; min-width:0; padding:16px 12px; border-bottom:1px solid #d6e3f3; }.id-request-fields small { color:#7185a4; font-size:10px; text-transform:uppercase; letter-spacing:.08em; }.id-request-fields b { overflow-wrap:anywhere; color:#213a68; font-size:13px; }.id-request-capitalize { text-transform:capitalize; }
+.id-request-detail-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:20px; }.id-request-detail-actions button { min-width:115px; }
+@media(max-width:760px) { .dl-instructor .id-request-split { grid-template-columns:1fr; overflow:auto; }.dl-instructor .id-request-list { max-height:260px; }.dl-instructor .id-request-detail { min-height:250px; padding:16px; }.id-request-fields { grid-template-columns:1fr; } }
+
+/* Keep the request workspace aligned with the instructor's blue and navy theme. */
+.dl-instructor .id-request-panel { border:0; border-radius:18px; background:linear-gradient(145deg,#f6faff,#e4efff); box-shadow:none; }
+.dl-instructor .id-request-panel .id-kicker { color:#6651d9; }
+.dl-instructor .id-request-panel .id-section-head h2 { color:#142b55; }
+.dl-instructor .id-request-panel .id-filters button { border-color:#c2d5ef; background:#f7faff; color:#39557d; }
+.dl-instructor .id-request-panel .id-filters button b { color:#6651d9; }
+.dl-instructor .id-request-panel .id-filters button.active { border-color:#6651d9; background:linear-gradient(100deg,#287fd0,#6651d9); color:white; box-shadow:0 5px 14px rgba(72,91,190,.2); }
+.dl-instructor .id-request-panel .id-filters button.active b { color:#fff; }
+.dl-instructor .id-request-split { grid-template-columns:minmax(260px,.72fr) minmax(0,1.6fr); gap:18px; }
+.dl-instructor .id-request-item { grid-template-columns:44px minmax(0,1fr) auto; border-color:#c7d9f1; background:#fff; box-shadow:0 3px 10px rgba(44,76,131,.06); }
+.dl-instructor .id-request-item:hover { border-color:#c7d9f1; background:#fff; box-shadow:0 3px 10px rgba(44,76,131,.06); }
+.dl-instructor .id-request-item.active { border-color:#6651d9; background:#f0f3ff; box-shadow:0 5px 15px rgba(60,82,153,.13); }
+.dl-instructor .id-request-detail { padding:26px; border-color:#c4d7ef; background:#fff; box-shadow:0 7px 22px rgba(43,76,137,.09); }
+.dl-instructor .id-request-applicant { align-items:center; }
+.dl-instructor .id-request-applicant > .vx-avatar { display:inline-grid; flex:0 0 68px; width:68px; height:68px; min-width:68px; border-color:#8eb2e5; box-shadow:0 4px 12px rgba(37,93,161,.18); }
+.dl-instructor .id-request-applicant > div:not(.vx-avatar) { flex:1 1 auto; }
+.dl-instructor .id-request-applicant h3 { color:#142b55; }
+.dl-instructor .id-request-applicant p { color:#536d95; }
+.dl-instructor .id-request-fields > div { border-color:#e0eaf7; }
+.dl-instructor .id-request-fields small { color:#6a80a3; }
+.dl-instructor .id-request-fields b { color:#203d6c; }
+.dl-instructor .id-request-detail-actions button { min-height:38px; padding:9px 14px; border:1px solid #b9cbe4; border-radius:9px; background:#f5f8fd; color:#385477; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+.dl-instructor .id-request-detail-actions .enrol { border-color:#287fd0; background:linear-gradient(100deg,#287fd0,#6651d9); color:#fff; }
+.dl-instructor .id-request-detail-actions .reject,.dl-instructor .id-request-detail-actions .block { border-color:#e5bdc5; background:#fff5f6; color:#ba4054; }
+.dl-instructor .id-request-detail-actions .quiet { border-color:#b9cbe4; background:#f5f8fd; color:#385477; }
+@media(max-width:760px) { .dl-instructor .id-request-split { grid-template-columns:1fr; }.dl-instructor .id-request-applicant > .vx-avatar { flex-basis:56px; width:56px; height:56px; min-width:56px; } }
+
+/* Let the instructor workspace fill the area beside the sidebar. */
+.dl-instructor .dl-main[data-active-section="requests"] { padding:0; }
+.dl-instructor .dl-main[data-active-section="requests"] .dl-top { width:100%; max-width:none; margin:0 0 12px; }
+.dl-instructor .dl-main[data-active-section="requests"] .id-page { width:100%; max-width:none; margin:0; }
+.dl-instructor .id-request-split .id-request-item:not(.active):hover { transform:none; outline:0; }
+.dl-instructor .id-request-panel .id-search { border-color:#bfd3ef; background:#f7faff; color:#4772a7; }
+.dl-instructor .id-request-panel .id-search:focus-within { border-color:#6651d9; box-shadow:0 0 0 3px rgba(102,81,217,.15); }
+.dl-instructor .id-request-panel .id-search input { color:#18345f; caret-color:#287fd0; }
+.dl-instructor .id-request-panel .id-search input::placeholder { color:#8197b5; opacity:1; }
+
+/* Carry the homepage's deep-navy canvas and blue-violet-cyan accents into Requests. */
+.dl-instructor .dl-main[data-active-section="requests"] {
+  color: #f1f7fc;
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(139,92,246,.13), transparent 38%),
+    linear-gradient(145deg, #030b1c 0%, #06172f 58%, #0a1c38 100%);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .dl-top {
+  box-sizing: border-box;
+  padding: 22px clamp(18px, 3vw, 40px) 18px;
+  border-bottom: 1px solid rgba(74,153,185,.22);
+  background: linear-gradient(110deg, #07182d 0%, #103a5f 58%, #103b70 100%);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .dl-top::after {
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6 55%, #06b6d4);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .dl-top h1 {
+  color: #f1f7fc;
+  letter-spacing: -.04em;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .dl-top p {
+  color: #b7c8d8;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-page {
+  color: #f1f7fc;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel {
+  border: 1px solid rgba(74,153,185,.24);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(59,130,246,.12), transparent 42%),
+    linear-gradient(135deg, #0b1c32 0%, #0d2540 100%);
+  box-shadow: 0 20px 55px rgba(0,0,0,.28), 0 0 36px rgba(59,130,246,.08);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-kicker {
+  color: #67c8e3;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-section-head h2 {
+  color: #f1f7fc;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search {
+  border-color: rgba(74,153,185,.32);
+  background: rgba(3,11,28,.58);
+  color: #67c8e3;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search:focus-within {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139,92,246,.2);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search input {
+  color: #f1f7fc;
+  caret-color: #67c8e3;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search input::placeholder {
+  color: #91a8bf;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button {
+  border-color: rgba(74,153,185,.27);
+  background: rgba(6,23,47,.76);
+  color: #b7c8d8;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button b {
+  color: #67c8e3;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button.active {
+  border-color: rgba(139,92,246,.8);
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(91,74,210,.3);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button.active b {
+  color: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item {
+  border-color: rgba(74,153,185,.2);
+  background: linear-gradient(135deg, #0b1c32, #0d2540);
+  color: #f1f7fc;
+  box-shadow: 0 5px 16px rgba(0,0,0,.16);
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item:not(.active):hover {
+  border-color: rgba(74,153,185,.55);
+  background: linear-gradient(135deg, #102746, #123555);
+  box-shadow: 0 8px 20px rgba(0,0,0,.22);
+  transform: translateY(-1px);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item.active,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item.active:hover {
+  border-color: #8b5cf6;
+  background: linear-gradient(110deg, rgba(59,130,246,.25), rgba(139,92,246,.22));
+  box-shadow: 0 8px 24px rgba(91,74,210,.22);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item-copy b {
+  color: #f1f7fc;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item-copy small {
+  color: #a7bdd1;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail {
+  border-color: rgba(74,153,185,.28);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(139,92,246,.1), transparent 38%),
+    linear-gradient(135deg, #0b1c32, #10304d);
+  box-shadow: 0 16px 38px rgba(0,0,0,.24);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant {
+  border-bottom-color: rgba(74,153,185,.24);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant h3 {
+  color: #f1f7fc;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant p {
+  color: #b7c8d8;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant > .vx-avatar {
+  border-color: rgba(74,153,185,.65);
+  box-shadow: 0 0 22px rgba(74,153,185,.18);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-fields > div {
+  border-bottom-color: rgba(74,153,185,.18);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-fields small {
+  color: #91a8bf;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-fields b {
+  color: #e4eef7;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.pending {
+  border-color: rgba(139,92,246,.48);
+  background: rgba(139,92,246,.16);
+  color: #d3c2ff;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.enrolled {
+  border-color: rgba(34,197,94,.42);
+  background: rgba(34,197,94,.12);
+  color: #86efac;
+  box-shadow: none;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.rejected {
+  border-color: rgba(251,113,133,.4);
+  background: rgba(251,113,133,.12);
+  color: #fda4af;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.blocked {
+  border-color: rgba(56,189,248,.4);
+  background: rgba(56,189,248,.12);
+  color: #7dd3fc;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions button {
+  border-color: rgba(74,153,185,.34);
+  background: rgba(6,23,47,.8);
+  color: #c6d7e6;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions button:hover {
+  border-color: #67c8e3;
+  background: rgba(16,58,95,.8);
+  transform: translateY(-1px);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .enrol {
+  border-color: #7c3aed;
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  color: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .enrol:hover {
+  border-color: #06b6d4;
+  background: linear-gradient(100deg, #1d4ed8, #6d28d9);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .reject,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .block {
+  border-color: rgba(251,113,133,.4);
+  background: rgba(127,29,29,.22);
+  color: #fda4af;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .reject:hover,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .block:hover {
+  border-color: #fb7185;
+  background: rgba(127,29,29,.4);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail.id-empty {
+  border-color: rgba(74,153,185,.28);
+  background: linear-gradient(135deg, #0b1c32, #10304d);
+  color: #b7c8d8;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail.id-empty svg {
+  color: #67c8e3;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail.id-empty b {
+  color: #f1f7fc;
+}
+
+@media (max-width: 760px) {
+  .dl-instructor .dl-main[data-active-section="requests"] .dl-top {
+    padding: 16px 16px 14px;
+  }
+}
