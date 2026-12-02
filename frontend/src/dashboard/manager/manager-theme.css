@@ -11,57 +11,76 @@
 }
 
 .dl-manager .dl-side {
-  border-right: 1px solid #315b89;
-  background: #173963;
-  box-shadow: 6px 0 24px rgba(9, 31, 57, 0.18);
+  border-right: 1px solid #26334a;
+  background: #080d1a;
+  box-shadow: 4px 0 18px rgba(8, 13, 26, 0.18);
+  backdrop-filter: none;
 }
 
 .dl-manager .dl-brand {
-  color: #f5f8ff;
+  color: #f8fafc;
   text-shadow: none;
 }
 
 .dl-manager .dl-brand span {
-  color: #69b8f8;
+  color: #3b82f6;
 }
 
 .dl-manager .dl-brand img {
-  border-color: #315b89;
+  border-color: #26334a;
   box-shadow: none;
 }
 
 .dl-manager .dl-side nav a,
 .dl-manager .dl-side nav button {
   border-color: transparent;
-  color: #d6e5f7;
+  border-radius: 8px;
+  color: #e2e8f0;
+  transition: none;
 }
 
 .dl-manager .dl-side nav a svg,
 .dl-manager .dl-side nav button svg {
-  color: #69b8f8;
   filter: none;
 }
 
+.dl-manager .dl-side nav a:nth-child(1) svg,
+.dl-manager .dl-side nav button:nth-child(1) svg,
+.dl-manager .dl-side nav a:nth-child(4) svg,
+.dl-manager .dl-side nav button:nth-child(4) svg {
+  color: #3b82f6 !important;
+}
+
+.dl-manager .dl-side nav a:nth-child(2) svg,
+.dl-manager .dl-side nav button:nth-child(2) svg,
+.dl-manager .dl-side nav a:nth-child(5) svg,
+.dl-manager .dl-side nav button:nth-child(5) svg {
+  color: #a3e635 !important;
+}
+
+.dl-manager .dl-side nav a:nth-child(3) svg,
+.dl-manager .dl-side nav button:nth-child(3) svg,
+.dl-manager .dl-side nav a:nth-child(6) svg,
+.dl-manager .dl-side nav button:nth-child(6) svg {
+  color: #a855f7 !important;
+}
+
 .dl-manager .dl-side nav a:hover,
-.dl-manager .dl-side nav button:hover {
-  border-color: #315b89;
-  background: #204a75;
-  color: #ffffff;
+.dl-manager .dl-side nav button:hover,
+.dl-manager .dl-side nav a.active,
+.dl-manager .dl-side nav button.active {
+  border: 1px solid #294666 !important;
+  border-radius: 8px !important;
+  background: #19304e !important;
+  box-shadow: none;
+  color: #ffffff !important;
   transform: none;
 }
 
-.dl-manager .dl-side nav a.active,
-.dl-manager .dl-side nav button.active {
-  border: 1px solid #4a81b8 !important;
-  border-radius: 9px !important;
-  background: #245486 !important;
-  box-shadow: inset 3px 0 #69b8f8;
-  color: #ffffff !important;
-}
-
 .dl-manager .dl-side nav a.active svg,
-.dl-manager .dl-side nav button.active svg {
-  color: #69b8f8 !important;
+.dl-manager .dl-side nav button.active svg,
+.dl-manager .dl-side nav a:hover svg,
+.dl-manager .dl-side nav button:hover svg {
   filter: none;
 }
 
@@ -72,39 +91,39 @@
 }
 
 .dl-manager .dl-sidebar-user {
-  border-color: #315b89;
-  background: #204a75;
+  border-color: #26334a;
+  background: #101a2d;
 }
 
 .dl-manager .dl-sidebar-user:hover {
-  border-color: #4a81b8;
-  background: #245486;
+  border-color: #294666;
+  background: #132036;
 }
 
 .dl-manager .dl-sidebar-user-info b {
-  color: #f5f8ff;
+  color: #f8fafc;
 }
 
 .dl-manager .dl-sidebar-user-info small {
-  color: #b7cce5;
+  color: #9aabc3;
 }
 
 .dl-manager .dl-sidebar-avatar {
-  background: linear-gradient(135deg, #367ff0, #8055df);
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
   box-shadow: none;
 }
 
 .dl-manager .dl-sidebar-online-dot {
-  border-color: #204a75;
+  border-color: #101a2d;
 }
 
 .dl-manager .dl-out,
 .dl-manager .dl-out:hover,
 .dl-manager .dl-out:active {
-  border-color: #3775d4;
-  border-radius: 12px;
-  background: linear-gradient(100deg, #367ff0, #7548d5);
-  box-shadow: 0 7px 18px rgba(57, 103, 197, 0.2);
+  border-color: #3b82f6;
+  border-radius: 8px;
+  background: linear-gradient(100deg, #2563eb, #7c3aed);
+  box-shadow: none;
   color: #fff;
   transform: none;
 }

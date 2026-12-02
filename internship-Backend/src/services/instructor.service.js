@@ -54,7 +54,8 @@ const TABS = {
 
 async function listStudents(instructorId, { status, search, page, limit }) {
   const params = [instructorId];
-  let where = `${VISIBLE} AND ${TABS[status]}`;
+  // Rejected applicants are removed from the operational roster; blocked learners remain visible for unblocking.
+  let where = `${VISIBLE} AND sa.status <> 'rejected' AND ${TABS[status]}`;
   if (search) {
     params.push(likePattern(search));
     where += ` AND (u.full_name ILIKE $${params.length} OR u.email ILIKE $${params.length})`;
@@ -84,7 +85,7 @@ async function getStudent(instructorId, studentId) {
      JOIN users u ON u.id = sa.student_id
      JOIN student_profiles sp ON sp.user_id = u.id
      JOIN domains d ON d.id = sa.domain_id
-     WHERE ${VISIBLE} AND sa.student_id = $2`,
+     WHERE ${VISIBLE} AND sa.status <> 'rejected' AND sa.access_status <> 'blocked' AND sa.student_id = $2`,
     [instructorId, studentId]
   );
   if (!rows[0]) throw new ApiError(404, 'Student not found', { code: 'STUDENT_NOT_FOUND' });
@@ -101,7 +102,7 @@ async function getStudent(instructorId, studentId) {
     performance = (await reportService.monthlyStats(from, to, { studentId, instructorId })).rows[0] || null;
   }
   const [tasks, leaves] = await Promise.all([
-    studentProjectTaskService.listPersonalTasks(studentId),
+    studentProjectTaskService.listPersonalTasks(studentId, 'instructor'),
     leaveService.listStudentProfileLeaveRequests(studentId, instructorId),
   ]);
   return { ...student, history: history.rows, current_month_performance: performance, tasks, leaves };

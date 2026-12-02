@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser } from "react-icons/fi";
+import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
@@ -15,6 +16,7 @@ export default function InstructorStudentProfile() {
   const { user } = useAuth();
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -31,6 +33,20 @@ export default function InstructorStudentProfile() {
 
     return () => { active = false; };
   }, [id, user]);
+
+  useEffect(() => {
+    if (!detailsOpen) return undefined;
+    const closeOnEscape = (event) => { if (event.key === "Escape") setDetailsOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [detailsOpen]);
+
+  const studentTasks = student?.tasks ?? [];
+  const completedTasks = studentTasks.filter((task) => ["submitted", "completed", "complete"].includes(String(task.status).toLowerCase())).length;
+  const inProgressTasks = studentTasks.filter((task) => String(task.status).toLowerCase() === "in progress").length;
+  const progressPercent = studentTasks.length ? Math.round(studentTasks.reduce((total, task) => total + Number(task.progress || 0), 0) / studentTasks.length) : 0;
+  const joinedAt = student?.appliedAt || student?.createdAt;
+  const joinedDays = joinedAt ? Math.max(0, Math.floor((Date.now() - new Date(joinedAt).getTime()) / 86400000)) : null;
 
   return (
     <DashboardLayout
@@ -61,13 +77,21 @@ export default function InstructorStudentProfile() {
               <p>{student.email}</p>
               <p>{student.domain || "Domain unavailable"}</p>
               <span className={`id-badge ${student.status}`}>{student.status}</span>
+              <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> More details</button>
             </section>
 
-            <section className="panel id-panel">
+            <section className="panel id-panel id-student-progress-overview">
+              <div className="id-section-head"><div><span className="id-kicker">[ LEARNING PROGRESS ]</span><h2><FiActivity /> Student overview</h2></div></div>
+              <div className="id-student-progress-stats"><article><span>Tasks worked on</span><b>{studentTasks.length}</b></article><article><span>Completed / submitted</span><b>{completedTasks}</b></article><article><span>In progress</span><b>{inProgressTasks}</b></article><article><span>Joined</span><b>{joinedAt ? new Date(joinedAt).toLocaleDateString() : "Date unavailable"}</b><small>{joinedDays === null ? "" : `${joinedDays} days ago`}</small></article></div>
+              <div className="id-student-overall-progress"><div><b>Overall progress</b><strong>{progressPercent}%</strong></div><div className="id-student-progress-track"><i style={{ width: `${progressPercent}%` }}/></div></div>
+            </section>
+
+            {detailsOpen && createPortal(<div className="id-student-drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDetailsOpen(false); }}><aside className="id-student-drawer" role="dialog" aria-modal="true" aria-labelledby="id-student-drawer-title">
+              <button type="button" className="id-student-drawer-close" aria-label="Close student details" onClick={() => setDetailsOpen(false)}><FiX /></button>
               <div className="id-section-head">
                 <div>
-                  <span className="id-kicker">[ PERSONAL INFORMATION ]</span>
-                  <h2><FiUser /> Student details</h2>
+                  <span className="id-kicker">[ STUDENT DETAILS ]</span>
+                  <h2 id="id-student-drawer-title"><FiUser /> Personal information</h2>
                 </div>
               </div>
               <dl className="id-student-profile-details">
@@ -78,7 +102,8 @@ export default function InstructorStudentProfile() {
                 <div><dt>Education</dt><dd>{student.education || "—"}</dd></div>
                 <div><dt>Applied</dt><dd>{student.appliedAt ? new Date(student.appliedAt).toLocaleDateString() : "—"}</dd></div>
               </dl>
-            </section>
+              <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(false)}>Done</button>
+            </aside></div>, document.body)}
 
             {student.currentMonthPerformance && (
               <section className="panel id-panel">

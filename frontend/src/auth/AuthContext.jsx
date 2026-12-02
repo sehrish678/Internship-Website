@@ -82,11 +82,6 @@ export function AuthProvider({ children }) {
 
     
 async function restoreSession() {
-  if (user?.preview && !readSavedUser()) {
-    setAuthLoading(false);
-    return;
-  }
-
   try {
     const current = await db.getUser();
 
@@ -98,6 +93,8 @@ async function restoreSession() {
         current,
         Boolean(localStorage.getItem("synapse.session"))
       );
+    } else if (user?.preview && !readSavedUser()) {
+      // Keep the preview user when no live backend session cookie exists.
     } else {
       localStorage.removeItem("synapse.session");
       sessionStorage.removeItem("synapse.session");
@@ -106,6 +103,9 @@ async function restoreSession() {
   } catch (error) {
     if (!alive) return;
 
+    if (user?.preview && !readSavedUser()) {
+      return;
+    }
     console.error("Session restoration failed:", error);
     setUser(null);
     localStorage.removeItem("synapse.session");

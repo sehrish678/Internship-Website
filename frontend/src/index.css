@@ -95,12 +95,12 @@ img, svg { max-width: 100%; }
 /* visible keyboard focus everywhere */
 :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
 
-.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-.section { padding: 110px 0; position: relative; }
+.container { max-width: min(1380px, 95vw); margin: 0 auto; padding: 0 18px; }
+.section { padding: 64px 0; position: relative; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ----- Section headings ----- */
-.section-head { text-align: center; max-width: 680px; margin: 0 auto 60px; }
+.section-head { text-align: center; max-width: 720px; margin: 0 auto 36px; }
 .eyebrow {
   display: inline-block; padding: 6px 14px; margin-bottom: 16px; border-radius: 50px;
   background: rgba(74, 153, 185, 0.12); color: var(--cyan-light); border: 1px solid var(--border-color);

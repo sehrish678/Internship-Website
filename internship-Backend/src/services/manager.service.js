@@ -7,6 +7,7 @@ const { resolveStoragePath } = require('../utils/files');
 const attendanceService = require('./attendance.service');
 const taskService = require('./task.service');
 const reportService = require('./report.service');
+const studentProjectTaskService = require('./studentProjectTask.service');
 
 async function insertNotification(client, {
   recipientId,
@@ -41,7 +42,19 @@ const UNASSIGNED_SQL = `(sa.status = 'pending' AND NOT EXISTS (
   WHERE ia.domain_id = sa.domain_id AND ia.status = 'active' AND x.account_status = 'active'))`;
 
 async function getDashboard() {
-  const [instructorApps, activeInstructors, students, activeDomains, today, missing, performance] = await Promise.all([
+  const [
+    instructorApps,
+    activeInstructors,
+    students,
+    activeDomains,
+    today,
+    missing,
+    performance,
+    taskStats,
+    recentUpdates,
+    recentApplications,
+    monthlyApps,
+  ] = await Promise.all([
     query(`SELECT COUNT(*) AS total,
              COUNT(*) FILTER (WHERE status = 'pending') AS pending,
              COUNT(*) FILTER (WHERE status = 'approved') AS approved,
@@ -60,7 +73,65 @@ async function getDashboard() {
     attendanceService.getTodaySummary({}),
     taskService.countMissingWork({}),
     reportService.getSummary({}),
+    query(`SELECT COUNT(*) AS total_tasks,
+             COUNT(*) FILTER (WHERE spt.progress >= 100 OR spt.submitted_at IS NOT NULL) AS submitted_tasks,
+             COUNT(*) FILTER (WHERE spt.progress < 100 AND spt.submitted_at IS NULL AND spt.deadline < CURRENT_DATE) AS overdue_tasks,
+             COALESCE(ROUND(AVG(spt.progress)), 0) AS avg_verified_progress,
+             (SELECT COUNT(*) FROM student_project_task_updates u WHERE u.update_date >= CURRENT_DATE - interval '7 days') AS updates_this_week,
+             (SELECT COUNT(*) FROM student_project_task_updates u WHERE u.status = 'pending') AS pending_updates_count,
+             (SELECT COUNT(*) FROM student_project_task_updates u WHERE u.status = 'approved') AS approved_updates_count
+           FROM student_project_tasks spt`),
+    query(`SELECT u.id, u.work, u.hours, u.status, u.claimed_progress, u.approved_progress, u.created_at,
+             spt.title AS task_title, usr.id AS student_id, usr.full_name AS student_name, d.name AS domain_name
+           FROM student_project_task_updates u
+           JOIN student_project_tasks spt ON spt.id = u.task_id
+           JOIN users usr ON usr.id = spt.student_id
+           JOIN domains d ON d.id = spt.domain_id
+           ORDER BY u.created_at DESC
+           LIMIT 5`),
+    query(`SELECT sa.id, sa.student_id, u.full_name AS student_name, d.name AS domain_name, sa.status, sa.created_at
+           FROM student_applications sa
+           JOIN users u ON u.id = sa.student_id
+           JOIN domains d ON d.id = sa.domain_id
+           ORDER BY sa.created_at DESC
+           LIMIT 5`),
+    query(`SELECT to_char(date_trunc('month', sa.created_at), 'YYYY-MM') AS month,
+             COUNT(*) AS applied,
+             COUNT(*) FILTER (WHERE sa.status = 'selected' AND sa.access_status = 'active') AS enrolled
+           FROM student_applications sa
+           WHERE sa.created_at >= date_trunc('month', now()) - interval '11 months'
+           GROUP BY 1
+           ORDER BY 1`),
   ]);
+
+  const activity = [
+    ...recentUpdates.rows.map((r) => {
+      const progressText = r.status === 'approved' && r.approved_progress !== null
+        ? `${r.approved_progress}% verified`
+        : r.claimed_progress !== null
+          ? `pending review (claimed ${r.claimed_progress}%)`
+          : 'pending review';
+      return {
+        id: `upd-${r.id}`,
+        kind: 'task-update',
+        title: `${r.student_name}: ${r.task_title}`,
+        body: `${r.domain_name} · ${progressText} (${Number(r.hours)}h logged)`,
+        createdAt: r.created_at,
+        link: `/manager/students/${r.student_id}`,
+      };
+    }),
+    ...recentApplications.rows.map((r) => ({
+      id: `app-${r.id}`,
+      kind: 'student-application',
+      title: `${r.student_name} (${r.status === 'selected' ? 'enrolled' : r.status})`,
+      body: `Applied to ${r.domain_name}`,
+      createdAt: r.created_at,
+      link: `/manager/students/${r.student_id}`,
+    })),
+  ]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 6);
+
   return {
     instructors: { ...instructorApps.rows[0], active: activeInstructors.rows[0].n },
     students: students.rows[0],
@@ -68,6 +139,9 @@ async function getDashboard() {
     todayAttendance: today,
     missingWorkCount: missing,
     currentMonthPerformance: performance,
+    taskSummary: taskStats.rows[0],
+    recentActivity: activity,
+    monthlyEnrollments: monthlyApps.rows,
   };
 }
 
@@ -78,7 +152,7 @@ async function listDomains() {
         WHERE ia.domain_id = d.id AND ia.status = 'active' AND u.account_status = 'active') AS active_instructors,
       (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id) AS students_total,
       (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'pending') AS students_pending,
-      (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'selected') AS students_selected,
+      (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'selected' AND sa.access_status = 'active') AS students_selected,
       (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.status = 'rejected') AS students_rejected,
       (SELECT COUNT(*) FROM student_applications sa WHERE sa.domain_id = d.id AND sa.access_status = 'blocked') AS students_blocked
     FROM domains d ORDER BY d.name`);
@@ -110,7 +184,8 @@ async function listActiveInstructors() {
   const { rows } = await query(
     `SELECT u.id, u.full_name, u.email, u.account_status,
             d.id AS domain_id, d.name AS domain_name,
-            ia.status AS assignment_status
+            ia.status AS assignment_status,
+            (SELECT COUNT(*) FROM student_applications sa WHERE sa.instructor_id = u.id AND sa.status = 'selected') AS students_count
        FROM users u
        LEFT JOIN instructor_assignments ia
          ON ia.instructor_id = u.id AND ia.status = 'active'
@@ -125,6 +200,7 @@ async function listActiveInstructors() {
     account_status: row.account_status,
     domain_id: row.domain_id,
     domain_name: row.domain_name,
+    students_count: Number(row.students_count || 0),
     status: 'active',
   }));
 }
@@ -368,9 +444,15 @@ async function listInstructorStudents(instructorId, { page, limit }) {
   const instructor = await query(`SELECT 1 FROM users WHERE id = $1 AND role = 'instructor'`, [instructorId]);
   if (!instructor.rows[0]) throw new ApiError(404, 'Instructor not found', { code: 'INSTRUCTOR_NOT_FOUND' });
   const { rows } = await query(
-    `SELECT sa.id AS application_id, u.id AS student_id, u.full_name, u.email, sa.status, sa.access_status, sa.decided_at, COUNT(*) OVER() AS total
+    `SELECT sa.id AS application_id, u.id AS student_id, u.full_name, u.email, sa.status, sa.access_status, sa.decided_at,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id) AS tasks_total,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.submitted_at IS NOT NULL) AS tasks_completed,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.submitted_at IS NULL AND t.progress > 0 AND t.deadline >= CURRENT_DATE) AS tasks_in_progress,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.submitted_at IS NULL AND t.deadline < CURRENT_DATE) AS tasks_overdue,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.submitted_at IS NULL AND t.progress = 0 AND t.deadline >= CURRENT_DATE) AS tasks_todo,
+            COUNT(*) OVER() AS total
      FROM student_applications sa JOIN users u ON u.id = sa.student_id
-     WHERE sa.instructor_id = $1 ORDER BY u.full_name LIMIT $2 OFFSET $3`,
+       WHERE sa.instructor_id = $1 AND sa.status = 'selected' AND sa.status <> 'rejected' ORDER BY u.full_name LIMIT $2 OFFSET $3`,
     [instructorId, limit, offsetOf({ page, limit })]
   );
   return toPage(rows, { page, limit });
@@ -378,7 +460,7 @@ async function listInstructorStudents(instructorId, { page, limit }) {
 
 async function listStudents({ domainId, instructorId, status, access, unassigned, search, page, limit }) {
   const params = [];
-  const cond = [];
+  const cond = ["status <> 'rejected'"];
   const add = (sql, value) => {
     params.push(value);
     cond.push(sql.replace('?', `$${params.length}`));
@@ -416,22 +498,172 @@ async function getStudent(studentId) {
   const { rows } = await query(
     `SELECT sa.id AS application_id, u.id AS student_id, u.full_name, u.email,
             sp.father_name, sp.contact_number, sp.education,
+            u.created_at AS registered_at,
             d.name AS domain_name, sa.status, sa.access_status,
             sa.decided_at, sa.created_at AS applied_at,
-            iu.full_name AS instructor_name
+            iu.full_name AS instructor_name, sa.instructor_id,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id) AS tasks_total,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND (t.progress >= 100 OR t.submitted_at IS NOT NULL)) AS tasks_completed,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.progress < 100 AND t.submitted_at IS NULL AND t.progress > 0 AND t.deadline >= CURRENT_DATE) AS tasks_in_progress,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.progress < 100 AND t.submitted_at IS NULL AND t.deadline < CURRENT_DATE) AS tasks_overdue,
+            (SELECT COUNT(*) FROM student_project_tasks t WHERE t.student_id = u.id AND t.progress = 0 AND t.submitted_at IS NULL AND t.deadline >= CURRENT_DATE) AS tasks_todo,
+            (SELECT COUNT(*) FROM student_project_task_updates upd JOIN student_project_tasks t ON t.id = upd.task_id WHERE t.student_id = u.id AND upd.status = 'approved') AS approved_updates_count,
+            (SELECT COUNT(*) FROM student_project_task_updates upd JOIN student_project_tasks t ON t.id = upd.task_id WHERE t.student_id = u.id AND upd.status = 'pending') AS pending_updates_count,
+            (SELECT COUNT(*) FROM student_project_task_updates upd JOIN student_project_tasks t ON t.id = upd.task_id WHERE t.student_id = u.id AND upd.status = 'rejected') AS rejected_updates_count,
+            (SELECT COUNT(*) FROM student_project_task_updates upd JOIN student_project_tasks t ON t.id = upd.task_id WHERE t.student_id = u.id AND upd.status = 'revision_requested') AS revision_updates_count,
+            COALESCE((SELECT ROUND(AVG(t.progress)) FROM student_project_tasks t WHERE t.student_id = u.id), 0) AS overall_progress
        FROM student_applications sa
        JOIN users u ON u.id = sa.student_id
        JOIN student_profiles sp ON sp.user_id = u.id
        JOIN domains d ON d.id = sa.domain_id
        LEFT JOIN users iu ON iu.id = sa.instructor_id
-      WHERE sa.student_id = $1`,
+      WHERE sa.student_id = $1 AND sa.access_status <> 'blocked' AND sa.status <> 'rejected'`,
     [studentId]
   );
   if (!rows[0]) throw new ApiError(404, 'Student not found', { code: 'STUDENT_NOT_FOUND' });
-  return rows[0];
+  const tasks = await studentProjectTaskService.listPersonalTasks(studentId, 'manager');
+  return { ...rows[0], tasks };
+}
+
+async function getVerifiedProgressOverview({ domain, search } = {}) {
+  const params = [];
+  const where = [`sa.status = 'selected'`, `sa.access_status <> 'blocked'`];
+  if (domain && domain !== 'All') {
+    params.push(domain);
+    where.push(`d.name = $${params.length}`);
+  }
+  const pattern = likePattern(search);
+  if (pattern) {
+    params.push(pattern);
+    where.push(`(su.full_name ILIKE $${params.length} OR t.title ILIKE $${params.length} OR iu.full_name ILIKE $${params.length})`);
+  }
+
+  const { rows: taskRows } = await query(
+    `SELECT t.id, t.student_id, t.title, t.details, t.deadline, t.progress, t.submitted_at, t.created_at,
+            CASE WHEN t.progress >= 100 THEN 'completed'
+                 WHEN t.submitted_at IS NOT NULL THEN 'submitted'
+                 WHEN t.progress > 0 THEN 'in progress'
+                 ELSE 'todo' END AS status,
+            su.full_name AS student_name, su.email AS student_email,
+            d.name AS domain_name,
+            iu.full_name AS instructor_name
+       FROM student_project_tasks t
+       JOIN users su ON su.id = t.student_id
+       JOIN domains d ON d.id = t.domain_id
+       JOIN student_applications sa ON sa.student_id = t.student_id AND sa.domain_id = t.domain_id
+       LEFT JOIN users iu ON iu.id = sa.instructor_id
+      WHERE ${where.join(' AND ')}
+      ORDER BY t.created_at DESC`,
+    params
+  );
+
+  if (!taskRows.length) {
+    return {
+      summary: {
+        totalTasks: 0,
+        avgApprovedProgress: 0,
+        completedTasks: 0,
+        approvedUpdates: 0,
+        pendingUpdates: 0,
+        rejectedUpdates: 0,
+        revisionUpdates: 0,
+      },
+      tasks: [],
+    };
+  }
+
+  const taskIds = taskRows.map((r) => r.id);
+  const [updateRows, historyRows] = await Promise.all([
+    query(
+      `SELECT u.id, u.task_id, u.update_date AS date, u.work, u.hours,
+              u.claimed_progress, u.approved_progress, u.previous_approved_progress, u.status,
+              u.evidence_url, u.evidence_filename, u.evidence_mime_type, u.evidence_size_bytes,
+              u.instructor_feedback, u.reviewed_by, ru.full_name AS reviewer_name,
+              u.reviewed_at, u.created_at AS timestamp, u.updated_at
+         FROM student_project_task_updates u
+         LEFT JOIN users ru ON ru.id = u.reviewed_by
+        WHERE u.task_id = ANY($1::uuid[])
+        ORDER BY u.update_date DESC, u.created_at DESC`,
+      [taskIds]
+    ),
+    query(
+      `SELECT h.*, au.full_name AS actor_name, au.role AS actor_role
+         FROM student_project_task_progress_history h
+         LEFT JOIN users au ON au.id = h.actor_id
+        WHERE h.task_id = ANY($1::uuid[])
+        ORDER BY h.created_at DESC`,
+      [taskIds]
+    ),
+  ]);
+
+  const updatesByTask = new Map(taskIds.map((id) => [id, []]));
+  const historyByTask = new Map(taskIds.map((id) => [id, []]));
+  let approvedUpdates = 0;
+  let pendingUpdates = 0;
+  let rejectedUpdates = 0;
+  let revisionUpdates = 0;
+
+  for (const row of updateRows.rows) {
+    const mapped = studentProjectTaskService.mapUpdate(row, 'manager');
+    updatesByTask.get(row.task_id).push(mapped);
+    if (mapped.status === 'approved') approvedUpdates += 1;
+    else if (mapped.status === 'pending') pendingUpdates += 1;
+    else if (mapped.status === 'rejected') rejectedUpdates += 1;
+    else if (mapped.status === 'revision_requested') revisionUpdates += 1;
+  }
+  for (const row of historyRows.rows) {
+    historyByTask.get(row.task_id).push(studentProjectTaskService.mapHistory(row));
+  }
+
+  const tasks = taskRows.map((row) => {
+    const updates = updatesByTask.get(row.id) || [];
+    const history = historyByTask.get(row.id) || [];
+    const pending = updates.filter((u) => u.status === 'pending');
+    const approved = updates.filter((u) => u.status === 'approved');
+    const rejected = updates.filter((u) => u.status === 'rejected');
+    const revision = updates.filter((u) => u.status === 'revision_requested');
+    return {
+      id: row.id,
+      studentId: row.student_id,
+      studentName: row.student_name,
+      studentEmail: row.student_email,
+      domain: row.domain_name,
+      instructorName: row.instructor_name || 'Unassigned',
+      title: row.title,
+      details: row.details,
+      deadline: row.deadline,
+      status: row.status,
+      approvedProgress: Number(row.progress || 0),
+      latestPendingClaim: pending.find((u) => u.claimedProgress !== null)?.claimedProgress ?? null,
+      approvedUpdatesCount: approved.length,
+      pendingUpdatesCount: pending.length,
+      rejectedUpdatesCount: rejected.length,
+      revisionUpdatesCount: revision.length,
+      updates,
+      progressHistory: history,
+    };
+  });
+
+  const avgApprovedProgress = tasks.length
+    ? Math.round(tasks.reduce((sum, t) => sum + t.approvedProgress, 0) / tasks.length)
+    : 0;
+  const completedTasks = tasks.filter((t) => t.approvedProgress >= 100).length;
+
+  return {
+    summary: {
+      totalTasks: tasks.length,
+      avgApprovedProgress,
+      completedTasks,
+      approvedUpdates,
+      pendingUpdates,
+      rejectedUpdates,
+      revisionUpdates,
+    },
+    tasks,
+  };
 }
 
 module.exports = {
   getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorProfile, getInstructorApplication, getInstructorCv,
-  decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listStudents, getStudent,
+  decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listStudents, getStudent, getVerifiedProgressOverview,
 };

@@ -3,7 +3,7 @@
   overflow: hidden;
   background: #05060F;
   color: #94A3B8;
-  padding: 80px 0 36px;
+  padding: 52px 0 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -35,15 +35,15 @@
 .footer-content-wrap {
   position: relative;
   z-index: 2;
-  width: min(calc(100% - 80px), 1280px);
+  width: min(calc(100% - 36px), 1380px);
   margin: 0 auto;
 }
 
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 36px;
-  margin-bottom: 60px;
+  gap: 28px;
+  margin-bottom: 36px;
 }
 
 /* Brand col */

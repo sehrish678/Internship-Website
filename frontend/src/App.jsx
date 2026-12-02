@@ -17,6 +17,7 @@ import Settings from "./dashboard/manager/Settings";
 import ManagerDashboard from "./dashboard/manager/ManagerDashboard";
 import ManagerMessages from "./dashboard/manager/Messages";
 import InstructorPerformance from "./dashboard/manager/InstructorPerformance";
+import InstructorList from "./dashboard/manager/InstructorList";
 
 function PreviewPage() {
   return (
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="applications" element={<Applications />} />
         <Route path="students" element={<Students />} />
+        <Route path="instructors" element={<InstructorList />} />
         <Route path="students/:id" element={<StudentProfile />} />
         <Route path="settings" element={<Settings />} />
         <Route path="messages" element={<ManagerMessages />} />

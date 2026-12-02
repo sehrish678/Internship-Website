@@ -15,7 +15,10 @@ exports.tasks = asyncHandler(async (req, res) => sendSuccess(res, await taskServ
 exports.feedback = asyncHandler(async (req, res) => sendSuccess(res, await service.getFeedback(req.user.id, req.query)));
 exports.performance = asyncHandler(async (req, res) =>
   sendSuccess(res, await reportService.getPerformanceSeries(req.user, req.user.id, req.query)));
-exports.requestLeave = asyncHandler(async (req, res) =>
-  sendSuccess(res, { leave: await leaveService.requestLeave(req.user.id, req.body) }, 'Leave request submitted', 201));
+exports.requestLeave = asyncHandler(async (req, res) => {
+  const leave = await leaveService.requestLeave(req.user.id, req.body);
+  const { balance } = await leaveService.getStudentLeaveSummary(req.user.id);
+  sendSuccess(res, { leave, balance }, 'Leave request submitted', 201);
+});
 exports.listLeaveRequests = asyncHandler(async (req, res) =>
-  sendSuccess(res, { leaves: await leaveService.listStudentLeaveRequests(req.user.id) }));
+  sendSuccess(res, await leaveService.getStudentLeaveSummary(req.user.id)));

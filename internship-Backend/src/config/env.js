@@ -32,6 +32,7 @@ const schema = z.object({
   STORAGE_DIR: z.string().default('storage'),
   MAX_CV_MB: int(5, 1),
   MAX_UPLOAD_MB: int(10, 1),
+  MAX_ALLOWED_LEAVES: int(3, 1),
   ATTENDANCE_EARLY_MINUTES: int(15),
   ATTENDANCE_LATE_MINUTES: int(10),
   CHECKOUT_GRACE_MINUTES: int(60),
