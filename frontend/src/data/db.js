@@ -315,7 +315,6 @@ const SEED_HISTORY=MOCK_STUDENTS.flatMap((student,index)=>[
   {id:`history-${index}-4`,entityId:student.id,domain:student.domain,type:"student-status",who:"MOCK seed",from:null,to:"pending",timestamp:new Date(Date.now()-110*86400000).toISOString()},
   ...(["enrolled","rejected","blocked"].includes(student.status)?[{id:`history-${index}-3`,entityId:student.id,domain:student.domain,type:"student-status",who:"MOCK seed",from:"pending",to:student.status,timestamp:new Date(Date.now()-[88,58,28,4][index%4]*86400000).toISOString()}]:[]),
 ]);
-const MOCK_DAILY_UPDATES=MOCK_STUDENTS.filter((s)=>s.status==="enrolled").map((student,index)=>({id:`mock-update-${index+1}`,studentId:student.id,domain:student.domain,taskId:`mock-task-${index+1}`,date:new Date(Date.now()-(index+1)*86400000).toISOString().slice(0,10),work:"MOCK: documented a small project milestone.",hours:1+index,timestamp:new Date(Date.now()-(index+1)*86400000).toISOString(),progress:25+index*10}));
 const MOCK_LEAVES=MOCK_STUDENTS.filter((s)=>s.status==="enrolled").slice(0,2).map((student,index)=>({id:`mock-leave-${index+1}`,studentId:student.id,domain:student.domain,from:new Date(Date.now()-(22+index*5)*86400000).toISOString().slice(0,10),to:new Date(Date.now()-(21+index*5)*86400000).toISOString().slice(0,10),reason:"MOCK: scheduled personal appointment."}));
 const initialMock = {
   tasks: MOCK_STUDENTS.filter((s) => s.status === "enrolled").flatMap((student, studentIndex) =>
@@ -326,17 +325,17 @@ const initialMock = {
         id: `mock-task-${index + 1}`, studentId: student.id, studentName: student.name, domain: student.domain,
         title, details: "MOCK project task for the dashboard preview.",
         deadline: new Date(Date.now() + (taskIndex + 1) * 86400000 + studentIndex * 86400000).toISOString().slice(0, 10),
-        progress: submitted ? 100 : taskIndex * 25, status: submitted ? "submitted" : taskIndex ? "in progress" : "todo",
+        progress: 0, status: submitted ? "submitted" : taskIndex ? "in progress" : "todo",
         submittedAt: submitted ? new Date().toISOString() : null,
         files: submitted ? [{ name: "project-notes.pdf", size: 86000, type: "application/pdf" }] : [],
-        updates: MOCK_DAILY_UPDATES.filter((update) => update.studentId === student.id),
+        updates: [],
         deadlineHistory: index % 2 === 0
           ? [{ oldDate: new Date(Date.now() + (index + 3) * 86400000).toISOString().slice(0, 10), newDate: new Date(Date.now() + (index + 4) * 86400000).toISOString().slice(0, 10), timestamp: new Date(Date.now() - 5 * 86400000).toISOString() }]
           : [],
       };
     })
   ),
-  manager: { id:"mock-manager-01",name:"Manager 01",email:"manager@example.test",role:"manager" }, students: MOCK_STUDENTS, instructors: MOCK_INSTRUCTORS, updates: MOCK_DAILY_UPDATES, leaves: MOCK_LEAVES, history: SEED_HISTORY, notifications: [],
+  manager: { id:"mock-manager-01",name:"Manager 01",email:"manager@example.test",role:"manager" }, students: MOCK_STUDENTS, instructors: MOCK_INSTRUCTORS, updates: [], leaves: MOCK_LEAVES, history: SEED_HISTORY, notifications: [],
 };
 function readMock() {
   try {
@@ -344,6 +343,7 @@ function readMock() {
     if (!raw) { writeMock(initialMock); return structuredClone(initialMock); }
     const saved = JSON.parse(raw);
     const seedIds = new Set(initialMock.tasks.map((task) => task.id));
+    const savedTasks = new Map((saved.tasks || []).map((task) => [task.id, task]));
     const savedInstructors = new Map((saved.instructors || []).map((item) => [item.id, item]));
     return {
       ...initialMock,
@@ -358,12 +358,74 @@ function readMock() {
       history: saved.history?.length ? saved.history : initialMock.history,
       updates: saved.updates?.length ? saved.updates : initialMock.updates,
       leaves: saved.leaves?.length ? saved.leaves : initialMock.leaves,
-      tasks: [...initialMock.tasks, ...(saved.tasks || []).filter((task) => !seedIds.has(task.id))],
+      tasks: [
+        ...initialMock.tasks.map((seed) => {
+          const prior = savedTasks.get(seed.id);
+          const hasVerifiedHistory = prior?.progressHistory?.some((entry) => ["approved", "corrected"].includes(entry.action));
+          return prior ? {
+            ...seed,
+            ...prior,
+            progress: hasVerifiedHistory ? Number(prior.progress || 0) : 0,
+            updates: (prior.updates || []).filter((update) => !String(update.id || "").startsWith("mock-update-") && !String(update.work || "").startsWith("MOCK:")),
+          } : seed;
+        }),
+        ...(saved.tasks || []).filter((task) => !seedIds.has(task.id)),
+      ],
     };
   }
   catch { return { ...initialMock }; }
 }
 function writeMock(data) { localStorage.setItem(MOCK_KEY, JSON.stringify(data)); }
+function previewInstructorUpdates(actor, data) {
+  const students = new Map(data.students.map((student) => [student.id, student]));
+  return data.tasks
+    .filter((task) => {
+      const student = students.get(task.studentId);
+      return student?.status === "enrolled" && student.domain === actor.domain;
+    })
+    .flatMap((task) => {
+      const student = students.get(task.studentId);
+      return (task.updates || []).map((update) => {
+        const status = update.status || "pending";
+        return {
+          ...update,
+          id: `${update.id}::${task.id}`,
+          sourceUpdateId: update.id,
+          taskId: task.id,
+          taskTitle: task.title,
+          taskDetails: task.details,
+          taskDeadline: task.deadline,
+          taskApprovedProgress: Number(task.progress || 0),
+          previousApprovedProgress: Number(update.previousApprovedProgress ?? task.progress ?? 0),
+          claimedProgress: update.claimedProgress ?? update.progress ?? null,
+          approvedProgress: status === "approved" ? (update.approvedProgress ?? update.progress ?? null) : null,
+          progress: status === "approved" ? (update.approvedProgress ?? update.progress ?? null) : null,
+          status,
+          studentId: task.studentId,
+          studentName: student.name,
+          studentEmail: student.email,
+          domain: student.domain,
+          timestamp: update.timestamp || update.createdAt || update.date,
+          evidenceUrl: update.evidenceUrl || null,
+          evidenceFile: update.evidenceName ? { name: update.evidenceName, url: null } : null,
+          instructorFeedback: update.instructorFeedback || null,
+          previousApprovedUpdates: (task.updates || []).filter((item) => item.status === "approved").map((item) => ({ ...item, approvedProgress: item.approvedProgress ?? item.progress })),
+          taskVerificationHistory: task.progressHistory || [],
+        };
+      });
+    });
+}
+
+function findPreviewUpdate(data, compositeId) {
+  const separator = String(compositeId).lastIndexOf("::");
+  if (separator < 0) return null;
+  const sourceUpdateId = compositeId.slice(0, separator);
+  const taskId = compositeId.slice(separator + 2);
+  const task = data.tasks.find((item) => item.id === taskId);
+  const update = task?.updates?.find((item) => item.id === sourceUpdateId);
+  return task && update ? { task, update } : null;
+}
+
 async function requestAllPages(path) {
   const items = [];
   let page = 1;
@@ -1303,6 +1365,26 @@ export async function updateInstructorTaskDeadline(taskId, deadline, actor) {
 
 export async function listInstructorProjectTasks(actor) {
   if (actor?.role !== "instructor") throw new Error("Only instructors can view assigned student tasks.");
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const students = new Map(data.students.map((student) => [student.id, student]));
+    const updates = previewInstructorUpdates(actor, data);
+    return data.tasks.filter((task) => students.get(task.studentId)?.domain === actor.domain && students.get(task.studentId)?.status === "enrolled")
+      .map((task) => {
+        const taskUpdates = updates.filter((update) => update.taskId === task.id);
+        return {
+          ...task,
+          studentName: students.get(task.studentId)?.name,
+          approvedProgress: Number(task.progress || 0),
+          pendingUpdatesCount: taskUpdates.filter((update) => update.status === "pending").length,
+          rejectedUpdatesCount: taskUpdates.filter((update) => update.status === "rejected").length,
+          approvedUpdatesCount: taskUpdates.filter((update) => update.status === "approved").length,
+          latestPendingClaim: taskUpdates.find((update) => update.status === "pending" && update.claimedProgress != null)?.claimedProgress ?? null,
+          updates: taskUpdates,
+        };
+      });
+  }
   const result = await request("/instructor/student-project-tasks");
   return result.tasks ?? [];
 }
@@ -1394,7 +1476,21 @@ export async function listInstructorDailyUpdates(actor, filters = {}) {
   }
   if (actor.preview) {
     await wait();
-    return { items: [], counts: { total: 0, pending: 0, approved: 0, rejected: 0, revision_requested: 0 } };
+    const data = readMock();
+    const rows = previewInstructorUpdates(actor, data);
+    const q = filters.search?.trim().toLowerCase() || "";
+    const updates = rows.filter((item) =>
+      (!filters.status || filters.status === "all" || item.status === filters.status) &&
+      (!filters.studentId || filters.studentId === "all" || item.studentId === filters.studentId) &&
+      (!filters.taskId || filters.taskId === "all" || item.taskId === filters.taskId) &&
+      (!filters.fromDate || item.date >= filters.fromDate) &&
+      (!filters.toDate || item.date <= filters.toDate) &&
+      (!q || `${item.studentName} ${item.taskTitle} ${item.work}`.toLowerCase().includes(q))
+    );
+    return {
+      updates,
+      counts: Object.fromEntries(["pending", "approved", "rejected", "revision_requested"].map((status) => [status, rows.filter((item) => item.status === status).length])),
+    };
   }
   const params = new URLSearchParams();
   if (filters.status && filters.status !== "all") params.set("status", filters.status);
@@ -1411,6 +1507,42 @@ export async function reviewDailyUpdate(updateId, payload, actor) {
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can verify student progress.");
   }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const found = findPreviewUpdate(data, updateId);
+    if (!found) throw new Error("Daily update not found in the preview data.");
+    if ((found.update.status || "pending") !== "pending") throw new Error("This daily update has already been reviewed.");
+    const previousProgress = Number(found.task.progress || 0);
+    const claimedProgress = found.update.claimedProgress ?? found.update.progress ?? null;
+    const decision = payload.decision;
+    const newProgress = decision === "approve" ? Number(payload.approvedProgress) : previousProgress;
+    if (decision === "approve" && (!Number.isInteger(newProgress) || newProgress < previousProgress || newProgress > 100)) {
+      throw new Error(`Verified progress must be between ${previousProgress}% and 100%.`);
+    }
+    if (decision !== "approve" && String(payload.feedback || "").trim().length < 5) throw new Error("Add at least 5 characters of feedback.");
+    const status = decision === "approve" ? "approved" : decision === "reject" ? "rejected" : "revision_requested";
+    Object.assign(found.update, {
+      status,
+      claimedProgress,
+      previousApprovedProgress: previousProgress,
+      approvedProgress: decision === "approve" ? newProgress : null,
+      progress: decision === "approve" ? newProgress : null,
+      instructorFeedback: payload.feedback || null,
+      reviewedBy: actor.id,
+      reviewerName: actor.name,
+      reviewedAt: new Date().toISOString(),
+    });
+    if (decision === "approve") found.task.progress = newProgress;
+    found.task.progressHistory = [...(found.task.progressHistory || []), {
+      id: crypto.randomUUID(), taskId: found.task.id, updateId: found.update.id, actorId: actor.id,
+      actorName: actor.name, actorRole: "instructor", action: decision === "request_revision" ? "revision_requested" : status,
+      previousProgress, claimedProgress,
+      newProgress, comment: payload.feedback || null, createdAt: new Date().toISOString(),
+    }];
+    writeMock(data);
+    return { ...found.update, id: updateId, taskId: found.task.id, taskApprovedProgress: Number(found.task.progress || 0) };
+  }
   return request(`/instructor/daily-updates/${encodeURIComponent(updateId)}/review`, {
     method: "PATCH",
     body: JSON.stringify(payload),
@@ -1420,6 +1552,25 @@ export async function reviewDailyUpdate(updateId, payload, actor) {
 export async function correctTaskProgress(taskId, payload, actor) {
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can apply progress corrections.");
+  }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const task = data.tasks.find((item) => item.id === taskId);
+    const student = data.students.find((item) => item.id === task?.studentId);
+    if (!task || student?.domain !== actor.domain) throw new Error("Task is not assigned to this instructor.");
+    if (!Number.isInteger(Number(payload.newProgress)) || Number(payload.newProgress) < 0 || Number(payload.newProgress) > 100 || String(payload.reason || "").trim().length < 10) {
+      throw new Error("Enter progress from 0 to 100 and a reason of at least 10 characters.");
+    }
+    const previousProgress = Number(task.progress || 0);
+    task.progress = Number(payload.newProgress);
+    task.progressHistory = [...(task.progressHistory || []), {
+      id: crypto.randomUUID(), taskId, actorId: actor.id, actorName: actor.name, actorRole: "instructor",
+      action: "corrected", previousProgress, claimedProgress: null, newProgress: task.progress,
+      comment: payload.reason, createdAt: new Date().toISOString(),
+    }];
+    writeMock(data);
+    return task;
   }
   return request(`/instructor/student-project-tasks/${encodeURIComponent(taskId)}/progress-correction`, {
     method: "PATCH",
@@ -1433,9 +1584,35 @@ export async function getManagerVerifiedProgress(actor, filters = {}) {
   }
   if (actor.preview) {
     await wait();
+    const data = readMock();
+    const students = new Map(data.students.map((student) => [student.id, student]));
+    const updates = data.tasks.flatMap((task) => previewInstructorUpdates({ ...actor, domain: students.get(task.studentId)?.domain }, data).filter((item) => item.taskId === task.id));
+    const q = filters.search?.trim().toLowerCase() || "";
+    const tasks = data.tasks.filter((task) => {
+      const student = students.get(task.studentId);
+      return student?.status === "enrolled" && (!filters.domain || filters.domain === "All domains" || student.domain === filters.domain) &&
+        (!q || `${student.name} ${task.title}`.toLowerCase().includes(q));
+    }).map((task) => {
+      const student = students.get(task.studentId);
+      const taskUpdates = updates.filter((update) => update.taskId === task.id);
+      return {
+        ...task, studentId: task.studentId, studentName: student.name, studentEmail: student.email, domain: student.domain,
+        instructorName: MOCK_INSTRUCTORS.find((instructor) => instructor.domain === student.domain)?.name || "Unassigned",
+        approvedProgress: Number(task.progress || 0),
+        latestPendingClaim: taskUpdates.find((item) => item.status === "pending" && item.claimedProgress != null)?.claimedProgress ?? null,
+        approvedUpdatesCount: taskUpdates.filter((item) => item.status === "approved").length,
+        pendingUpdatesCount: taskUpdates.filter((item) => item.status === "pending").length,
+        rejectedUpdatesCount: taskUpdates.filter((item) => item.status === "rejected").length,
+        revisionUpdatesCount: taskUpdates.filter((item) => item.status === "revision_requested").length,
+        updates: taskUpdates, progressHistory: task.progressHistory || [],
+      };
+    });
+    const count = (status) => updates.filter((item) => item.status === status).length;
     return {
-      summary: { totalTasks: 0, completedTasks: 0, avgVerifiedProgress: 0, approvedUpdates: 0, pendingUpdates: 0, rejectedUpdates: 0 },
-      tasks: [],
+      summary: { totalTasks: tasks.length, completedTasks: tasks.filter((task) => task.approvedProgress >= 100).length,
+        avgApprovedProgress: tasks.length ? Math.round(tasks.reduce((sum, task) => sum + task.approvedProgress, 0) / tasks.length) : 0,
+        approvedUpdates: count("approved"), pendingUpdates: count("pending"), rejectedUpdates: count("rejected"), revisionUpdates: count("revision_requested") },
+      tasks,
     };
   }
   const params = new URLSearchParams();

@@ -29,6 +29,7 @@ import { Avatar } from "./shared/index";
 import instructorRobot from "../assets/WhatsApp Image 2026-11-26 at 3.32.21 PM.png";
 import "./shared/SpinMaaserDashboard.css";
 import MessagesPage from "./shared/MessagesPage";
+import InstructorDailyUpdates from "./InstructorDailyUpdates";
 import useInView from "../hooks/useInView";
 import "./instructor-dashboard.css";
 
@@ -836,6 +837,8 @@ export default function InstructorDashboard() {
   const [tasks, setTasks] = useState([]);
   const [studentTasks, setStudentTasks] = useState([]);
   const [leaveRequests, setLeaveRequests] = useState([]);
+  const [leaveLoadError, setLeaveLoadError] = useState("");
+  const [leaveLoading, setLeaveLoading] = useState(false);
   const [leaveFilter, setLeaveFilter] = useState("All");
   const [leaveSearch, setLeaveSearch] = useState("");
   const [leaveBusyId, setLeaveBusyId] = useState(null);
@@ -864,18 +867,36 @@ export default function InstructorDashboard() {
         db.getInstructorReport(user),
         db.listDomainTasks(user),
         db.listInstructorProjectTasks(user),
-        db.listInstructorLeaveRequests(user).catch(() => []),
+        db.listInstructorLeaveRequests(user).catch((error) => {
+          setLeaveLoadError(error?.message || "Unable to load student leave requests.");
+          return null;
+        }),
       ]);
       setStudents(list);
       const visibleLearnerIds = new Set(list.filter((student) => student.status === "enrolled").map((student) => student.id));
       setReport(rows.filter((student) => visibleLearnerIds.has(student.id)));
       setTasks(taskList);
       setStudentTasks(projectTasks);
-      setLeaveRequests(leaveList);
+      if (leaveList !== null) {
+        setLeaveRequests(leaveList);
+        setLeaveLoadError("");
+      }
     } catch (e) {
       setToast(e.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const refreshLeaveRequests = async () => {
+    setLeaveLoading(true);
+    setLeaveLoadError("");
+    try {
+      setLeaveRequests(await db.listInstructorLeaveRequests(user));
+    } catch (error) {
+      setLeaveLoadError(error?.message || "Unable to load student leave requests.");
+    } finally {
+      setLeaveLoading(false);
     }
   };
 
@@ -1003,6 +1024,12 @@ export default function InstructorDashboard() {
   const saveDeadline = async (event) => {
     event.preventDefault();
     if (!deadlineEdit) return;
+    const task = studentTasks.find((item) => item.id === deadlineEdit.id);
+    if (task && (String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100)) {
+      setDeadlineEdit(null);
+      toastMsg("Completed tasks cannot have their deadline edited.");
+      return;
+    }
     setDeadlineBusy(true);
     try {
       const saved = await db.updateInstructorTaskDeadline(deadlineEdit.id, deadlineEdit.deadline, user);
@@ -1052,7 +1079,7 @@ export default function InstructorDashboard() {
   };
 
   const navigateSection = (sectionId) => {
-    const linkIds = ["overview", "requests", "leaves", "report", "tasks", "messages"];
+    const linkIds = ["overview", "requests", "leaves", "report", "tasks", "daily-updates", "messages"];
     const idx = linkIds.indexOf(sectionId);
     if (idx !== -1) {
       const navButtons = document.querySelectorAll(".dl-side nav button");
@@ -1072,6 +1099,7 @@ export default function InstructorDashboard() {
     { id: "leaves", label: "Leave requests", icon: FiCalendar, badge: leaveCounts.Pending || undefined },
     { id: "report", label: "Student report", icon: FiBarChart2 },
     { id: "tasks", label: "Student tasks", icon: FiFileText },
+    { id: "daily-updates", label: "Daily updates", icon: FiClock, badge: studentTasks.reduce((count, task) => count + (task.pendingUpdatesCount || 0), 0) || undefined },
     { id: "messages", label: "Messages", icon: FiMessageSquare },
   ];
 
@@ -1080,6 +1108,9 @@ export default function InstructorDashboard() {
       links={links}
       title="Instructor workspace"
       subtitle="Review learners and follow progress in your domain."
+      onSectionChange={(sectionId) => {
+        if (sectionId === "leaves") refreshLeaveRequests();
+      }}
       onNotificationOpen={(notification) => setMessageTarget(notification.chatFromId)}
     >
       <main className="id-page" id="overview">
@@ -1133,7 +1164,7 @@ export default function InstructorDashboard() {
                 </button>
               ))}
             </div>
-            {loading ? (
+            {loading || leaveLoading ? (
               <div className="id-skeleton">
                 <i />
                 <i />
@@ -1190,6 +1221,13 @@ export default function InstructorDashboard() {
 
             {loading ? (
               <div className="id-skeleton"><i /><i /><i /></div>
+            ) : leaveLoadError ? (
+              <div className="id-empty id-leave-load-error" role="alert">
+                <FiCalendar />
+                <b>Leave requests could not be loaded</b>
+                <span>{leaveLoadError}</span>
+                <button type="button" onClick={refresh}>Try again</button>
+              </div>
             ) : filteredLeaveRequests.length === 0 ? (
               <div className="id-empty">
                 <FiCalendar />
@@ -1356,7 +1394,7 @@ export default function InstructorDashboard() {
                 return <button key={status} type="button" className={studentTaskFilter === status ? "active" : ""} onClick={() => setStudentTaskFilter(status)} aria-pressed={studentTaskFilter === status}>{status}<b>{count}</b></button>;
               })}
             </div>
-            {loading ? <div className="id-skeleton"><i/><i/><i/></div> : filteredStudentTasks.length === 0 ? <div className="id-empty"><FiFileText/><b>No student tasks in this filter</b><span>{studentTasks.length ? "Choose another status to see student tasks." : "Student-created tasks will appear here."}</span></div> : <div className="id-table-scroll"><table className="id-table"><thead><tr><th>Student</th><th>Task</th><th>Deadline</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>{filteredStudentTasks.map((task) => <tr key={task.id}><td>{task.studentName || "Student"}</td><td>{task.title}</td><td>{task.deadline}</td><td><span className={`id-badge ${String(task.status).toLowerCase().replaceAll(" ", "-")}`}>{task.status}</span></td><td>{task.progress ?? 0}%</td><td><button type="button" className="id-deadline-action" onClick={() => setDeadlineEdit({ id: task.id, deadline: String(task.deadline).slice(0, 10), title: task.title })}>Edit/Extend deadline</button></td></tr>)}</tbody></table></div>}
+            {loading ? <div className="id-skeleton"><i/><i/><i/></div> : filteredStudentTasks.length === 0 ? <div className="id-empty"><FiFileText/><b>No student tasks in this filter</b><span>{studentTasks.length ? "Choose another status to see student tasks." : "Student-created tasks will appear here."}</span></div> : <div className="id-table-scroll"><table className="id-table"><thead><tr><th>Student</th><th>Task</th><th>Deadline</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>{filteredStudentTasks.map((task) => { const completed = String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100; return <tr key={task.id}><td>{task.studentName || "Student"}</td><td>{task.title}</td><td>{task.deadline}</td><td><span className={`id-badge ${String(task.status).toLowerCase().replaceAll(" ", "-")}`}>{task.status}</span></td><td>{task.progress ?? 0}%</td><td>{completed ? <span className="id-completed-deadline-lock">Completed</span> : <button type="button" className="id-deadline-action" onClick={() => setDeadlineEdit({ id: task.id, deadline: String(task.deadline).slice(0, 10), title: task.title })}>Edit/Extend deadline</button>}</td></tr>; })}</tbody></table></div>}
             {deadlineEdit && <div className="id-deadline-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeadlineEdit(null); }}><form className="id-deadline-form" role="dialog" aria-modal="true" aria-labelledby="id-deadline-title" onSubmit={saveDeadline}><h3 id="id-deadline-title">Edit task deadline</h3><b>{deadlineEdit.title}</b><label>New deadline<input type="date" required min={today()} value={deadlineEdit.deadline} onChange={(event) => setDeadlineEdit((old) => ({ ...old, deadline: event.target.value }))}/></label><div><button type="submit" disabled={deadlineBusy}>{deadlineBusy ? "Saving…" : "Save deadline"}</button><button type="button" onClick={() => setDeadlineEdit(null)}>Cancel</button></div></form></div>}
 
             {false && (<>
@@ -1437,6 +1475,7 @@ export default function InstructorDashboard() {
             </div>
             <MessagesPage user={user} preOpenUserId={messageTarget} />
           </section>
+          <InstructorDailyUpdates notify={toastMsg} onReviewed={refresh} />
         </div>
 
         {/* CONFIRM MODAL & DETAILS DRAWER */}

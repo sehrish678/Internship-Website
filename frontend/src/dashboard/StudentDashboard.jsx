@@ -919,6 +919,7 @@ export default function StudentDashboard() {
                   />
                 ) : (
                   <form className="sd2-form" onSubmit={saveUpdate}>
+                    <div className="sd2-form-fields">
                     {update.resubmitUpdateId && (
                       <div className="sd2-revision-banner">
                         <div>
@@ -1067,6 +1068,7 @@ export default function StudentDashboard() {
                         onChange={(e) => setUpdate({ ...update, work: e.target.value })}
                       />
                     </label>
+                    </div>
                     <div className="sd2-form-actions">
                       <button className="sd2-btn" disabled={busy}>
                         <FiActivity /> {update.resubmitUpdateId ? "Resubmit for review" : "Submit for verification"}

@@ -28,7 +28,7 @@ exports.decideLeaveRequest = asyncHandler(async (req, res) => {
   sendSuccess(res, { leave }, `Leave request ${leave.status}`);
 });
 exports.listDailyUpdates = asyncHandler(async (req, res) =>
-  sendSuccess(res, { updates: await studentProjectTaskService.listInstructorDailyUpdates(req.user.id, req.query) }));
+  sendSuccess(res, await studentProjectTaskService.listInstructorDailyUpdates(req.user.id, req.query)));
 exports.reviewDailyUpdate = asyncHandler(async (req, res) => {
   const update = await studentProjectTaskService.reviewDailyUpdate(req.user.id, req.params.updateId, req.body, req.ip);
   sendSuccess(res, { update }, `Daily update ${update.status.replace('_', ' ')}`);

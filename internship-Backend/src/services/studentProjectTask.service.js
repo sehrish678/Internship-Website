@@ -251,7 +251,7 @@ async function updatePersonalTask() {
 async function updateInstructorDeadline(instructorId, taskId, deadline) {
   const studentId = await withTransaction(async (client) => {
     const { rows } = await client.query(
-      `SELECT t.id, t.student_id, t.deadline, t.title, u.full_name AS student_name, d.name AS domain_name
+      `SELECT t.id, t.student_id, t.deadline, t.title, t.progress, u.full_name AS student_name, d.name AS domain_name
        FROM student_project_tasks t
        JOIN student_applications sa ON sa.student_id = t.student_id AND sa.domain_id = t.domain_id
        JOIN instructor_assignments ia ON ia.instructor_id = $1 AND ia.domain_id = t.domain_id AND ia.status = 'active'
@@ -263,6 +263,9 @@ async function updateInstructorDeadline(instructorId, taskId, deadline) {
     );
     const task = rows[0];
     if (!task) throw new ApiError(404, 'Task not found for an assigned student', { code: 'TASK_NOT_FOUND' });
+    if (Number(task.progress) >= 100) {
+      throw new ApiError(409, 'Completed tasks cannot have their deadline edited.', { code: 'COMPLETED_TASK_DEADLINE_LOCKED' });
+    }
     if (String(task.deadline).slice(0, 10) === deadline) return task.student_id;
     await client.query(`INSERT INTO student_project_task_deadline_history (task_id, old_date, new_date) VALUES ($1, $2, $3)`, [taskId, task.deadline, deadline]);
     await client.query(`UPDATE student_project_tasks SET deadline = $2 WHERE id = $1`, [taskId, deadline]);
@@ -470,12 +473,13 @@ async function resubmitPersonalTaskUpdate(studentId, updateId, update, file = nu
 
 async function listInstructorDailyUpdates(instructorId, { status = 'all', studentId, taskId, fromDate, toDate, search } = {}) {
   const params = [instructorId];
-  const where = [
+  const baseWhere = [
     `sa.instructor_id = $1`,
     `sa.status = 'selected'`,
     `sa.access_status = 'active'`,
     `ia.status = 'active'`,
   ];
+  const where = [...baseWhere];
 
   if (status && status !== 'all') {
     params.push(status);
@@ -497,13 +501,27 @@ async function listInstructorDailyUpdates(instructorId, { status = 'all', studen
     params.push(toDate);
     where.push(`u.update_date <= $${params.length}`);
   }
-  const pattern = likePattern(search);
+  const pattern = typeof search === 'string' && search.trim() ? likePattern(search.trim()) : null;
   if (pattern) {
     params.push(pattern);
     where.push(`(su.full_name ILIKE $${params.length} OR t.title ILIKE $${params.length} OR u.work ILIKE $${params.length})`);
   }
 
-  const { rows } = await query(
+  const [countResult, result] = await Promise.all([
+    query(
+      `SELECT COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE u.status = 'pending')::int AS pending,
+              COUNT(*) FILTER (WHERE u.status = 'approved')::int AS approved,
+              COUNT(*) FILTER (WHERE u.status = 'rejected')::int AS rejected,
+              COUNT(*) FILTER (WHERE u.status = 'revision_requested')::int AS revision_requested
+         FROM student_project_task_updates u
+         JOIN student_project_tasks t ON t.id = u.task_id
+         JOIN student_applications sa ON sa.student_id = t.student_id AND sa.domain_id = t.domain_id
+         JOIN instructor_assignments ia ON ia.instructor_id = $1 AND ia.domain_id = t.domain_id
+        WHERE ${baseWhere.join(' AND ')}`,
+      [instructorId]
+    ),
+    query(
     `SELECT ${updateSelectColumns},
             t.student_id, t.title AS task_title, t.details AS task_details,
             t.deadline AS task_deadline, t.progress AS task_approved_progress,
@@ -520,9 +538,12 @@ async function listInstructorDailyUpdates(instructorId, { status = 'all', studen
       ORDER BY (u.status = 'pending') DESC, u.update_date DESC, u.created_at DESC
       LIMIT 250`,
     params
-  );
+    ),
+  ]);
+  const counts = countResult.rows[0];
+  const rows = result.rows;
 
-  if (!rows.length) return [];
+  if (!rows.length) return { updates: [], counts };
 
   const taskIds = [...new Set(rows.map((r) => r.task_id))];
   const [approvedRows, historyRows] = await Promise.all([
@@ -549,7 +570,7 @@ async function listInstructorDailyUpdates(instructorId, { status = 'all', studen
   for (const row of approvedRows.rows) approvedByTask.get(row.task_id).push(mapUpdate(row, 'instructor'));
   for (const row of historyRows.rows) historyByTask.get(row.task_id).push(mapHistory(row));
 
-  return rows.map((row) => ({
+  const updates = rows.map((row) => ({
     ...mapUpdate(row, 'instructor'),
     studentId: row.student_id,
     studentName: row.student_name,
@@ -562,6 +583,7 @@ async function listInstructorDailyUpdates(instructorId, { status = 'all', studen
     previousApprovedUpdates: approvedByTask.get(row.task_id) || [],
     taskVerificationHistory: historyByTask.get(row.task_id) || [],
   }));
+  return { updates, counts };
 }
 
 async function reviewDailyUpdate(instructorId, updateId, { decision, approvedProgress, feedback }, ip) {

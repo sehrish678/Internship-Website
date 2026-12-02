@@ -191,10 +191,7 @@ async function listInstructorLeaveRequests(instructorId, { status = 'all', searc
        FROM student_leave_requests slr
        JOIN users u ON u.id = slr.student_id
        JOIN domains d ON d.id = slr.domain_id
-       JOIN student_applications sa ON sa.student_id = slr.student_id AND sa.domain_id = slr.domain_id
       WHERE ${where.join(' AND ')}
-        AND sa.instructor_id = $1
-        AND sa.status = 'selected'
       ORDER BY (slr.status = 'pending') DESC, slr.created_at DESC
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params

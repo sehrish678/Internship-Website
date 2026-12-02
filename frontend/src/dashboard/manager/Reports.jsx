@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiAlertTriangle, FiArrowUpRight, FiCheckCircle, FiClock, FiGrid, FiUsers, FiUserCheck, FiXCircle } from "react-icons/fi";
+import { FiAlertTriangle, FiArrowUpRight, FiCheckCircle, FiClock, FiExternalLink, FiFileText, FiGrid, FiTrendingUp, FiUsers, FiUserCheck, FiXCircle } from "react-icons/fi";
+import * as db from "../../data/db";
 import { DOMAINS } from "../../data/db";
 import { useManager } from "./ManagerData";
 import ConfirmModal from "./ConfirmModal";
@@ -8,20 +9,36 @@ import { monthLong, sumRows } from "./helpers";
 import Avatar from "../shared/Avatar";
 import "./Reports.css";
 
-const REPORT_SECTIONS = [["monthly", "Monthly status"], ["performance", "Instructor performance"], ["missed", "Missed deadlines"]];
+const REPORT_SECTIONS = [["monthly", "Monthly status"], ["performance", "Instructor performance"], ["missed", "Missed deadlines"], ["progress", "Verified task progress"]];
 const fmt = (value) => new Intl.NumberFormat().format(value || 0);
 const isEnrolled = (student) => ["enrolled", "selected"].includes(student.status);
 
 export default function Reports() {
-  const { loading, instructors, students, missed, months, byMonth, setInstructorStatus } = useManager();
+  const { user, loading, instructors, students, missed, months, byMonth, setInstructorStatus } = useManager();
   const [tab, setTab] = useState("monthly");
   const [month, setMonth] = useState("");
   const [domain, setDomain] = useState("All");
   const [target, setTarget] = useState(null);
+  const [verifiedProgress, setVerifiedProgress] = useState({ summary: {}, tasks: [] });
+  const [progressDomain, setProgressDomain] = useState("All domains");
+  const [progressSearch, setProgressSearch] = useState("");
+  const [progressLoading, setProgressLoading] = useState(false);
+  const [progressError, setProgressError] = useState("");
   const current = month || months.at(-1) || "";
   const rows = byMonth[current] || [];
   const totals = sumRows(rows);
   const feed = domain === "All" ? missed : missed.filter((task) => task.domain === domain);
+  useEffect(() => {
+    if (tab !== "progress") return;
+    let live = true;
+    setProgressLoading(true);
+    setProgressError("");
+    db.getManagerVerifiedProgress(user, { domain: progressDomain, search: progressSearch })
+      .then((result) => { if (live) setVerifiedProgress(result); })
+      .catch((error) => { if (live) setProgressError(error.message || "Could not load verified progress."); })
+      .finally(() => { if (live) setProgressLoading(false); });
+    return () => { live = false; };
+  }, [tab, user?.id, progressDomain, progressSearch]);
   const missedByDomain = DOMAINS.map((name) => ({ name, count: missed.filter((task) => task.domain === name).length }));
 
   const instructorRows = useMemo(() => instructors.map((instructor) => {
@@ -88,13 +105,33 @@ export default function Reports() {
         </article>
       </section>}
 
+      {tab === "progress" && <section className="mr-report" id="mr-panel-progress" role="tabpanel" aria-labelledby="mr-tab-progress">
+        <div className="mr-summary-grid">
+          <Summary icon={<FiFileText />} label="Student tasks" value={verifiedProgress.summary?.totalTasks} color="blue" note="Assigned project tasks" />
+          <Summary icon={<FiTrendingUp />} label="Average verified progress" value={`${verifiedProgress.summary?.avgApprovedProgress || 0}%`} color="green" note="Instructor approved only" />
+          <Summary icon={<FiClock />} label="Pending updates" value={verifiedProgress.summary?.pendingUpdates} color="violet" note="Claims do not affect progress" />
+          <Summary icon={<FiCheckCircle />} label="Approved updates" value={verifiedProgress.summary?.approvedUpdates} color="blue" note={`${fmt(verifiedProgress.summary?.rejectedUpdates)} rejected`} />
+        </div>
+        <article className="mr-card mr-verified-progress">
+          <div className="mr-card-head"><div><span className="md-kicker">INSTRUCTOR VERIFIED RECORDS</span><h3>Student task progress</h3><p>Official completion comes only from instructor approvals. Pending claims are listed separately.</p></div><label className="mr-filter">Domain<select value={progressDomain} onChange={(e) => setProgressDomain(e.target.value)}><option>All domains</option>{DOMAINS.map((item) => <option key={item}>{item}</option>)}</select></label><label className="mr-filter">Search<input type="search" value={progressSearch} onChange={(e) => setProgressSearch(e.target.value)} placeholder="Student or task" /></label></div>
+          {progressError && <p className="mr-progress-error" role="alert">{progressError}</p>}
+          {progressLoading ? <div className="md-skeleton" /> : verifiedProgress.tasks?.length ? <div className="mr-verified-task-list">{verifiedProgress.tasks.map((task) => <article className="mr-verified-task" key={task.id}>
+            <header><div><span>{task.studentName} · {task.domain}</span><h4>{task.title}</h4><small>{task.instructorName} · due {task.deadline}</small></div><b className="mr-verified-percent">{task.approvedProgress}%<small> verified</small></b></header>
+            <div className="mr-progress-track"><i style={{ width: `${Math.max(0, Math.min(100, task.approvedProgress))}%` }}/></div>
+            <div className="mr-verified-counts"><span>Approved updates <b>{task.approvedUpdatesCount}</b></span><span>Pending updates <b>{task.pendingUpdatesCount}</b>{task.latestPendingClaim != null && <small> · latest claim {task.latestPendingClaim}%</small>}</span><span>Rejected updates <b>{task.rejectedUpdatesCount}</b></span><span>Revision requested <b>{task.revisionUpdatesCount}</b></span></div>
+            {!!task.updates?.length && <details className="mr-verified-history"><summary>Daily update history ({task.updates.length})</summary>{task.updates.map((update) => <div className="mr-verified-update" key={update.id}><div><b>{new Date(`${String(update.date).slice(0,10)}T12:00:00`).toLocaleDateString()} · {update.hours}h</b><span className={`md-status ${update.status}`}>{update.status.replaceAll("_", " ")}</span></div><p>{update.work}</p><small>{update.status === "approved" ? `Verified ${update.approvedProgress}%` : update.claimedProgress != null ? `Student claim ${update.claimedProgress}% · not verified` : "No progress claim"}{update.reviewerName ? ` · reviewed by ${update.reviewerName}` : ""}{update.reviewedAt ? ` on ${new Date(update.reviewedAt).toLocaleString()}` : ""}</small>{update.instructorFeedback && <p className="mr-verified-feedback">Instructor feedback: {update.instructorFeedback}</p>}{update.evidenceUrl && <a href={update.evidenceUrl} target="_blank" rel="noreferrer"><FiExternalLink/> Evidence link</a>}{update.evidenceFile?.url && <a href={db.resolveApiUrl(update.evidenceFile.url)} target="_blank" rel="noreferrer"><FiFileText/> {update.evidenceFile.name}</a>}</div>)}</details>}
+            {!!task.progressHistory?.length && <details className="mr-verified-history"><summary>Verification history ({task.progressHistory.length})</summary>{task.progressHistory.map((entry) => <p key={entry.id}>{new Date(entry.createdAt).toLocaleString()} · {entry.actorName || "System"} {entry.action.replaceAll("_", " ")} {entry.previousProgress}% → {entry.newProgress}%{entry.comment ? ` · ${entry.comment}` : ""}</p>)}</details>}
+          </article>)}</div> : <div className="mr-empty"><FiFileText/><b>No project task progress found</b><span>Verified student task records will appear here.</span></div>}
+        </article>
+      </section>}
+
       <ConfirmModal open={!!target} kicker="INSTRUCTOR ACCESS" title={`${target?.status === "blocked" ? "Block" : "Restore access for"} ${target?.instructor?.name}?`} body={target?.status === "blocked" ? "This instructor won’t be able to sign in or review student requests." : "This instructor will be able to sign in again."} confirmLabel={target?.status === "blocked" ? "Block instructor" : "Restore access"} tone={target?.status === "blocked" ? "danger" : "primary"} onCancel={() => setTarget(null)} onConfirm={confirm} />
     </div>
   );
 }
 
 function Summary({ icon, label, value, color, note }) {
-  return <article className={`mr-summary ${color}`}><span className="mr-summary-icon">{icon}</span><div><small>{label}</small><strong>{fmt(value)}</strong><span>{note}</span></div></article>;
+  return <article className={`mr-summary ${color}`}><span className="mr-summary-icon">{icon}</span><div><small>{label}</small><strong>{typeof value === "string" ? value : fmt(value)}</strong><span>{note}</span></div></article>;
 }
 
 const STATUS_COLORS = { enrolled: "#168ff0", pending: "#ffb52e", rejected: "#a34df0", blocked: "#11bd94" };

@@ -707,6 +707,7 @@
 .dl-main[data-active-section="leaves"] .id-page #leaves,
 .dl-main[data-active-section="report"] .id-page #report,
 .dl-main[data-active-section="tasks"] .id-page #tasks,
+.dl-main[data-active-section="daily-updates"] .id-page #daily-updates,
 .dl-main[data-active-section="task-report"] .id-page #task-report,
 .dl-main[data-active-section="messages"] .id-page #messages {
   display: block;
@@ -1520,18 +1521,21 @@
 .dl-instructor .dl-main[data-active-section="leaves"] .id-page .id-overview-view,
 .dl-instructor .dl-main[data-active-section="report"] .id-page .id-overview-view,
 .dl-instructor .dl-main[data-active-section="tasks"] .id-page .id-overview-view,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-page .id-overview-view,
 .dl-instructor .dl-main[data-active-section="task-report"] .id-page .id-overview-view,
 .dl-instructor .dl-main[data-active-section="messages"] .id-page .id-overview-view { display: none; }
 .dl-instructor .dl-main[data-active-section="requests"] .id-page .id-tab-view,
 .dl-instructor .dl-main[data-active-section="leaves"] .id-page .id-tab-view,
 .dl-instructor .dl-main[data-active-section="report"] .id-page .id-tab-view,
 .dl-instructor .dl-main[data-active-section="tasks"] .id-page .id-tab-view,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-page .id-tab-view,
 .dl-instructor .dl-main[data-active-section="task-report"] .id-page .id-tab-view,
 .dl-instructor .dl-main[data-active-section="messages"] .id-page .id-tab-view { display: flex; flex: 1 1 0; flex-direction: column; width: 100%; min-height: 0; }
 .dl-instructor .dl-main[data-active-section="requests"] .id-page #requests,
 .dl-instructor .dl-main[data-active-section="leaves"] .id-page #leaves,
 .dl-instructor .dl-main[data-active-section="report"] .id-page #report,
 .dl-instructor .dl-main[data-active-section="tasks"] .id-page #tasks,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-page #daily-updates,
 .dl-instructor .dl-main[data-active-section="task-report"] .id-page #task-report,
 .dl-instructor .dl-main[data-active-section="messages"] .id-page #messages {
   display: flex;
@@ -3321,4 +3325,645 @@
   .dl-instructor .id-ref-analytics {
     grid-column: auto;
   }
+}
+.id-updates-review { display:flex; flex-direction:column; min-height:0; overflow:hidden; padding:clamp(14px,1.6vw,22px); }
+.id-updates-head { flex:0 0 auto; margin-bottom:10px; }
+.id-updates-head h2 { margin:3px 0; }
+.id-preview-note { margin:0 0 8px; padding:7px 10px; border:1px solid rgba(168,85,247,.3); border-radius:8px; background:rgba(109,40,217,.1); color:#c9b8ff; font-size:11px; }
+.id-update-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0 0 10px; }
+.id-update-stat { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:9px 12px; border:1px solid rgba(96,165,250,.18); border-radius:10px; background:linear-gradient(120deg,rgba(14,23,43,.92),rgba(19,27,49,.84)); }
+.id-update-stat span { color:#9eabc4; font-size:11px; }.id-update-stat b { color:#e8f2ff; font-size:18px; }
+.id-update-stat.pending b { color:#f5c76a; }.id-update-stat.approved b { color:#4ade80; }.id-update-stat.rejected b { color:#fb7185; }
+.id-review-filters { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:0 0 10px; }
+.id-review-filters label { display:grid; gap:4px; min-width:0; color:#a8b4cc; font-size:10px; font-weight:700; }
+.id-review-filters input,.id-review-filters select { min-width:0; width:100%; min-height:34px; padding:6px 8px; border:1px solid rgba(122,151,196,.3); border-radius:8px; background:#10182a; color:#eef4ff; font:inherit; font-size:11px; }
+.id-review-list { display:grid; flex:1 1 auto; gap:5px; min-height:0; overflow:auto; padding-right:4px; }
+.id-review-row { display:grid; grid-template-columns:34px minmax(0,1fr) 100px 122px 105px; align-items:center; gap:10px; width:100%; padding:9px 10px; border:1px solid rgba(107,132,174,.16); border-radius:9px; background:rgba(11,18,32,.76); color:#e8efff; font:inherit; text-align:left; cursor:pointer; }
+.id-review-row:hover,.id-review-row:focus-visible { outline:0; border-color:rgba(96,165,250,.52); background:rgba(23,36,61,.9); }
+.id-review-row-main { display:grid; gap:3px; min-width:0; }.id-review-row-main>b,.id-review-row-main>b small { overflow:hidden; color:#eaf2ff; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }.id-review-row-main>b small { color:#aab9d3; font-weight:500; }.id-review-row-main>span { overflow:hidden; color:#93a4c1; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.id-review-row-date,.id-review-row-progress { display:grid; gap:3px; color:#b4c2d9; font-size:10px; }.id-review-row-date small,.id-review-row-progress small { color:#90a1bf; font-size:10px; }
+.id-review-status { justify-self:start; padding:4px 8px; border:1px solid rgba(148,163,184,.18); border-radius:99px; background:rgba(100,116,139,.13); color:#d2dded; font-size:10px; font-weight:700; white-space:nowrap; }
+.id-review-status.pending { border-color:rgba(245,199,106,.25); background:rgba(245,158,11,.12); color:#f5c76a; }.id-review-status.approved { border-color:rgba(74,222,128,.22); background:rgba(34,197,94,.12); color:#4ade80; }.id-review-status.rejected { border-color:rgba(251,113,133,.24); background:rgba(244,63,94,.12); color:#fb7185; }.id-review-status.revision_requested { border-color:rgba(168,85,247,.26); background:rgba(147,51,234,.14); color:#c4a4ff; }
+.id-updates-empty { display:grid; place-content:center; justify-items:center; gap:7px; min-height:150px; padding:20px; color:#8999b5; text-align:center; }.id-updates-empty svg { color:#a855f7; font-size:20px; }.id-updates-empty b { color:#d6e2f5; font-size:14px; }.id-updates-empty span { font-size:12px; }
+.id-review-drawer-backdrop { position:fixed; inset:0; z-index:500; display:flex; justify-content:flex-end; background:rgba(1,5,14,.68); backdrop-filter:blur(3px); }
+.id-review-drawer { display:flex; flex-direction:column; width:min(510px,100vw); height:100%; border-left:1px solid rgba(105,137,188,.25); background:#0a1020; color:#eaf1ff; box-shadow:-18px 0 45px rgba(0,0,0,.38); }
+.id-review-drawer>header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:18px 20px 13px; border-bottom:1px solid rgba(117,145,190,.18); }.id-review-drawer>header h2 { margin:4px 0; color:#f3f7ff; font-size:19px; }.id-review-drawer>header p { margin:0; color:#9eacc5; font-size:12px; }.id-review-drawer>header button { display:grid; place-items:center; width:34px; height:34px; border:1px solid rgba(145,163,190,.2); border-radius:8px; background:#121b2e; color:#dce7fa; cursor:pointer; }
+.id-review-drawer-scroll { flex:1 1 auto; overflow:auto; padding:16px 20px; }.id-review-drawer-scroll section { margin:0 0 17px; }.id-review-drawer-scroll h3 { margin:0 0 7px; color:#dce8fa; font-size:12px; }.id-review-drawer-scroll p { margin:0; color:#aab8cf; font-size:12px; line-height:1.55; }.id-review-full-work { white-space:pre-wrap; }
+.id-review-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:17px; }.id-review-detail-grid span { display:grid; gap:4px; padding:9px; border:1px solid rgba(110,137,181,.17); border-radius:8px; background:#10182a; }.id-review-detail-grid small { color:#8f9fba; font-size:10px; }.id-review-detail-grid b { color:#e0eafa; font-size:12px; }
+.id-review-drawer .id-review-evidence { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; }.id-review-drawer .id-review-evidence a { color:#7fc7ff; }
+.id-review-history { margin:12px 0; color:#acbad0; font-size:11px; }.id-review-history summary { cursor:pointer; color:#aebfe0; font-weight:700; }.id-review-history p { margin:8px 0; font-size:11px; }
+.id-review-drawer-actions { flex:0 0 auto; display:grid; gap:9px; padding:13px 20px 17px; border-top:1px solid rgba(117,145,190,.18); background:#0c1425; }.id-review-drawer-actions label { display:grid; gap:5px; color:#a9b7cd; font-size:10px; font-weight:700; }.id-review-drawer-actions input { min-height:36px; padding:7px 9px; border:1px solid rgba(122,151,196,.3); border-radius:8px; background:#101a2c; color:#eff6ff; font:inherit; font-size:12px; }.id-review-drawer-actions>div { display:flex; flex-wrap:wrap; gap:7px; }.id-review-drawer-actions button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:35px; padding:7px 10px; border:1px solid rgba(59,130,246,.28); border-radius:8px; background:#1c56a7; color:#fff; font-size:11px; font-weight:700; cursor:pointer; }.id-review-drawer-actions button.revision { background:#55329a; border-color:rgba(168,85,247,.28); }.id-review-drawer-actions button.reject { background:#8c2f47; border-color:rgba(251,113,133,.25); }.id-review-drawer-actions button:disabled { opacity:.55; cursor:wait; }
+@media(max-width:900px){.id-review-filters{grid-template-columns:repeat(3,minmax(0,1fr));}.id-review-row{grid-template-columns:34px minmax(0,1fr) 78px 95px;}.id-review-row-progress{display:none;}}
+@media(max-width:600px){.id-update-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.id-review-filters{grid-template-columns:repeat(2,minmax(0,1fr));}.id-review-row{grid-template-columns:30px minmax(0,1fr) 76px;gap:7px;padding:8px;}.id-review-row .id-review-status{grid-column:2 / -1;}.id-review-row-date{grid-column:3;grid-row:1;}.id-review-drawer{width:100vw;}.id-review-drawer>header,.id-review-drawer-scroll,.id-review-drawer-actions{padding-left:14px;padding-right:14px;}}
+
+/* All instructor tabs except Overview share the Student Tasks workspace canvas. */
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) {
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  max-height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  padding:0;
+  background:linear-gradient(135deg,#eaf4ff 0%,#dcecff 54%,#c9e2ff 100%);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) > .dl-top {
+  flex:0 0 auto;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) > .id-page {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  height:auto;
+  min-height:0;
+  overflow:hidden;
+  padding:12px clamp(14px,2vw,28px) 16px;
+  color:#18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-tab-view {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  min-height:0;
+  gap:0;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-tab-view > section.panel {
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  padding:20px clamp(18px,2vw,26px);
+  border:1px solid #b7d1f3;
+  border-radius:24px;
+  background:linear-gradient(135deg,rgba(250,252,255,.98),rgba(225,239,255,.96));
+  box-shadow:0 9px 22px rgba(36,74,139,.11);
+  color:#18345f;
+  transform:none;
+  backdrop-filter:none;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-tab-view > section.panel:hover {
+  border-color:#a9c8ee;
+  box-shadow:0 9px 22px rgba(36,74,139,.11);
+  transform:none;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-tab-view > section.panel::after,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-tab-view > section.panel:hover::after {
+  display:none;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-section-head {
+  flex:0 0 auto;
+  align-items:flex-start;
+  margin:0 0 12px;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-section-head h2,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-panel h2 {
+  color:#18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-kicker {
+  color:#2874c7;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-muted,
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-shared-filter {
+  color:#7185a2;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-filters button {
+  border-color:#c5d8f1;
+  background:#f6faff;
+  color:#466184;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-filters button.active {
+  border-color:#3184d3;
+  background:linear-gradient(100deg,#247bd1,#5265d7);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(36,123,209,.2);
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-filters button b {
+  color:inherit;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-search {
+  border-color:#c5dcf8;
+  background:#f8fbff;
+  color:#4974a8;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-search input {
+  color:#18345f;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-table-scroll {
+  flex:1 1 auto;
+  min-height:0;
+  border-color:#d3e2f5;
+  background:rgba(255,255,255,.7);
+  overscroll-behavior:contain;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-table th {
+  position:sticky;
+  top:0;
+  z-index:1;
+  background:#e8f2ff;
+  color:#286bad;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-table td {
+  border-top-color:#e1eaf6;
+  color:#304969;
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-empty {
+  color:#7185a2;
+}
+
+/* The verification list and its review drawer follow the same light workspace. */
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-update-stat {
+  border-color:#d3e2f5;
+  background:linear-gradient(120deg,#fff,#eef5ff);
+}
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-update-stat span { color:#607896; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-update-stat b { color:#214a7a; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-update-stat.pending b { color:#b77912; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-update-stat.approved b { color:#12835d; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-update-stat.rejected b { color:#c34054; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row {
+  border-color:#d3e2f5;
+  background:rgba(255,255,255,.88);
+  color:#304969;
+}
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row:hover,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row:focus-visible {
+  border-color:#9fc2ed;
+  background:#f5f9ff;
+}
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row-main>b,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row-main>b small { color:#24466f; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row-main>span,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row-date,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row-date small,
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row-progress small { color:#7185a2; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-updates-empty { color:#7185a2; }
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-updates-empty b { color:#29466e; }
+.dl-instructor .id-review-drawer { border-color:#cbdcf1; background:linear-gradient(160deg,#f8fbff,#e9f2ff); color:#18345f; }
+.dl-instructor .id-review-drawer>header,
+.dl-instructor .id-review-drawer-actions { border-color:#d3e2f5; background:rgba(255,255,255,.55); }
+.dl-instructor .id-review-drawer>header h2 { color:#18345f; }
+.dl-instructor .id-review-drawer>header p,
+.dl-instructor .id-review-drawer-scroll p { color:#607896; }
+.dl-instructor .id-review-drawer>header button,
+.dl-instructor .id-review-detail-grid span,
+.dl-instructor .id-review-drawer-actions input { border-color:#cbdcf1; background:#fff; color:#18345f; }
+.dl-instructor .id-review-drawer-scroll h3,
+.dl-instructor .id-review-detail-grid b { color:#24466f; }
+.dl-instructor .id-review-detail-grid span { border-color:#d3e2f5; background:rgba(255,255,255,.76); }
+.dl-instructor .id-review-detail-grid small,
+.dl-instructor .id-review-drawer-actions label { color:#7185a2; }
+.dl-instructor .id-review-history { color:#526b8d; }
+.dl-instructor .id-review-history summary { color:#315882; }
+.dl-instructor .id-preview-note { border-color:#c5d8f1; background:#eef5ff; color:#526b8d; }
+
+@media(max-width:760px) {
+  .dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) > .id-page { padding:10px 10px 12px; }
+  .dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-tab-view > section.panel { padding:15px 13px; border-radius:18px; }
+  .dl-instructor .dl-main:is([data-active-section="requests"],[data-active-section="leaves"],[data-active-section="report"],[data-active-section="tasks"],[data-active-section="daily-updates"],[data-active-section="messages"]) .id-section-head { flex-wrap:wrap; }
+}
+
+/* Instructor form controls match the light student Leave request fields. */
+.dl-instructor .dl-main input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dl-instructor .dl-main select,
+.dl-instructor .dl-main textarea,
+.dl-instructor .id-task-form input,
+.dl-instructor .id-task-form select,
+.dl-instructor .id-task-form textarea,
+.dl-instructor .id-review-form input,
+.dl-instructor .id-review-form textarea,
+.dl-instructor .id-deadline-form input,
+.dl-instructor .id-review-drawer-actions input {
+  border-color: #b9cae8;
+  background: #fff;
+  color: #152044;
+  color-scheme: light;
+}
+
+.dl-instructor .dl-main input::placeholder,
+.dl-instructor .dl-main textarea::placeholder,
+.dl-instructor .id-task-form input::placeholder,
+.dl-instructor .id-task-form textarea::placeholder,
+.dl-instructor .id-review-form input::placeholder,
+.dl-instructor .id-review-form textarea::placeholder {
+  color: #71809a;
+}
+
+.dl-instructor .dl-main select option {
+  background: #fff;
+  color: #152044;
+}
+
+.dl-instructor .dl-main :is(input, select, textarea):focus,
+.dl-instructor .id-task-form :is(input, select, textarea):focus,
+.dl-instructor .id-review-form :is(input, textarea):focus,
+.dl-instructor .id-deadline-form input:focus,
+.dl-instructor .id-review-drawer-actions input:focus {
+  border-color: #6ca5e8;
+  outline: 3px solid rgba(91, 154, 231, 0.18);
+}
+
+.dl-instructor .id-task-form label,
+.dl-instructor .id-review-form label,
+.dl-instructor .id-deadline-form label,
+.dl-instructor .id-review-drawer-actions label,
+.dl-instructor .id-review-filters label {
+  color: #536b8a;
+}
+
+.dl-instructor .id-deadline-form {
+  border-color: #b9cae8;
+  background: linear-gradient(145deg, #fff, #edf5ff);
+  box-shadow: 0 24px 80px rgba(30, 64, 120, 0.24);
+}
+
+.dl-instructor .id-deadline-form h3,
+.dl-instructor .id-deadline-form b {
+  color: #18345f;
+}
+
+/* Requests view uses the same light student access surfaces as the rest of the dashboard. */
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-section-head h2 {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search {
+  border-color: #c5dcf8;
+  background: #f8fbff;
+  color: #4974a8;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search input {
+  border: 0;
+  background: transparent;
+  color: #18345f;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-search input::placeholder {
+  color: #8197b5;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button {
+  border-color: #c5d8f1;
+  background: #f6faff;
+  color: #466184;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button b {
+  color: #466184;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button.active {
+  border-color: #3184d3;
+  background: linear-gradient(100deg, #247bd1, #5265d7);
+  color: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-filters button.active b {
+  color: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item:not(.active):hover {
+  border-color: #d3e2f5;
+  background: #fff;
+  color: #304969;
+  box-shadow: 0 3px 10px rgba(44, 76, 131, 0.06);
+  transform: none;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item.active,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item.active:hover {
+  border-color: #6b9fe3;
+  background: linear-gradient(120deg, #e4f0ff, #eef0ff);
+  color: #17345f;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1), 0 5px 14px rgba(45, 79, 145, 0.1);
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item-copy b,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item.active .id-request-item-copy b {
+  color: #18345f !important;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item-copy small,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-item.active .id-request-item-copy small {
+  color: #607896 !important;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail.id-empty {
+  border-color: #c5d8f1;
+  background: linear-gradient(135deg, #fff, #f0f6ff);
+  box-shadow: 0 7px 22px rgba(43, 76, 137, 0.09);
+  color: #304969;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant {
+  border-bottom-color: #d3e2f5;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant h3,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-fields b,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail.id-empty b {
+  color: #18345f;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-applicant p,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail.id-empty {
+  color: #607896;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-fields > div {
+  border-bottom-color: #e1eaf6;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-fields small {
+  color: #7185a2;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions button {
+  border-color: #b9cbe4;
+  background: #f5f8fd;
+  color: #385477;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .enrol {
+  border-color: #287fd0;
+  background: linear-gradient(100deg, #287fd0, #5265d7);
+  color: #fff;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .reject,
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail-actions .block {
+  border-color: #e5bdc5;
+  background: #fff5f6;
+  color: #ba4054;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.pending {
+  border-color: #d8b4fe;
+  background: #f5edff;
+  color: #7e22ce;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.enrolled {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.rejected {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-badge.blocked {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel > .id-skeleton {
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 10px;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-panel > .id-skeleton i {
+  height: 68px;
+  border: 1px solid #d3e2f5;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e6effb 20%, #f9fbff 48%, #e6effb 76%);
+  background-size: 200% 100%;
+}
+
+/* Keep large student rosters inside the Requests panel. */
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-split {
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-list {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  scrollbar-width: thin;
+  scrollbar-color: #9bb7dc transparent;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-list > .id-request-item {
+  flex: 0 0 auto;
+}
+
+.dl-instructor .dl-main[data-active-section="requests"] .id-request-detail {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 760px) {
+  .dl-instructor .dl-main[data-active-section="requests"] .id-request-split {
+    grid-template-rows: auto minmax(250px, 1fr);
+    overflow-y: auto;
+  }
+
+  .dl-instructor .dl-main[data-active-section="requests"] .id-request-list {
+    height: auto;
+    max-height: 260px;
+  }
+}
+
+.dl-instructor .id-updates-review > .id-skeleton {
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.dl-instructor .id-updates-review > .id-skeleton i {
+  height: 68px;
+  border: 1px solid #d3e2f5;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e6effb 20%, #f9fbff 48%, #e6effb 76%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-instructor .id-updates-review > .id-skeleton i {
+    animation: none;
+  }
+}
+
+.dl-instructor .id-validation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(13, 28, 52, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.dl-instructor .id-validation-dialog {
+  width: min(100%, 420px);
+  padding: 24px;
+  border: 1px solid #b9cae8;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #edf5ff);
+  box-shadow: 0 24px 70px rgba(30, 64, 120, 0.25);
+  color: #18345f;
+}
+
+.dl-instructor .id-validation-dialog h2 {
+  margin: 8px 0;
+  color: #18345f;
+  font-size: 20px;
+}
+
+.dl-instructor .id-validation-dialog p {
+  margin: 0 0 18px;
+  color: #536b8a;
+  line-height: 1.5;
+}
+
+.dl-instructor .id-validation-dialog button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #2d73c8;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #247bd1, #5265d7);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dl-instructor .id-validation-dialog button:focus-visible {
+  outline: 3px solid rgba(34, 211, 238, 0.7);
+  outline-offset: 3px;
+}
+
+.dl-instructor .id-completed-deadline-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid #d5dfeb;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #687a92;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.dl-instructor .id-leave-load-error button {
+  margin-top: 6px;
+  padding: 8px 14px;
+  border: 1px solid #9fc2ed;
+  border-radius: 9px;
+  background: #f6faff;
+  color: #286bad;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Instructor workspace cards stay visually steady on pointer hover. */
+.dl-instructor .dl-main :is(.panel, .id-ref-card, .id-kpi-cell, .id-student-row, .id-request-item, .id-review-row, .id-ref-legend-item, .id-ref-table-row, .id-notice, .id-notice-item, .chat-thread-item):hover {
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-page :is(.panel, .id-ref-card):hover {
+  border-color: rgba(148, 163, 184, 0.15);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-page :is(.panel, .id-ref-card):hover::after {
+  transform: translateX(-120%);
+  transition: none;
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-kpi-cell:hover {
+  box-shadow: 0 16px 40px -20px var(--shadow, rgba(109, 40, 217, 0.5));
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-kpi-cell:hover .id-kpi-ic {
+  transform: none;
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-people-grid .id-student-row:hover {
+  border-color: rgba(148, 163, 184, 0.15);
+  background: linear-gradient(145deg, rgba(15, 20, 34, 0.94), rgba(8, 11, 20, 0.98));
+}
+
+.dl-instructor .dl-main:is([data-active-section="requests"], [data-active-section="report"], [data-active-section="tasks"], [data-active-section="messages"]) .id-people-grid .id-student-row:hover {
+  border-color: #d3e2f5;
+  background: linear-gradient(145deg, #fff, #f3f8ff);
+  box-shadow: 0 4px 12px rgba(36, 74, 139, 0.06);
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-ref-legend-item:not(.active):hover {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c4d7ec;
+  box-shadow: none;
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-ref-table-row:hover {
+  background: transparent;
+}
+
+.dl-instructor .dl-main[data-active-section="overview"] .id-notice:hover {
+  background: transparent;
+}
+
+.dl-instructor .dl-main[data-active-section="messages"] .chat-thread-item:not(.active):hover {
+  background: transparent;
+}
+
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row:hover {
+  border-color: #d3e2f5;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.dl-instructor .dl-main[data-active-section="daily-updates"] .id-review-row:focus-visible {
+  border-color: #d3e2f5;
+  background: rgba(255, 255, 255, 0.88);
+  outline: 2px solid #3283d3;
+  outline-offset: 2px;
 }
