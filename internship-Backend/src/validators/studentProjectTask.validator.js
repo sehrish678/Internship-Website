@@ -17,9 +17,9 @@ const optionalEvidenceUrl = z.preprocess(
   z
     .string()
     .trim()
+    .max(1000)
     .url('Provide a valid http or https evidence URL')
     .refine((value) => /^https?:\/\//i.test(value), 'Evidence URL must start with http:// or https://')
-    .max(1000)
     .nullable()
 );
 
