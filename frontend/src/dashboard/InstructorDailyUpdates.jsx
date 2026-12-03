@@ -14,7 +14,7 @@ const statusCounts = (rows) => ({
   rejected: rows.filter((row) => row.status === "rejected").length,
 });
 
-export default function InstructorDailyUpdates({ notify, onReviewed }) {
+export default function InstructorDailyUpdates({ notify, onReviewed, focusUpdateId = null }) {
   const { user } = useAuth();
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
@@ -51,6 +51,11 @@ export default function InstructorDailyUpdates({ notify, onReviewed }) {
   }, [user?.id, filters]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!focusUpdateId || loading) return;
+    const match = allUpdates.find((item) => item.id === focusUpdateId);
+    if (match) setSelected(match);
+  }, [focusUpdateId, allUpdates, loading]);
   useEffect(() => {
     if (!selected) return undefined;
     const close = (event) => {

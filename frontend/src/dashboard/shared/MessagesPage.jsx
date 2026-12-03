@@ -14,7 +14,6 @@ const fmtTime = (iso) => {
   if (isThisYear) return d.toLocaleDateString([], { month: "short", day: "numeric" });
   return d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 };
-
 const dayLabel = (iso) => {
   const d = new Date(iso);
   const now = new Date();
@@ -133,13 +132,15 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
     let active = true;
     const refresh = async () => {
       if (refreshInFlightRef.current || conversationBusyRef.current) return;
-      refreshInFlightRef.current = true;
-      try {
-        await loadThreads();
-        if (!active || !activeId) return;
-        const { messages: latest } = await db.getMessages(user, activeId);
-        if (active && latest) setMessages(latest);
-      } catch (error) {
+  refreshInFlightRef.current = true;
+  const startedAt = conversationRequestRef.current;   // ← add
+  try {
+    await loadThreads();
+    if (!active || !activeId) return;
+    const { messages: latest } = await db.getMessages(user, activeId);
+    if (startedAt !== conversationRequestRef.current) return;   // ← add
+    if (active && latest) setMessages(latest);
+  } catch (error) {
         if (active) setError(error.message || "Could not refresh this conversation.");
       } finally {
         refreshInFlightRef.current = false;
@@ -156,6 +157,8 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
 
   const openThread = useCallback(async (otherId) => {
     setActiveId(otherId);
+    setMessages([]);            // ← add: drop the previous chat immediately
+  prevCountRef.current = 0;
     setMobileShowThread(true);
     setMsgLoading(true);
     setError("");
@@ -392,7 +395,7 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
                   No messages yet — start the conversation below.
                 </div>
               )}
-              {grouped.map((item, i) =>
+{!msgLoading && grouped.map((item, i) =>
                 item.type === "separator" ? (
                   <div key={`sep-${item.day}`} className="chat-day-separator">
                     <span>{item.label}</span>
