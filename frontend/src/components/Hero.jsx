@@ -5,12 +5,7 @@ import StatsBand from "./StatsBand";
 import "./Hero.css";
 import brainImg from "../assets/NeuroThrive___Brain_Energy___Focus_Support-removebg-preview.png";
 
-/*
-  Video link yahan daalein:
-  - YouTube embed:  "https://www.youtube.com/embed/VIDEO_ID"
-  - Local/MP4:      "/videos/ncai-overview.mp4"
-  Khali chhorein to button "Learn More" ban jayega.
-*/
+
 const VIDEO_SRC = "";
 
 const isEmbed = (src) => /youtube\.com|youtu\.be|vimeo\.com/.test(src);
@@ -72,45 +67,8 @@ function VideoModal({ src, onClose }) {
 
 export default function Hero() {
   const [videoOpen, setVideoOpen] = useState(false);
-  const visualRef = useRef(null);
-  const frame = useRef(0);
 
   const closeVideo = useCallback(() => setVideoOpen(false), []);
-
-  /* ---------- Brain parallax (desktop only, reduced-motion respect) ---------- */
-  useEffect(() => {
-    const el = visualRef.current;
-    if (!el) return undefined;
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (reduce || !fine) return undefined;
-
-    const onMove = (e) => {
-      cancelAnimationFrame(frame.current);
-      frame.current = requestAnimationFrame(() => {
-        const b = el.getBoundingClientRect();
-        const x = (e.clientX - (b.left + b.width / 2)) / b.width;
-        const y = (e.clientY - (b.top + b.height / 2)) / b.height;
-        el.style.setProperty("--px", Math.max(-1, Math.min(1, x * 2)).toFixed(3));
-        el.style.setProperty("--py", Math.max(-1, Math.min(1, y * 2)).toFixed(3));
-      });
-    };
-
-    const onLeave = () => {
-      el.style.setProperty("--px", "0");
-      el.style.setProperty("--py", "0");
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave);
-
-    return () => {
-      cancelAnimationFrame(frame.current);
-      window.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
-    };
-  }, []);
 
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
@@ -170,7 +128,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="hero-visual" ref={visualRef}>
+        <div className="hero-visual">
           <div className="hero-brain-stage">
             <div className="brain-ambient-glow" aria-hidden="true" />
             <div className="brain-radial-pulse" aria-hidden="true" />

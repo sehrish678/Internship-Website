@@ -7,26 +7,7 @@
   overflow: hidden;
   color: #F8FAFC;
   background: #060714;
-  padding-top: 20px;
-}
-/* ---------- Brain parallax ----------
-   `translate` property use ki hai taake aapki existing
-   float/transform animation se conflict na ho. */
-.hero-visual { --px: 0; --py: 0; }
-
-.hero-brain-img {
-  translate: calc(var(--px) * 14px) calc(var(--py) * 14px);
-  transition: translate 0.25s ease-out;
-}
-
-.brain-orbital-ring {
-  translate: calc(var(--px) * -8px) calc(var(--py) * -8px);
-  transition: translate 0.35s ease-out;
-}
-
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  .hero-brain-img,
-  .brain-orbital-ring { translate: none; transition: none; }
+  padding-top: 0;
 }
 
 /* ---------- Secondary button (ab <button> bhi ho sakta hai) ---------- */

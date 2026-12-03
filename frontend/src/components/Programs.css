@@ -210,7 +210,7 @@
 }
 
 .workshop-event-card {
-  flex: 0 0 clamp(190px, 31%, 230px);
+  flex: 0 0 calc((100% - 28px) / 3);
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -218,15 +218,15 @@
   padding: 24px 20px;
   border-radius: 20px;
   border: 1px solid rgba(var(--lab-rgb), 0.25);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  box-shadow: none;
+  transition: border-color .2s ease;
   min-height: 240px;
 }
 
 .workshop-event-card:hover {
-  transform: translateY(-4px);
+  transform: none;
   border-color: rgba(var(--lab-rgb), 0.5);
-  box-shadow: 0 14px 28px rgba(var(--lab-rgb), 0.18);
+  box-shadow: none;
 }
 
 .event-card-top {
