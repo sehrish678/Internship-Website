@@ -3604,6 +3604,44 @@
   color: #18345f;
 }
 
+/* Give the deadline dialog clear, accessible actions on its light surface. */
+.dl-instructor .id-deadline-form > div button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #1d5fb8;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2878d0, #1856ad);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 5px 12px rgba(29, 95, 184, .2);
+}
+.dl-instructor .id-deadline-form > div button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1e68be, #104995);
+}
+.dl-instructor .id-deadline-form > div button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+.dl-instructor .id-deadline-form > div button[type="button"] {
+  border-color: #c4d2e6;
+  background: #edf3fb;
+  color: #34506f;
+  box-shadow: none;
+}
+.dl-instructor .id-deadline-form > div button[type="button"]:hover {
+  background: #dfeafa;
+}
+.id-ref-roster-stats,.id-ref-task-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:24px; }
+.id-ref-roster-stats div,.id-ref-task-summary div { display:grid; gap:5px; padding:14px; border:1px solid #d5e4f8; border-radius:12px; background:rgba(255,255,255,.62); }
+.id-ref-roster-stats b,.id-ref-task-summary b { color:#16457e; font-size:24px; }
+.id-ref-roster-stats span,.id-ref-task-summary span { color:#5b7190; font-size:11px; }
+.id-ref-roster-note { margin:12px 2px 0; color:#7185a1; font-size:11px; }
+.id-ref-task-summary { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:18px; }
+.id-ref-impact-stats.id-ref-impact-real { grid-template-columns:1fr 1fr; margin-top:24px; }
+.id-ref-impact-real > div { padding:0 12px; }
+.id-ref-impact-real b { font-size:clamp(30px,3vw,42px); }
+.id-ref-impact-real span { font-size:11px; }
+
 /* Requests view uses the same light student access surfaces as the rest of the dashboard. */
 .dl-instructor .dl-main[data-active-section="requests"] .id-request-panel .id-section-head h2 {
   color: #18345f;
