@@ -82,5 +82,6 @@ function singleUpload({ subdir, field, allowed, maxMb }) {
 
 const uploadCv = singleUpload({ subdir: 'cvs', field: 'cv', allowed: CV_TYPES, maxMb: env.MAX_CV_MB });
 const uploadSubmissionFile = singleUpload({ subdir: 'submissions', field: 'file', allowed: SUBMISSION_TYPES, maxMb: env.MAX_UPLOAD_MB });
+const uploadEvidenceFile = singleUpload({ subdir: 'updates', field: 'evidence', allowed: SUBMISSION_TYPES, maxMb: env.MAX_UPLOAD_MB });
 
-module.exports = { uploadCv, uploadSubmissionFile };
+module.exports = { uploadCv, uploadSubmissionFile, uploadEvidenceFile };

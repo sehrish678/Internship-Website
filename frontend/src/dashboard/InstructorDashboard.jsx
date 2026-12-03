@@ -29,11 +29,11 @@ import { Avatar } from "./shared/index";
 import instructorRobot from "../assets/WhatsApp Image 2026-11-26 at 3.32.21 PM.png";
 import "./shared/SpinMaaserDashboard.css";
 import MessagesPage from "./shared/MessagesPage";
+import InstructorDailyUpdates from "./InstructorDailyUpdates";
 import useInView from "../hooks/useInView";
 import "./instructor-dashboard.css";
 
-const FILTERS = ["All", "Pending", "Enrolled", "Rejected", "Blocked"];
-const TASK_FILTERS = ["All", "Due soon", "Overdue", "Submitted"];
+const FILTERS = ["All", "Pending", "Enrolled", "Blocked"];
 const today = () => new Date().toISOString().slice(0, 10);
 const ago = (date) =>
   date
@@ -816,7 +816,7 @@ function InstructorOverview({ user, students, tasks, overdueCount, onNavigate, o
     </div>
 
     <div className="id-ref-middle-grid">
-      <article className="id-ref-card id-ref-performance"><header><h3>Student Performance</h3><button>This Semester <FiChevronDown /></button></header><div className="id-ref-legend"><span><i/>Your Class</span><span><i/>Previous Semester</span></div><div className="id-ref-chart"><div className="id-ref-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 340 150" preserveAspectRatio="none" aria-label="Student performance trend"><defs><linearGradient id="id-ref-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#248df0" stopOpacity=".42"/><stop offset="1" stopColor="#248df0" stopOpacity=".03"/></linearGradient></defs>{[10,45,80,115].map(y=><line key={y} x1="0" x2="340" y1={y} y2={y} />)}<path d={`${chartPoints} L322 125 L10 125 Z`} fill="url(#id-ref-fill)"/><path d={chartPoints} className="id-ref-line"/>{[[10,105],[42,91],[71,81],[103,96],[137,77],[170,64],[201,73],[231,57],[259,65],[293,47],[322,52]].map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r="3"/>)}</svg><div className="id-ref-months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div></div></article>
+      <article className="id-ref-card id-ref-performance"><header><h3>Student Performance</h3><button>This Semester <FiChevronDown /></button></header><div className="id-ref-legend"><span><i/>Your Class</span><span><i/>Previous Semester</span></div><div className="id-ref-chart"><div className="id-ref-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><svg viewBox="0 0 340 150" preserveAspectRatio="xMidYMid meet" aria-label="Student performance trend"><defs><linearGradient id="id-ref-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#248df0" stopOpacity=".42"/><stop offset="1" stopColor="#248df0" stopOpacity=".03"/></linearGradient></defs>{[10,45,80,115].map(y=><line key={y} x1="0" x2="340" y1={y} y2={y} />)}<path d={`${chartPoints} L322 125 L10 125 Z`} fill="url(#id-ref-fill)"/><path d={chartPoints} className="id-ref-line"/>{[[10,105],[42,91],[71,81],[103,96],[137,77],[170,64],[201,73],[231,57],[259,65],[293,47],[322,52]].map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r="3"/>)}</svg><div className="id-ref-months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div></div></article>
       <article className="id-ref-card id-ref-courses"><header><h3>Your Courses</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header>{[domain, "Student assignments", "Course participation"].map((name,index)=><div className="id-ref-course" key={name}><i className={`course-${index}`}>{index === 0 ? <FiBookOpen /> : index === 1 ? <FiFileText /> : <FiActivity />}</i><span><b>{name}</b><small>{index===0?`${activeStudents} Students`:index===1?`${tasks.length} Assignments`:`${people.length} Active learners`}</small></span><div><i style={{width:`${index===0?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):index===1?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):Math.min(people.length*20,100)}%`}}/></div><strong>{index===0?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):index===1?(tasks.length?Math.round(submittedTasks.length/tasks.length*100):0):Math.min(people.length*20,100)}%</strong></div>)}</article>
       <article className="id-ref-impact"><header><span><FiTrendingUp /></span><h3>Teaching Impact</h3></header><div className="id-ref-impact-stats"><div><b>4.8<small>/5</small></b><span>Average Rating</span><strong className="id-ref-stars" aria-label="5 star average"><FiStar/><FiStar/><FiStar/><FiStar/><FiStar/></strong></div><div><b>{activeStudents ? "92" : "0"}<small>%</small></b><span>Course Engagement</span><strong className="id-ref-growth"><FiTrendingUp/> 12%</strong></div></div></article>
     </div>
@@ -824,7 +824,7 @@ function InstructorOverview({ user, students, tasks, overdueCount, onNavigate, o
     <div className="id-ref-bottom-grid">
       <article className="id-ref-card id-ref-deadlines"><header><h3>Upcoming Deadlines</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header>{upcoming.length?upcoming.map((task,index)=><div className="id-ref-deadline" key={task.id}><i className={`deadline-dot d${index}`}/><span><b>{task.title || "Domain task"}</b><small>{students.find((student)=>student.id===task.studentId)?.name || task.studentName || domain}</small></span><em className={task.deadline && task.deadline < today()?"late":""}>{task.deadline ? (task.deadline < today()?"Overdue":`Due ${ago(task.deadline)}`) : "Due soon"}</em><FiArrowUpRight/></div>):<p className="id-ref-empty"><FiCalendar /><b>No upcoming deadlines</b><span>New assignments will appear here.</span></p>}</article>
       <article className="id-ref-card id-ref-activity"><header><h3>Recent Activity</h3></header>{recentTasks.length?recentTasks.map((task,index)=><div className="id-ref-activity-row" key={task.id}><i className={`activity-dot a${index}`}/><time>{task.status === "submitted"?"Just now":task.deadline?ago(task.deadline):"Recently"}</time><span><b>{task.studentName || students.find((student)=>student.id===task.studentId)?.name || "Student"}</b> {task.status === "submitted"?"submitted":"has an update on"} {task.title || "an assignment"}</span></div>):<p className="id-ref-empty"><FiActivity /><b>No recent activity</b><span>Student updates will appear here.</span></p>}</article>
-      <article className="id-ref-card id-ref-analytics"><header><h3>Course Analytics</h3><button>Last 30 Days <FiChevronDown /></button></header><div className="id-ref-analytics-body"><svg viewBox="0 0 310 100" preserveAspectRatio="none" aria-label="Course analytics trend"><path d="M0 72 C35 68 40 35 77 50 S120 84 154 54 S205 31 232 54 S275 23 310 35"/><path d="M0 80 C32 52 44 70 78 68 S118 32 152 47 S198 74 233 65 S275 50 310 62"/></svg><div><span><i />Assignments<br/><b>Up 14%</b></span><span><i />Attendance<br/><b>Up 8%</b></span><span><i />Performance<br/><b>Up 10%</b></span></div></div></article>
+      <article className="id-ref-card id-ref-analytics"><header><h3>Course Analytics</h3><button>Last 30 Days <FiChevronDown /></button></header><div className="id-ref-analytics-body"><svg viewBox="0 0 310 100" preserveAspectRatio="xMidYMid meet" aria-label="Course analytics trend"><path d="M0 72 C35 68 40 35 77 50 S120 84 154 54 S205 31 232 54 S275 23 310 35"/><path d="M0 80 C32 52 44 70 78 68 S118 32 152 47 S198 74 233 65 S275 50 310 62"/></svg><div><span><i />Assignments<br/><b>Up 14%</b></span><span><i />Attendance<br/><b>Up 8%</b></span><span><i />Performance<br/><b>Up 10%</b></span></div></div></article>
     </div>
   </section>;
 }
@@ -835,9 +835,19 @@ export default function InstructorDashboard() {
   const [students, setStudents] = useState([]);
   const [report, setReport] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [studentTasks, setStudentTasks] = useState([]);
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [leaveLoadError, setLeaveLoadError] = useState("");
+  const [leaveLoading, setLeaveLoading] = useState(false);
+  const [leaveFilter, setLeaveFilter] = useState("All");
+  const [leaveSearch, setLeaveSearch] = useState("");
+  const [leaveBusyId, setLeaveBusyId] = useState(null);
+  const [deadlineEdit, setDeadlineEdit] = useState(null);
+  const [deadlineBusy, setDeadlineBusy] = useState(false);
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
-  const [taskFilter, setTaskFilter] = useState("All");
+  const [selectedRequestId, setSelectedRequestId] = useState(null);
+  const [studentTaskFilter, setStudentTaskFilter] = useState("All");
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(true);
@@ -852,18 +862,41 @@ export default function InstructorDashboard() {
     setLoading(true);
     try {
       await db.runChecks(user);
-      const [list, rows, taskList] = await Promise.all([
+      const [list, rows, taskList, projectTasks, leaveList] = await Promise.all([
         db.listStudents(user, { status: "all", limit: 100 }),
         db.getInstructorReport(user),
         db.listDomainTasks(user),
+        db.listInstructorProjectTasks(user),
+        db.listInstructorLeaveRequests(user).catch((error) => {
+          setLeaveLoadError(error?.message || "Unable to load student leave requests.");
+          return null;
+        }),
       ]);
       setStudents(list);
-      setReport(rows);
+      const visibleLearnerIds = new Set(list.filter((student) => student.status === "enrolled").map((student) => student.id));
+      setReport(rows.filter((student) => visibleLearnerIds.has(student.id)));
       setTasks(taskList);
+      setStudentTasks(projectTasks);
+      if (leaveList !== null) {
+        setLeaveRequests(leaveList);
+        setLeaveLoadError("");
+      }
     } catch (e) {
       setToast(e.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const refreshLeaveRequests = async () => {
+    setLeaveLoading(true);
+    setLeaveLoadError("");
+    try {
+      setLeaveRequests(await db.listInstructorLeaveRequests(user));
+    } catch (error) {
+      setLeaveLoadError(error?.message || "Unable to load student leave requests.");
+    } finally {
+      setLeaveLoading(false);
     }
   };
 
@@ -891,6 +924,7 @@ export default function InstructorDashboard() {
       ),
     [students, filter, query]
   );
+  const selectedRequest = filtered.find((student) => student.id === selectedRequestId) || filtered[0] || null;
 
   const filteredReport = useMemo(
     () =>
@@ -912,28 +946,55 @@ export default function InstructorDashboard() {
     () => tasks.filter((task) => activeStudentIds.has(task.studentId)),
     [tasks, activeStudentIds]
   );
+  const overdueStudentTasks = studentTasks.filter((task) => task.status !== "submitted" && task.deadline < today());
+  const filteredStudentTasks = studentTasks.filter((task) => {
+    if (studentTaskFilter === "Overdue") return task.status !== "submitted" && task.deadline < today();
+    if (studentTaskFilter === "In Progress") return String(task.status).toLowerCase() === "in progress";
+    if (studentTaskFilter === "Submitted") return String(task.status).toLowerCase() === "submitted";
+    return true;
+  });
 
-  const visibleTasks = useMemo(
-    () =>
-      activeTasks.filter(
-        (t) =>
-          taskFilter === "All" ||
-          (taskFilter === "Submitted" && t.status === "submitted") ||
-          (taskFilter === "Overdue" &&
-            t.status !== "submitted" &&
-            t.deadline < today()) ||
-          (taskFilter === "Due soon" &&
-            t.status !== "submitted" &&
-            t.deadline >= today() &&
-            t.deadline <
-              new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10))
-      ),
-    [activeTasks, taskFilter]
+  const leaveCounts = useMemo(
+    () => ({
+      All: leaveRequests.length,
+      Pending: leaveRequests.filter((r) => r.status === "pending").length,
+      Approved: leaveRequests.filter((r) => r.status === "approved").length,
+      Rejected: leaveRequests.filter((r) => r.status === "rejected").length,
+    }),
+    [leaveRequests]
   );
+
+  const filteredLeaveRequests = useMemo(() => {
+    const q = leaveSearch.trim().toLowerCase();
+    return leaveRequests.filter((item) => {
+      if (leaveFilter !== "All" && item.status !== leaveFilter.toLowerCase()) return false;
+      if (q && !`${item.studentName} ${item.studentEmail} ${item.reason} ${item.domain}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [leaveRequests, leaveFilter, leaveSearch]);
 
   const toastMsg = (message) => {
     setToast(message);
     setTimeout(() => setToast(""), 3200);
+  };
+
+  const decideLeave = async (item, decision) => {
+    setLeaveBusyId(item.id);
+    try {
+      const updated = await db.decideLeaveRequest(item.id, decision, user);
+      setLeaveRequests((all) =>
+        all.map((row) => (row.id === updated.id ? { ...row, ...updated } : row))
+      );
+      toastMsg(
+        `Leave request for ${item.studentName || "student"} ${updated.status}.`
+      );
+    } catch (error) {
+      toastMsg(error.message);
+    } finally {
+      setLeaveBusyId(null);
+    }
   };
 
   const changeStatus = async (student, status) => {
@@ -958,6 +1019,25 @@ export default function InstructorDashboard() {
       return;
     }
     navigate(`/instructor/students/${encodeURIComponent(student.id)}`);
+  };
+
+  const saveDeadline = async (event) => {
+    event.preventDefault();
+    if (!deadlineEdit) return;
+    const task = studentTasks.find((item) => item.id === deadlineEdit.id);
+    if (task && (String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100)) {
+      setDeadlineEdit(null);
+      toastMsg("Completed tasks cannot have their deadline edited.");
+      return;
+    }
+    setDeadlineBusy(true);
+    try {
+      const saved = await db.updateInstructorTaskDeadline(deadlineEdit.id, deadlineEdit.deadline, user);
+      setStudentTasks((all) => all.map((task) => task.id === saved.id ? { ...task, ...saved } : task));
+      setDeadlineEdit(null);
+      toastMsg("Task deadline updated. The student has been notified.");
+    } catch (error) { toastMsg(error.message); }
+    finally { setDeadlineBusy(false); }
   };
 
   const exportCsv = () => {
@@ -999,7 +1079,7 @@ export default function InstructorDashboard() {
   };
 
   const navigateSection = (sectionId) => {
-    const linkIds = ["overview", "requests", "report", "tasks", "messages"];
+    const linkIds = ["overview", "requests", "leaves", "report", "tasks", "daily-updates", "messages"];
     const idx = linkIds.indexOf(sectionId);
     if (idx !== -1) {
       const navButtons = document.querySelectorAll(".dl-side nav button");
@@ -1016,8 +1096,10 @@ export default function InstructorDashboard() {
   const links = [
     { id: "overview", label: "Overview", icon: FiHome },
     { id: "requests", label: "Requests", icon: FiUsers },
+    { id: "leaves", label: "Leave requests", icon: FiCalendar, badge: leaveCounts.Pending || undefined },
     { id: "report", label: "Student report", icon: FiBarChart2 },
     { id: "tasks", label: "Student tasks", icon: FiFileText },
+    { id: "daily-updates", label: "Daily updates", icon: FiClock, badge: studentTasks.reduce((count, task) => count + (task.pendingUpdatesCount || 0), 0) || undefined },
     { id: "messages", label: "Messages", icon: FiMessageSquare },
   ];
 
@@ -1026,6 +1108,9 @@ export default function InstructorDashboard() {
       links={links}
       title="Instructor workspace"
       subtitle="Review learners and follow progress in your domain."
+      onSectionChange={(sectionId) => {
+        if (sectionId === "leaves") refreshLeaveRequests();
+      }}
       onNotificationOpen={(notification) => setMessageTarget(notification.chatFromId)}
     >
       <main className="id-page" id="overview">
@@ -1055,7 +1140,7 @@ export default function InstructorDashboard() {
             <div className="id-section-head">
               <div>
                 <span className="id-kicker">[ STUDENT ACCESS ]</span>
-                <h2>Requests and roster</h2>
+                <h2>Requests</h2>
               </div>
               <label className="id-search">
                 <FiSearch />
@@ -1079,7 +1164,7 @@ export default function InstructorDashboard() {
                 </button>
               ))}
             </div>
-            {loading ? (
+            {loading || leaveLoading ? (
               <div className="id-skeleton">
                 <i />
                 <i />
@@ -1092,64 +1177,145 @@ export default function InstructorDashboard() {
                 <span>Try another status or search.</span>
               </div>
             ) : (
-              <div className="id-request-list id-people-grid">
-                {filtered.map((student) => (
-                  <article className="id-student-row" key={student.id}>
-                    <button
-                      className="id-student-main"
-                      onClick={() => openStudent(student)}
-                    >
-<Avatar name={student.name} size="md" />
-                      <span>
-                        <b>{student.name}</b>
-                        <small>
-                          {student.email} · Requested {ago(student.requestedAt)}
-                        </small>
-                      </span>
-                    </button>
-                    <span className={`id-badge ${student.status}`}>
-                      {student.status}
-                    </span>
-                    <div className="id-actions">
-                      {student.status === "pending" ? (
-                        <>
-                          <button
-                            className="enrol"
-                            onClick={() => changeStatus(student, "enrolled")}
-                          >
-                            Enrol
-                          </button>
-                          <button
-                            className="reject"
-                            onClick={() => changeStatus(student, "rejected")}
-                          >
-                            Reject
-                          </button>
-                          <button
-                            className="block"
-                            onClick={() => setConfirm({ student, status: "blocked" })}
-                          >
-                            Block
-                          </button>
-                        </>
-                      ) : student.status === "blocked" ? (
-                        <button
-                          className="enrol"
-                          onClick={() => changeStatus(student, "unblocked")}
-                        >
-                          Unblock
-                        </button>
-                      ) : (
-                        <button
-                          className="quiet"
-                          onClick={() => setConfirm({ student, status: "blocked" })}
-                        >
-                          Block
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
+              <div className="id-request-split">
+                <div className="id-request-list" role="listbox" aria-label="Student requests">
+                  {filtered.map((student) => <button type="button" role="option" aria-selected={selectedRequest?.id === student.id} className={`id-request-item ${selectedRequest?.id === student.id ? "active" : ""}`} key={student.id} onClick={() => setSelectedRequestId(student.id)}><Avatar name={student.name} size="md" /><span className="id-request-item-copy"><b>{student.name}</b><small>{student.email || "No email provided"}</small><small>Requested {ago(student.requestedAt)}</small></span><span className={`id-badge ${student.status}`}>{student.status}</span></button>)}
+                </div>
+                {selectedRequest ? selectedRequest.status === "blocked" ? <article className="id-request-detail"><div className="id-request-applicant"><Avatar name={selectedRequest.name} size="lg"/><div><span className="id-kicker">[ PROFILE UNAVAILABLE ]</span><h3>{selectedRequest.name}</h3><p>This student is blocked. Their profile and task history are unavailable until access is restored.</p></div><span className="id-badge blocked">Blocked</span></div><div className="id-request-detail-actions"><button className="enrol" onClick={() => changeStatus(selectedRequest, "unblocked")}>Unblock student</button></div></article> : <article className="id-request-detail"><div className="id-request-applicant"><Avatar name={selectedRequest.name} size="lg" /><div><span className="id-kicker">APPLICANT DETAILS</span><h3>{selectedRequest.name}</h3><p>{selectedRequest.email || "No email provided"}</p></div><span className={`id-badge ${selectedRequest.status}`}>{selectedRequest.status}</span></div><div className="id-request-fields"><div><small>Email</small><b>{selectedRequest.email || "Not provided"}</b></div><div><small>Application submitted</small><b>{ago(selectedRequest.requestedAt)}</b></div><div><small>Application status</small><b className="id-request-capitalize">{selectedRequest.status}</b></div><div><small>Student ID</small><b>{selectedRequest.id}</b></div></div><div className="id-request-detail-actions">{selectedRequest.status === "pending" ? <><button className="enrol" onClick={() => changeStatus(selectedRequest, "enrolled")}>Enrol student</button><button className="reject" onClick={() => changeStatus(selectedRequest, "rejected")}>Reject</button><button className="block" onClick={() => setConfirm({ student: selectedRequest, status: "blocked" })}>Block</button></> : <button className="quiet" onClick={() => setConfirm({ student: selectedRequest, status: "blocked" })}>Block student</button>}</div></article> : <div className="id-request-detail id-empty"><FiUsers/><b>Select a request</b><span>Choose a student from the list to view their details.</span></div>}
+              </div>
+            )}
+          </section>
+
+          {/* Leave Requests */}
+          <section className="panel id-panel id-leave-panel" id="leaves">
+            <div className="id-section-head">
+              <div>
+                <span className="id-kicker">[ TIME AWAY ]</span>
+                <h2>Leave requests</h2>
+                <p className="id-muted">Review and approve or reject leave requests submitted by your assigned students.</p>
+              </div>
+              <label className="id-search">
+                <FiSearch />
+                <input
+                  aria-label="Search leave requests"
+                  placeholder="Search student or reason"
+                  value={leaveSearch}
+                  onChange={(e) => setLeaveSearch(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="id-filters" role="group" aria-label="Filter leave request statuses">
+              {["All", "Pending", "Approved", "Rejected"].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className={leaveFilter === status ? "active" : ""}
+                  onClick={() => setLeaveFilter(status)}
+                >
+                  {status}
+                  <b>{leaveCounts[status] ?? 0}</b>
+                </button>
+              ))}
+            </div>
+
+            {loading ? (
+              <div className="id-skeleton"><i /><i /><i /></div>
+            ) : leaveLoadError ? (
+              <div className="id-empty id-leave-load-error" role="alert">
+                <FiCalendar />
+                <b>Leave requests could not be loaded</b>
+                <span>{leaveLoadError}</span>
+                <button type="button" onClick={refresh}>Try again</button>
+              </div>
+            ) : filteredLeaveRequests.length === 0 ? (
+              <div className="id-empty">
+                <FiCalendar />
+                <b>No leave requests found</b>
+                <span>
+                  {leaveRequests.length
+                    ? "Try selecting a different status filter or search query."
+                    : "Leave requests submitted by your enrolled students will appear here."}
+                </span>
+              </div>
+            ) : (
+              <div className="id-table-scroll">
+                <table className="id-table id-leave-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Dates</th>
+                      <th>Duration</th>
+                      <th>Reason</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredLeaveRequests.map((item) => {
+                      const isPending = item.status === "pending";
+                      const isBusy = leaveBusyId === item.id;
+                      return (
+                        <tr key={item.id}>
+                          <td>
+                            <div className="id-leave-student">
+                              <Avatar name={item.studentName || "Student"} size="sm" />
+                              <div>
+                                <b>{item.studentName || "Student"}</b>
+                                <small>{item.studentEmail || item.domain || "Assigned learner"}</small>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="id-leave-dates">
+                              <b>{ago(item.from)} — {ago(item.to)}</b>
+                              <small>Requested {ago(item.createdAt)}</small>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="id-leave-days">
+                              {item.days || 1} day{(item.days || 1) === 1 ? "" : "s"}
+                            </span>
+                          </td>
+                          <td>
+                            <p className="id-leave-reason">{item.reason}</p>
+                          </td>
+                          <td>
+                            <span className={`id-badge ${item.status}`}>
+                              {item.status}
+                            </span>
+                          </td>
+                          <td>
+                            {isPending ? (
+                              <div className="id-leave-actions">
+                                <button
+                                  type="button"
+                                  className="id-leave-btn approve"
+                                  disabled={isBusy}
+                                  onClick={() => decideLeave(item, "approve")}
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  className="id-leave-btn reject"
+                                  disabled={isBusy}
+                                  onClick={() => decideLeave(item, "reject")}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="id-leave-reviewed">
+                                {item.reviewedAt ? `Reviewed ${ago(item.reviewedAt)}` : "Decided"}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>
@@ -1221,10 +1387,21 @@ export default function InstructorDashboard() {
 
           {/* Student Tasks */}
           <section className="panel id-panel" id="tasks">
+            <div className="id-section-head"><div><span className="id-kicker">[ STUDENT CREATED TASKS ]</span><h2>Student task report</h2><p className="id-muted">Filter by task status and extend deadlines when needed.</p></div></div>
+            <div className="id-filters" role="group" aria-label="Filter student-created tasks">
+              {["All", "Overdue", "In Progress", "Submitted"].map((status) => {
+                const count = status === "All" ? studentTasks.length : status === "Overdue" ? overdueStudentTasks.length : studentTasks.filter((task) => String(task.status).toLowerCase() === status.toLowerCase()).length;
+                return <button key={status} type="button" className={studentTaskFilter === status ? "active" : ""} onClick={() => setStudentTaskFilter(status)} aria-pressed={studentTaskFilter === status}>{status}<b>{count}</b></button>;
+              })}
+            </div>
+            {loading ? <div className="id-skeleton"><i/><i/><i/></div> : filteredStudentTasks.length === 0 ? <div className="id-empty"><FiFileText/><b>No student tasks in this filter</b><span>{studentTasks.length ? "Choose another status to see student tasks." : "Student-created tasks will appear here."}</span></div> : <div className="id-table-scroll"><table className="id-table"><thead><tr><th>Student</th><th>Task</th><th>Deadline</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>{filteredStudentTasks.map((task) => { const completed = String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100; return <tr key={task.id}><td>{task.studentName || "Student"}</td><td>{task.title}</td><td>{task.deadline}</td><td><span className={`id-badge ${String(task.status).toLowerCase().replaceAll(" ", "-")}`}>{task.status}</span></td><td>{task.progress ?? 0}%</td><td>{completed ? <span className="id-completed-deadline-lock">Completed</span> : <button type="button" className="id-deadline-action" onClick={() => setDeadlineEdit({ id: task.id, deadline: String(task.deadline).slice(0, 10), title: task.title })}>Edit/Extend deadline</button>}</td></tr>; })}</tbody></table></div>}
+            {deadlineEdit && <div className="id-deadline-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeadlineEdit(null); }}><form className="id-deadline-form" role="dialog" aria-modal="true" aria-labelledby="id-deadline-title" onSubmit={saveDeadline}><h3 id="id-deadline-title">Edit task deadline</h3><b>{deadlineEdit.title}</b><label>New deadline<input type="date" required min={today()} value={deadlineEdit.deadline} onChange={(event) => setDeadlineEdit((old) => ({ ...old, deadline: event.target.value }))}/></label><div><button type="submit" disabled={deadlineBusy}>{deadlineBusy ? "Saving…" : "Save deadline"}</button><button type="button" onClick={() => setDeadlineEdit(null)}>Cancel</button></div></form></div>}
+
+            {false && (<>
             <div className="id-section-head">
               <div>
-                <span className="id-kicker">[ DOMAIN TASKS ]</span>
-                <h2>Student tasks</h2>
+                <span className="id-kicker">[ INSTRUCTOR ASSIGNED TASKS ]</span>
+                <h2>Assigned tasks</h2>
               </div>
             </div>
             <div className="id-filters" role="group" aria-label="Filter tasks">
@@ -1285,6 +1462,7 @@ export default function InstructorDashboard() {
                 </table>
               </div>
             )}
+            </>)}
           </section>
 
           <section className="panel id-panel id-messages-panel" id="messages">
@@ -1297,6 +1475,7 @@ export default function InstructorDashboard() {
             </div>
             <MessagesPage user={user} preOpenUserId={messageTarget} />
           </section>
+          <InstructorDailyUpdates notify={toastMsg} onReviewed={refresh} />
         </div>
 
         {/* CONFIRM MODAL & DETAILS DRAWER */}

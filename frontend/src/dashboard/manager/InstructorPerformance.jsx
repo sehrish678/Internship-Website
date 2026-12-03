@@ -15,6 +15,7 @@ export default function InstructorPerformance() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -60,7 +61,7 @@ export default function InstructorPerformance() {
                 <p>{profile.domainName ?? profile.domain ?? "No domain assigned"}</p>
                 <span className={`md-status ${accountStatus}`}>{accountStatus}</span>
               </div>
-              <div className="md-profile-contact"><FiUsers /><span>{profile.assignedStudents ?? data.students.length} assigned students</span></div>
+              <div className="md-profile-contact"><span>{profile.email || "Email unavailable"}</span><FiUsers /><span>{profile.assignedStudents ?? data.students.length} assigned students</span></div>
             </section>
 
             <div className="md-performance-grid">
@@ -107,7 +108,7 @@ export default function InstructorPerformance() {
 
             <section className="panel md-panel md-flat-card md-wide" id="students">
               <span className="md-kicker">[ ASSIGNED ROSTER ]</span>
-              <h2><FiUsers /> Students</h2>
+              <h2><FiUsers /> Students ({data.students.length})</h2>
               {data.students.length === 0 ? (
                 <p className="md-muted">No students are assigned to this instructor yet.</p>
               ) : (
@@ -116,7 +117,7 @@ export default function InstructorPerformance() {
                     <thead><tr><th>Student</th><th>Email</th><th>Status</th></tr></thead>
                     <tbody>
                       {data.students.map((student) => (
-                        <tr key={student.id} className="md-profile-student-row" onClick={() => navigate(`/manager/students/${encodeURIComponent(student.id)}`)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") navigate(`/manager/students/${encodeURIComponent(student.id)}`); }}>
+                        <tr key={student.id} className="md-profile-student-row" onClick={() => setSelectedStudent(student)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedStudent(student); }}>
                           <td><span className="md-profile-student-name"><Avatar name={student.name || "Student"} size="sm" />{student.name}</span></td>
                           <td>{student.email}</td>
                           <td><span className={`md-status ${student.status}`}>{student.status}</span></td>
@@ -126,6 +127,7 @@ export default function InstructorPerformance() {
                   </table>
                 </div>
               )}
+              {selectedStudent && (selectedStudent.status === "blocked" ? <article className="md-student-progress-card"><span className="md-kicker">[ PROFILE UNAVAILABLE ]</span><h3>{selectedStudent.name}</h3><p>Student profile and task progress are unavailable while this account is blocked. Unblock the student from the instructor Requests tab to restore access.</p></article> : <article className="md-student-progress-card"><div className="md-student-progress-head"><div><span className="md-kicker">[ STUDENT PROGRESS ]</span><h3>{selectedStudent.name}</h3><p>{selectedStudent.tasksCompleted ?? 0} of {selectedStudent.tasksTotal ?? 0} tasks completed</p></div><button type="button" className="md-back-link" onClick={() => navigate(`/manager/students/${encodeURIComponent(selectedStudent.id)}`)}>Open full student profile</button></div><div className="md-progress-track"><i style={{ width: `${selectedStudent.tasksTotal ? Math.round((selectedStudent.tasksCompleted || 0) / selectedStudent.tasksTotal * 100) : 0}%` }}/></div><b>{selectedStudent.tasksTotal ? Math.round((selectedStudent.tasksCompleted || 0) / selectedStudent.tasksTotal * 100) : 0}% overall task completion</b><div className="md-progress-breakdown"><span>Completed <b>{selectedStudent.tasksCompleted ?? 0}</b></span><span>In progress <b>{selectedStudent.tasksInProgress ?? 0}</b></span><span>Submitted <b>{selectedStudent.tasksCompleted ?? 0}</b></span><span>Overdue <b>{selectedStudent.tasksOverdue ?? 0}</b></span></div></article>)}
             </section>
           </>
         )}

@@ -7,7 +7,7 @@
 .contact-section {
   position: relative;
   overflow: hidden;
-  padding: 140px 0 160px;
+  padding: 92px 0 96px;
   background: #060814;
   color: #F8FAFC;
   margin-top: -2px;
@@ -104,8 +104,8 @@
 /* Section Head */
 .contact-section .section-head {
   text-align: center;
-  max-width: 680px;
-  margin: 0 auto 52px;
+  max-width: 720px;
+  margin: 0 auto 32px;
 }
 
 .contact-section .eyebrow {
@@ -151,7 +151,7 @@
 .c-card {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  max-width: 1140px;
+  max-width: 1260px;
   margin: 0 auto;
   background: rgba(13, 16, 36, 0.95);
   backdrop-filter: blur(24px);
@@ -176,8 +176,8 @@
 .c-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 40px 38px;
+  gap: 14px;
+  padding: 28px 30px;
   background: rgba(14, 18, 42, 0.94);
 }
 

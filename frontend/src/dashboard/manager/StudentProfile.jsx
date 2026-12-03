@@ -22,6 +22,11 @@ export default function StudentProfile() {
   }, [id, user]);
 
   const tasks = student?.tasks ?? [];
+  const joinedAt = student?.registeredAt || student?.createdAt || student?.appliedAt || student?.applied_at;
+  const joinedDays = joinedAt ? Math.max(0, Math.floor((Date.now() - new Date(joinedAt).getTime()) / 86400000)) : null;
+  const taskTotal = Number(student?.tasksTotal ?? student?.tasks_total ?? tasks.length);
+  const taskCompleted = Number(student?.tasksCompleted ?? student?.tasks_completed ?? 0);
+  const taskProgress = Number(student?.overallProgress ?? student?.overall_progress ?? (taskTotal ? Math.round(taskCompleted / taskTotal * 100) : 0));
   const submitted = useMemo(
     () => tasks.filter((task) => ["submitted", "complete", "completed"].includes(String(task.status).toLowerCase())).length,
     [tasks]
@@ -48,8 +53,8 @@ export default function StudentProfile() {
           </section>
 
           <div className="md-profile-stat-grid">
-            <article className="md-profile-stat"><FiBookOpen /><span>Assigned tasks</span><b>{student.tasksTotal ?? tasks.length}</b></article>
-            <article className="md-profile-stat"><FiCheckCircle /><span>Tasks submitted</span><b>{student.tasksSubmitted ?? submitted}</b></article>
+            <article className="md-profile-stat"><FiBookOpen /><span>Projects worked on</span><b>{taskTotal}</b></article>
+            <article className="md-profile-stat"><FiCheckCircle /><span>Projects completed</span><b>{student.tasksCompleted ?? student.tasks_completed ?? submitted}</b></article>
             <article className="md-profile-stat"><FiClock /><span>Missed deadlines</span><b>{student.missedDeadlines ?? "—"}</b></article>
           </div>
 
@@ -61,12 +66,16 @@ export default function StudentProfile() {
                 <div><dt><FiUser /> Instructor</dt><dd>{student.instructorName || "Not assigned"}</dd></div>
                 <div><dt>Education</dt><dd>{student.education || "Not provided"}</dd></div>
                 <div><dt>Contact</dt><dd>{student.contactNumber || student.phone || "Not provided"}</dd></div>
-                <div><dt>Joined</dt><dd>{student.createdAt || student.requestedAt ? new Date(student.createdAt || student.requestedAt).toLocaleDateString() : "Date unavailable"}</dd></div>
+                <div><dt>Joined</dt><dd>{joinedAt ? `${new Date(joinedAt).toLocaleDateString()}${joinedDays !== null ? ` · ${joinedDays} days ago` : ""}` : "Date unavailable"}</dd></div>
+                <div><dt>Overall progress</dt><dd>{taskProgress}%</dd></div>
               </dl>
             </section>
 
             <section className="panel md-panel md-flat-card md-profile-section">
               <span className="md-kicker">[ LEARNING ]</span>
+              <h2>Overall progress</h2>
+              <div className="md-progress-track"><i style={{ width: `${Math.max(0, Math.min(100, taskProgress))}%` }}/></div>
+              <div className="md-progress-breakdown"><span>Completed <b>{taskCompleted}</b></span><span>In progress <b>{student.tasksInProgress ?? student.tasks_in_progress ?? 0}</b></span><span>Submitted <b>{student.tasksSubmitted ?? submitted}</b></span><span>Overdue <b>{student.tasksOverdue ?? student.tasks_overdue ?? student.missedDeadlines ?? 0}</b></span></div>
               <h2>Recent tasks</h2>
               {tasks.length === 0 ? (
                 <p className="md-profile-muted">No task activity has been recorded for this student yet.</p>

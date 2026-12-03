@@ -232,41 +232,62 @@ async function reviewSubmission(instructorId, submissionId, { marks, maxMarks, c
 }
 
 // ---------------------------------------------------------------- missing work
-// Missing = a selected student, a task of their instructor/domain whose deadline has passed
-// (and which was set after the student joined), and no submission at all.
-function missingWorkBase(scope) {
+// Missing = a selected student, either an instructor task or a student project task whose deadline
+// has passed without a submission.
+function missingWorkParts(scope) {
   const params = [];
-  const cond = [];
-  const add = (sql, value) => {
+  const taskCond = [];
+  const projectCond = [];
+  const add = (sqlTask, sqlProj, value) => {
     params.push(value);
-    cond.push(sql.replace('?', `$${params.length}`));
+    const idx = `$${params.length}`;
+    taskCond.push(sqlTask.replace('?', idx));
+    projectCond.push(sqlProj.replace('?', idx));
   };
-  if (scope.instructorId) add('sa.instructor_id = ?', scope.instructorId);
-  if (scope.studentId) add('sa.student_id = ?', scope.studentId);
-  if (scope.domainId) add('sa.domain_id = ?', scope.domainId);
-  const sql = `FROM student_applications sa
-    JOIN tasks t ON t.instructor_id = sa.instructor_id AND t.domain_id = sa.domain_id
-    JOIN users u ON u.id = sa.student_id
-    JOIN domains d ON d.id = t.domain_id
-    WHERE sa.status = 'selected' AND t.deadline < now() AND t.deadline > sa.decided_at
-      AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s.task_id = t.id AND s.student_id = sa.student_id)
-      ${cond.length ? `AND ${cond.join(' AND ')}` : ''}`;
-  return { sql, params };
+  if (scope.instructorId) add('sa.instructor_id = ?', 'sa.instructor_id = ?', scope.instructorId);
+  if (scope.studentId) add('sa.student_id = ?', 'sa.student_id = ?', scope.studentId);
+  if (scope.domainId) add('sa.domain_id = ?', 'spt.domain_id = ?', scope.domainId);
+
+  const unionSql = `(
+    SELECT t.id AS task_id, t.title AS task_title, t.deadline::timestamptz AS deadline,
+           u.id AS student_id, u.full_name AS student_name,
+           d.id AS domain_id, d.name AS domain_name
+      FROM student_applications sa
+      JOIN tasks t ON t.instructor_id = sa.instructor_id AND t.domain_id = sa.domain_id
+      JOIN users u ON u.id = sa.student_id
+      JOIN domains d ON d.id = t.domain_id
+     WHERE sa.status = 'selected' AND sa.access_status = 'active' AND t.deadline < now() AND t.deadline > sa.decided_at
+       AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s.task_id = t.id AND s.student_id = sa.student_id)
+       ${taskCond.length ? `AND ${taskCond.join(' AND ')}` : ''}
+    UNION ALL
+    SELECT spt.id AS task_id, spt.title AS task_title, spt.deadline::timestamptz AS deadline,
+           u.id AS student_id, u.full_name AS student_name,
+           d.id AS domain_id, d.name AS domain_name
+      FROM student_project_tasks spt
+      JOIN student_applications sa ON sa.student_id = spt.student_id
+      JOIN users u ON u.id = spt.student_id
+      JOIN domains d ON d.id = spt.domain_id
+     WHERE sa.status = 'selected' AND sa.access_status = 'active' AND spt.submitted_at IS NULL AND spt.deadline < CURRENT_DATE
+       ${projectCond.length ? `AND ${projectCond.join(' AND ')}` : ''}
+  ) mw`;
+  return { unionSql, params };
 }
 
 async function countMissingWork(scope) {
-  const { sql, params } = missingWorkBase(scope);
-  const { rows } = await query(`SELECT COUNT(*) AS n ${sql}`, params);
+  const { unionSql, params } = missingWorkParts(scope);
+  const { rows } = await query(`SELECT COUNT(*) AS n FROM ${unionSql}`, params);
   return rows[0].n;
 }
 
 async function listMissingWork(scope, { page, limit }) {
-  const { sql, params } = missingWorkBase(scope);
+  const { unionSql, params } = missingWorkParts(scope);
   params.push(limit, offsetOf({ page, limit }));
   const { rows } = await query(
-    `SELECT t.id AS task_id, t.title AS task_title, t.deadline, u.id AS student_id, u.full_name AS student_name,
-            d.id AS domain_id, d.name AS domain_name, COUNT(*) OVER() AS total
-     ${sql} ORDER BY t.deadline DESC, u.full_name LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    `SELECT task_id, task_title, deadline, student_id, student_name, domain_id, domain_name,
+            COUNT(*) OVER() AS total
+       FROM ${unionSql}
+      ORDER BY deadline DESC, student_name
+      LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params
   );
   return toPage(rows, { page, limit }, (r) => ({ ...r, indicator: INDICATORS.missing }));

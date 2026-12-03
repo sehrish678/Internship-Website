@@ -53,6 +53,14 @@ module.exports = {
     search,
     ...paginationFields,
   }),
+  instructorLeaveRequests: z.object({
+    status: z.enum(['pending', 'approved', 'rejected', 'all']).default('all'),
+    search,
+    ...paginationFields,
+  }),
+  leaveDecision: z.object({
+    decision: z.enum(['approve', 'reject']),
+  }),
   studentDecision: z.object({ decision: z.enum(['select', 'reject']), reason }),
   studentBlock: z.object({ blocked: z.boolean({ required_error: 'blocked (true/false) is required', invalid_type_error: 'blocked must be true or false' }), reason }),
   leaveRequest: z

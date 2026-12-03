@@ -133,13 +133,13 @@ button.btn-hero-secondary {
 .hero-layout {
   position: relative;
   z-index: 2;
-  width: min(calc(100% - 80px), 1360px);
+  width: min(calc(100% - 36px), 1380px);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 48px;
+  gap: 36px;
   align-items: center;
-  padding: 60px 0 200px;
+  padding: 40px 0 120px;
 }
 
 /* ----- Left column: Copy ----- */

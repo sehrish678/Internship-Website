@@ -1,7 +1,7 @@
 .director {
   position: relative;
   overflow: hidden;
-  padding: 112px 0;
+  padding: 64px 0;
   color: #f5f8fc;
   background:
     radial-gradient(circle at 88% 85%, rgba(59, 130, 246, .22), transparent 38%),

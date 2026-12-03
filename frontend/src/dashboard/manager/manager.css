@@ -79,8 +79,9 @@
   --emerald: #34d399;
   --crimson: #ff4d6d;
   --coral: #f97316;
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   color: #e2e8f0;
   font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
@@ -1255,7 +1256,11 @@
 .dl-manager .dl-notifications > b { color: #142b59; }
 .dl-manager .dl-notice-item { color: #263f66; }
 .dl-manager .dl-notice-item small { color: #647994; }
-.dl-manager .md-page { max-width: none; padding: 18px clamp(16px, 2.4vw, 34px) 30px; color: #142b59; background: transparent !important; }
+.dl-manager .dl-main {
+  padding: 0 !important;
+}
+
+.dl-manager .md-page { max-width: none; padding: 12px clamp(12px, 1.5vw, 22px) 18px; color: #142b59; background: transparent !important; box-sizing: border-box; }
 .dl-manager .md-page .panel, .dl-manager .md-page .md-stat {
   color: #142b59;
   background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(235,244,255,.9));
@@ -1273,13 +1278,15 @@
 /* Reference-style manager greeting, network glow, and working search controls. */
 .dl-manager .dl-top {
   position: sticky;
+  top: 0;
+  z-index: 40;
   isolation: isolate;
   display: flex;
   align-items: center;
-  min-height: 96px;
+  min-height: 76px;
   box-sizing: border-box;
-  margin-bottom: 20px;
-  padding: 18px clamp(22px, 3vw, 42px);
+  margin-bottom: 0;
+  padding: 12px clamp(16px, 2vw, 26px);
   border: 0;
   border-bottom: 1px solid rgba(73, 165, 242, .48);
   border-radius: 0 !important;
@@ -1358,33 +1365,31 @@
 @media(max-width:900px){.dl-manager .dl-top{gap:12px;padding-inline:18px}.dl-manager .dl-title{min-width:0}.dl-manager .dl-manager-search{width:clamp(170px,25vw,240px)}.dl-manager .dl-manager-profile b{display:none}}
 @media(max-width:650px){.dl-manager .dl-top{min-height:unset;align-items:flex-start;flex-wrap:wrap;padding:14px 16px}.dl-manager .dl-top-actions{width:100%;margin-left:0;justify-content:flex-end}.dl-manager .dl-manager-search{flex:1;width:auto}.dl-manager .dl-network-art{inset:0 0 0 24%;opacity:.3}.dl-manager .dl-title p{max-width:300px}.dl-manager .dl-manager-greeting{font-size:21px}}
 
-/* Keep the manager overview within the app viewport like the instructor dashboard. */
+/* Keep the manager header sticky while allowing the overview content to scroll. */
 .dl-manager .dl-main:has(.mo-dashboard) {
-  display:flex;
-  flex-direction:column;
-  min-height:0;
-  overflow:hidden;
-  padding:0;
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  padding: 0;
 }
 .dl-manager .dl-main:has(.mo-dashboard) .dl-top {
-  flex:0 0 auto;
-  min-height:92px;
-  margin:0;
-  padding-block:12px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 76px;
+  margin: 0;
+  padding-block: 10px;
 }
 .dl-manager .dl-main:has(.mo-dashboard) .md-page {
-  display:flex;
-  flex:1 1 0;
-  flex-direction:column;
-  width:100%;
-  max-width:none;
-  min-height:0;
-  overflow:hidden;
-  padding:12px clamp(14px,2vw,28px) 14px;
-  box-sizing:border-box;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 12px clamp(12px, 1.5vw, 22px) 18px;
+  box-sizing: border-box;
 }
-.dl-manager .dl-main:has(.mo-dashboard) .md-page > div[aria-live] { flex:0 0 auto; }
-@media(max-width:1050px) {
-  .dl-manager .dl-main:has(.mo-dashboard) { overflow-y:auto; }
-  .dl-manager .dl-main:has(.mo-dashboard) .md-page { overflow:visible; }
-}
+.dl-manager .dl-main:has(.mo-dashboard) .md-page > div[aria-live] { flex: 0 0 auto; }

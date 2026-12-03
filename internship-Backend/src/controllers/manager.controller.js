@@ -3,6 +3,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const { sendPrivateFile } = require('../utils/files');
 const service = require('../services/manager.service');
+const studentProjectTaskService = require('../services/studentProjectTask.service');
 
 exports.dashboard = asyncHandler(async (req, res) => sendSuccess(res, await service.getDashboard()));
 exports.domains = asyncHandler(async (req, res) => sendSuccess(res, { domains: await service.listDomains() }));
@@ -29,3 +30,12 @@ exports.listInstructorStudents = asyncHandler(async (req, res) =>
 exports.listStudents = asyncHandler(async (req, res) => sendSuccess(res, await service.listStudents(req.query)));
 exports.getStudent = asyncHandler(async (req, res) =>
   sendSuccess(res, { student: await service.getStudent(req.params.id) }));
+exports.getVerifiedProgress = asyncHandler(async (req, res) =>
+  sendSuccess(res, await service.getVerifiedProgressOverview(req.query)));
+exports.getDailyUpdateEvidence = asyncHandler(async (req, res) => {
+  const file = await studentProjectTaskService.getUpdateEvidenceFile(req.user, req.params.updateId);
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  res.setHeader('Content-Type', file.mimeType);
+  res.setHeader('Content-Disposition', `inline; filename="${file.filename.replace(/"/g, '')}"`);
+  res.sendFile(file.filePath);
+});

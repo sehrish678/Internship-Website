@@ -31,18 +31,22 @@ export function ManagerProvider({ children }) {
   const refresh = useCallback(async () => {
     try {
       await db.runChecks(user);
-      const dashboard = await db.getManagerDashboard(user);
-      const first = await db.getMonthlyStatus(user);
-      const months = [...first.months].sort(); // oldest first
-      const [instructors, notifications, missed, students, monthly] = await Promise.all([
+      const [dashboard, first, instructors, notifications, missed, students] = await Promise.all([
+        db.getManagerDashboard(user),
+        db.getMonthlyStatus(user),
         db.listInstructors(user),
         db.listNotifications(user),
         db.getMissedDeadlineFeed(user, "All"),
         db.listStudents(user),
-        Promise.all(months.map((m) => db.getMonthlyStatus(user, m))),
       ]);
+      const months = [...first.months].sort(); // oldest first
       const byMonth = {};
-      months.forEach((m, i) => { byMonth[m] = monthly[i].domains; });
+      if (months.length === 1 && first.selected === months[0]) {
+        byMonth[months[0]] = first.domains;
+      } else {
+        const monthly = await Promise.all(months.map((m) => db.getMonthlyStatus(user, m)));
+        months.forEach((m, i) => { byMonth[m] = monthly[i].domains; });
+      }
       setData({ dashboard, instructors, notifications, missed, students, months, byMonth });
     } catch (e) {
       setMessage(e.message || "Could not load the data");
@@ -50,7 +54,7 @@ export function ManagerProvider({ children }) {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user.id]);
+  }, [user?.id]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

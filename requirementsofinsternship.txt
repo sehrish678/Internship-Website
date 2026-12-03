@@ -1,0 +1,5 @@
+pehle to ye krna hia k admin k dashbaord mai instructor as a list show krwaney jab hum unpr click kren ge to 
+instructor ki profile open hogi details k liye separate page hoga or usi k neechy usky studets dikjhen ge k isky kitny students hain or agarr hum students pr slidk kren ge to uspr uski progress 
+show ho jaye k kitna kaam kiya or uki agar profile details delkhni hon to alag se page ho usky liye bhi students ka ye bhi show hona chahiye k wo kab se join kr chuka hai or usne kitny projects pr kaam krliya hua hai and all that 
+or instructor waley dashbaord pr humein 2 trah k notifications show hon k green or re color agar red pr click krey to usme humein sirf deadline waley show honge or agar green pr krey ga to usme humein wo tasks show hon ge jo in progrress hain or submitted hain 
+agar instrutor chahey to dedadlinekhud extend kr skta hai tassk creat student krey ga pr uski deadline instructor khud edit kry ga student nhi kr skta 
