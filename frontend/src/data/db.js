@@ -127,6 +127,8 @@ export const DOMAINS = [
   "AI Agents",
   "Artificial Intelligence",
   "Cyber Security",
+  "Digital Marketing",
+  "Graphics",
 ];
 
 export async function login(email, password) {
@@ -284,7 +286,7 @@ export async function listDemoAccounts() {
 // MOCK dashboard data. Stored locally until a real dashboard API is available.
 const MOCK_KEY = "synapse.dashboard.mock.v1";
 const wait = () => new Promise((resolve) => setTimeout(resolve, 120));
-const domains = ["Web Development", "Game Development", "AI Agents", "Artificial Intelligence", "Cyber Security"];
+const domains = ["Web Development", "Game Development", "AI Agents", "Artificial Intelligence", "Cyber Security", "Digital Marketing", "Graphics"];
 const MOCK_STUDENTS = Array.from({ length: 16 }, (_, index) => ({
   id: `mock-student-${String(index + 1).padStart(2, "0")}`,
   name: `Learner ${String(index + 1).padStart(2, "0")}`,
@@ -294,7 +296,7 @@ const MOCK_STUDENTS = Array.from({ length: 16 }, (_, index) => ({
   status: ["pending", "enrolled", "rejected", "blocked"][index % 4],
   requestedAt: new Date(Date.now() - (index + 1) * 86400000 * 3).toISOString(),
 }));
-const MOCK_INSTRUCTOR_NAMES = ["Ayesha Khan", "Hamza Ali", "Sara Ahmed", "Mariam Noor", "Usman Tariq"];
+const MOCK_INSTRUCTOR_NAMES = ["Ayesha Khan", "Hamza Ali", "Sara Ahmed", "Mariam Noor", "Usman Tariq", "Bilal Ahmed", "Noor Fatima"];
 const MOCK_INSTRUCTORS = domains.map((domain, index) => ({
   id: `mock-instructor-${index + 1}`,
   name: MOCK_INSTRUCTOR_NAMES[index],

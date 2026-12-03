@@ -3,5 +3,7 @@ INSERT INTO domains (name) VALUES
   ('Artificial Intelligence'),
   ('Cyber Security'),
   ('Game Development'),
-  ('AI Agents')
+  ('AI Agents'),
+  ('Digital Marketing'),
+  ('Graphics')
 ON CONFLICT (name) DO NOTHING;
