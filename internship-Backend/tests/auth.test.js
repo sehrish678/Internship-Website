@@ -10,11 +10,11 @@ beforeAll(async () => {
 afterAll(() => h.pool.end());
 
 describe('registration', () => {
-  test('GET /api/domains lists the five seeded domains publicly', async () => {
+  test('GET /api/domains lists the seven seeded domains publicly', async () => {
     const res = await request(app).get('/api/domains');
     expect(res.status).toBe(200);
     expect(res.body.data.domains.map((d) => d.name).sort()).toEqual(
-      ['AI Agents', 'Artificial Intelligence', 'Cyber Security', 'Game Development', 'Web Development']);
+      ['AI Agents', 'Artificial Intelligence', 'Cyber Security', 'Digital Marketing', 'Game Development', 'Graphics', 'Web Development']);
   });
 
   test('student registers, password is hashed, application starts pending', async () => {
