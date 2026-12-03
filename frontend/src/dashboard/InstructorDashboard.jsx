@@ -18,7 +18,6 @@ import {
   FiMessageSquare,
   FiBookOpen,
   FiActivity,
-  FiChevronDown,
   FiCalendar,
 } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
