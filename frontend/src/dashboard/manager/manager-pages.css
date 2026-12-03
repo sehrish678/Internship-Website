@@ -1504,3 +1504,184 @@
     max-height: none;
   }
 }
+
+.md-instructor-profile-page .md-back-link {
+  color: #2867b8;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.md-instructor-profile-page .md-back-link:hover {
+  color: #174b8d;
+  transform: translateX(-2px);
+}
+
+.md-instructor-profile-page .md-profile-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 194px;
+  border-color: #b6d2f3 !important;
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(47, 175, 255, 0.2), transparent 42%),
+    radial-gradient(ellipse at 0% 100%, rgba(139, 92, 246, 0.12), transparent 46%),
+    linear-gradient(140deg, #ffffff, #edf5ff 68%, #f5f0ff) !important;
+  box-shadow: 0 16px 36px rgba(37, 83, 145, 0.12) !important;
+}
+
+.md-instructor-profile-page .md-profile-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #28b6ec, #4a7be8 56%, #9a5be3);
+  content: "";
+}
+
+.md-instructor-profile-page .md-profile-avatar {
+  border-color: #438ce0;
+  box-shadow: 0 0 0 5px rgba(67, 140, 224, 0.12), 0 12px 24px rgba(37, 83, 145, 0.18);
+}
+
+.md-instructor-profile-page .md-profile-identity .md-kicker {
+  color: #397bbd;
+}
+
+.md-instructor-profile-page .md-profile-identity h2 {
+  color: #173966;
+}
+
+.md-instructor-profile-page .md-profile-identity p {
+  color: #52739b;
+}
+
+.md-instructor-profile-page .md-profile-contact {
+  flex-wrap: wrap;
+  color: #31577f;
+}
+
+.md-instructor-profile-page .md-profile-contact span {
+  padding: 8px 11px;
+  border: 1px solid #d5e5f8;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #31577f;
+}
+
+.md-instructor-profile-page .md-profile-contact svg {
+  color: #258ad3;
+}
+
+.md-instructor-profile-page .md-performance-grid > section {
+  position: relative;
+  overflow: hidden;
+  border-color: #c2d8f3 !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(47, 175, 255, 0.12), transparent 44%),
+    linear-gradient(145deg, #ffffff, #f1f7ff) !important;
+  box-shadow: 0 14px 32px rgba(29, 79, 137, 0.1) !important;
+}
+
+.md-instructor-profile-page .md-performance-grid > section:nth-child(1) {
+  border-top: 3px solid #2fafff !important;
+}
+
+.md-instructor-profile-page .md-performance-grid > section:nth-child(2) {
+  border-top: 3px solid #8b5cf6 !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(139, 92, 246, 0.13), transparent 44%),
+    linear-gradient(145deg, #ffffff, #f5f2ff) !important;
+}
+
+.md-instructor-profile-page .md-performance-grid > section h2,
+.md-instructor-profile-page #students > h2 {
+  color: #173966;
+}
+
+.md-instructor-profile-page .md-table-scroll {
+  border-color: #d3e2f5;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 83, 145, 0.06);
+}
+
+.md-instructor-profile-page .md-performance-grid .md-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.md-instructor-profile-page .md-table th {
+  width: 38%;
+  border-bottom-color: #d7e5f6;
+  background: linear-gradient(110deg, #eaf4ff, #f1efff);
+  color: #4c6c93;
+}
+
+.md-instructor-profile-page .md-table td {
+  border-top-color: #e4edf8;
+  background: rgba(255, 255, 255, 0.86);
+  color: #29496e;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.md-instructor-profile-page .md-table tbody tr:nth-child(even) td {
+  background: #f5f9ff;
+}
+
+.md-instructor-profile-page .md-table tbody tr:hover td {
+  background: #eaf4ff;
+}
+
+.md-instructor-profile-page .md-performance-grid > section:nth-child(2) p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #dce8f8;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #f6faff, #edf5ff);
+  color: #496585;
+}
+
+.md-instructor-profile-page .md-performance-grid > section:nth-child(2) p.md-muted {
+  color: #627895;
+}
+
+.md-instructor-profile-page .md-status.approved {
+  border-color: #b8e4d1;
+  background: #e3f7ee;
+  color: #13744f;
+}
+
+.md-instructor-profile-page .md-performance-grid > section:nth-child(2) > .md-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 1px solid #bed8f5;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #eaf5ff, #f0edff);
+  color: #245caa;
+  text-decoration: none;
+}
+
+.md-instructor-profile-page #students {
+  border-color: #bcd4f2;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(47, 175, 255, 0.14), transparent 44%),
+    linear-gradient(145deg, #ffffff, #f2f7ff);
+}
+
+@media (max-width: 760px) {
+  .md-instructor-profile-page .md-profile-contact {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .md-instructor-profile-page .md-profile-contact span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}

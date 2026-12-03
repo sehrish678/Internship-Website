@@ -876,3 +876,125 @@
     transition: none;
   }
 }
+
+.dl-manager .md-profile-page .md-profile-stat {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(96, 165, 250, 0.3) !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(22, 143, 245, 0.22), transparent 58%),
+    linear-gradient(145deg, #0b1d39, #061326 78%) !important;
+  box-shadow: 0 12px 26px rgba(7, 28, 60, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+}
+
+.dl-manager .md-profile-page .md-profile-stat:nth-child(2) {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(40, 228, 173, 0.2), transparent 58%),
+    linear-gradient(145deg, #0b1d39, #061326 78%) !important;
+}
+
+.dl-manager .md-profile-page .md-profile-stat:nth-child(3) {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(139, 92, 246, 0.22), transparent 58%),
+    linear-gradient(145deg, #0b1d39, #061326 78%) !important;
+}
+
+.dl-manager .md-profile-page .md-profile-stat span {
+  color: #b7cde6 !important;
+}
+
+.dl-manager .md-profile-page .md-profile-stat b {
+  color: #ffffff !important;
+}
+
+.dl-manager .md-profile-page .md-profile-stat svg {
+  color: #42b9ff;
+}
+
+.dl-manager .md-profile-page .md-profile-stat:nth-child(2) svg {
+  color: #28e4ad;
+}
+
+.dl-manager .md-profile-page .md-profile-stat:nth-child(3) svg {
+  color: #b292ff;
+}
+
+.dl-manager .md-profile-page .md-profile-hero {
+  border-color: #b9d5f7 !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(74, 177, 255, 0.2), transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgba(139, 92, 246, 0.12), transparent 48%),
+    linear-gradient(140deg, #ffffff, #edf5ff 66%, #f5f0ff) !important;
+}
+
+.dl-manager .md-profile-page .md-profile-section {
+  border-color: #bed4f2 !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(74, 177, 255, 0.12), transparent 43%),
+    linear-gradient(145deg, #ffffff, #f3f8ff 72%, #f7f3ff) !important;
+}
+
+.dl-manager .md-profile-page .md-profile-details > div {
+  border-color: #dce8f8;
+  transition: background 0.18s ease, padding 0.18s ease;
+}
+
+.dl-manager .md-profile-page .md-profile-details > div:hover {
+  padding-right: 8px;
+  padding-left: 8px;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #edf7ff, #f3efff);
+}
+
+.dl-manager .md-profile-page .md-progress-track {
+  height: 10px;
+  background: #dbe8f8;
+  box-shadow: inset 0 1px 3px rgba(22, 54, 100, 0.12);
+}
+
+.dl-manager .md-profile-page .md-progress-track i {
+  background: linear-gradient(90deg, #28e4ad, #2fafff 58%, #7548d5);
+  box-shadow: 0 0 12px rgba(47, 175, 255, 0.32);
+}
+
+.dl-manager .md-profile-page .md-progress-breakdown span {
+  border-color: #dce8f8;
+  background: linear-gradient(145deg, #f6faff, #edf5ff);
+  color: #607693;
+}
+
+.dl-manager .md-profile-page .md-progress-breakdown span:nth-child(2) {
+  border-color: #cceee4;
+  background: linear-gradient(145deg, #f4fffb, #e8faf4);
+}
+
+.dl-manager .md-profile-page .md-progress-breakdown span:nth-child(3) {
+  border-color: #d8d0f7;
+  background: linear-gradient(145deg, #fbf9ff, #f0edff);
+}
+
+.dl-manager .md-profile-page .md-progress-breakdown span:nth-child(4) {
+  border-color: #f0d7c8;
+  background: linear-gradient(145deg, #fffaf6, #fff0e8);
+}
+
+.dl-manager .md-profile-page .md-progress-breakdown b {
+  color: #1d3d68;
+}
+
+.dl-manager .md-profile-page .md-profile-task {
+  border-color: #d6e5f7;
+  background: linear-gradient(120deg, #f8fbff, #edf5ff) !important;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dl-manager .md-profile-page .md-profile-task:nth-child(even) {
+  background: linear-gradient(120deg, #fbfaff, #f1efff) !important;
+}
+
+.dl-manager .md-profile-page .md-profile-task:hover {
+  transform: translateY(-1px);
+  border-color: #9dc4f2;
+  box-shadow: 0 8px 18px rgba(37, 99, 198, 0.1);
+}

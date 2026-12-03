@@ -4531,3 +4531,14 @@
 .dl-instructor .dl-main .id-ref-card::after {
   display: none !important;
 }
+
+/* Keep the overview scroll container compatible with the sticky request sidebar. */
+@media (min-width: 761px) {
+  .dl-instructor .dl-main[data-active-section="overview"] { overflow-y: auto; overflow-x: hidden; }
+  .dl-instructor .dl-main[data-active-section="overview"] .id-page,
+  .dl-instructor .dl-main[data-active-section="overview"] .id-page .id-overview-view { flex: 0 0 auto; height: auto; overflow: visible; }
+  .dl-instructor .id-reference-dashboard,
+  .dl-instructor .id-reference-top-grid,
+  .dl-instructor .id-ref-middle-grid,
+  .dl-instructor .id-ref-bottom-grid { height: auto; }
+}

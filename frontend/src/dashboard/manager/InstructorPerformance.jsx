@@ -43,8 +43,8 @@ export default function InstructorPerformance() {
       title="Instructor profile"
       subtitle="Review instructor details and their assigned students."
     >
-      <main className="md-page" id="overview">
-        <Link className="md-back-link" to="/manager/applications">
+      <main className="md-page md-instructor-profile-page" id="overview">
+        <Link className="md-back-link" to="/manager/instructors">
           <FiArrowLeft /> Back to instructors
         </Link>
         {error ? (
@@ -72,10 +72,10 @@ export default function InstructorPerformance() {
                   <table className="md-table">
                     <tbody>
                       <tr><th>Name</th><td>{profile.fullName ?? profile.name}</td></tr>
-                      <tr><th>Email</th><td>{profile.email || "â€”"}</td></tr>
-                      <tr><th>Fatherâ€™s name</th><td>{profile.fatherName || "â€”"}</td></tr>
-                      <tr><th>Contact number</th><td>{profile.contactNumber || "â€”"}</td></tr>
-                      <tr><th>Qualifications</th><td>{profile.qualifications || "â€”"}</td></tr>
+                      <tr><th>Email</th><td>{profile.email || "Not provided"}</td></tr>
+                      <tr><th>Father's name</th><td>{profile.fatherName || "Not provided"}</td></tr>
+                      <tr><th>Contact number</th><td>{profile.contactNumber || "Not provided"}</td></tr>
+                      <tr><th>Qualifications</th><td>{profile.qualifications || "Not provided"}</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -118,7 +118,7 @@ export default function InstructorPerformance() {
                     <tbody>
                       {data.students.map((student) => (
                         <tr key={student.id} className="md-profile-student-row" onClick={() => setSelectedStudent(student)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedStudent(student); }}>
-                          <td><span className="md-profile-student-name"><Avatar name={student.name || "Student"} size="sm" />{student.name}</span></td>
+                          <td><span className="md-profile-student-name"><Avatar name={student.name || "Student"} size="sm" />{student.status === "blocked" ? student.name : <Link to={`/manager/students/${encodeURIComponent(student.id)}`} onClick={(event) => event.stopPropagation()}>{student.name}</Link>}</span></td>
                           <td>{student.email}</td>
                           <td><span className={`md-status ${student.status}`}>{student.status}</span></td>
                         </tr>

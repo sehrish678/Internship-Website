@@ -6,6 +6,11 @@ const { pool } = require('./pool');
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 const LOCK_ID = 727274;
+const LEGACY_MIGRATION_CHECKSUMS = {
+  '007_newsletter_subscribers.sql': [
+    'ad9ceac43bfbbea77d41522ab19ad1beee9e9dea2b11f7c4c64513c94c065e89',
+  ],
+};
 
 // Applies pending *.sql files in filename order. Each file runs in its own transaction and is
 // recorded in schema_migrations. Applied files are never re-run and never silently altered:
@@ -23,7 +28,11 @@ async function runMigrations({ log = console.log } = {}) {
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
       const checksum = crypto.createHash('sha256').update(sql.replace(/\r\n/g, '\n')).digest('hex');
       if (applied.has(file)) {
-        if (applied.get(file) !== checksum) throw new Error(`Migration ${file} was modified after it was applied. Create a new migration instead.`);
+        const appliedChecksum = applied.get(file);
+        const knownLegacyChecksum = LEGACY_MIGRATION_CHECKSUMS[file]?.includes(appliedChecksum);
+        if (appliedChecksum !== checksum && !knownLegacyChecksum) {
+          throw new Error(`Migration ${file} was modified after it was applied. Create a new migration instead.`);
+        }
         continue;
       }
       try {

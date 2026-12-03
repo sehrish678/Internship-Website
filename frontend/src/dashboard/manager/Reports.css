@@ -28,3 +28,66 @@
 .mr-verified-update a { display:inline-flex; align-items:center; gap:5px; margin:7px 12px 0 0; color:#8ac8ff; }
 .mr-verified-feedback { color:#f5d58b; }
 @media(max-width:650px){.mr-verified-progress .mr-card-head{align-items:stretch}.mr-verified-task>header{flex-direction:column}.mr-verified-counts{display:grid;grid-template-columns:1fr 1fr}}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-task {
+  border-color: rgba(96, 165, 250, 0.3);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(47, 175, 255, 0.18), transparent 46%),
+    linear-gradient(145deg, #0b1d39, #061326 78%);
+  box-shadow: 0 12px 26px rgba(7, 28, 60, 0.18);
+  color: #f8fafc;
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-task > header span,
+.dl-manager .md-page .mr-verified-progress .mr-verified-task > header small {
+  color: #b7cde6;
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-task h4 {
+  color: #f8fafc;
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-percent {
+  color: #57c7ff;
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-percent small {
+  color: #a9bfdc;
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-progress-track {
+  height: 8px;
+  margin: 12px 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(148, 183, 220, 0.16);
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #28e4ad, #2fafff 58%, #7548d5);
+  box-shadow: 0 0 12px rgba(47, 175, 255, 0.32);
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-counts span {
+  border-color: rgba(125, 165, 211, 0.24);
+  background: rgba(19, 42, 75, 0.72);
+  color: #c4d5e9;
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-counts span:nth-child(2) {
+  border-color: rgba(245, 199, 106, 0.26);
+  background: rgba(76, 57, 25, 0.32);
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-counts span:nth-child(3) {
+  border-color: rgba(192, 132, 252, 0.26);
+  background: rgba(55, 37, 83, 0.34);
+}
+
+.dl-manager .md-page .mr-verified-progress .mr-verified-counts span:nth-child(4) {
+  border-color: rgba(248, 113, 113, 0.24);
+  background: rgba(73, 35, 44, 0.34);
+}

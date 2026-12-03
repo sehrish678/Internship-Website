@@ -64,6 +64,7 @@ export default function StudentProfile() {
               <h2>Student information</h2>
               <dl className="md-profile-details">
                 <div><dt><FiUser /> Instructor</dt><dd>{student.instructorName || "Not assigned"}</dd></div>
+                <div><dt>Father’s name</dt><dd>{student.fatherName || "Not provided"}</dd></div>
                 <div><dt>Education</dt><dd>{student.education || "Not provided"}</dd></div>
                 <div><dt>Contact</dt><dd>{student.contactNumber || student.phone || "Not provided"}</dd></div>
                 <div><dt>Joined</dt><dd>{joinedAt ? `${new Date(joinedAt).toLocaleDateString()}${joinedDays !== null ? ` · ${joinedDays} days ago` : ""}` : "Date unavailable"}</dd></div>
