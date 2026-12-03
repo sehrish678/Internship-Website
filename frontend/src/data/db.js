@@ -151,11 +151,6 @@ export async function login(email, password) {
       return { ok: false, error: "The server did not return a user account." };
     }
 
-    const mockData=readMock(); const dashboardAccount = mockData.students.find((student) => student.id === user.id || student.email.toLowerCase() === user.email?.toLowerCase());
-    if (user.role === "student" && dashboardAccount?.status === "blocked") return { ok: false, status: "blocked", user: { ...user, status: "blocked" } };
-    const dashboardInstructor=mockData.instructors.find((instructor)=>instructor.id===user.id||instructor.email.toLowerCase()===user.email?.toLowerCase());
-    if(user.role==="instructor"&&dashboardInstructor?.status==="blocked")return {ok:false,status:"blocked",user:{...user,accountStatus:"blocked"}};
-
     if (user.accountStatus === "deactivated") {
       return { ok: false, status: "deactivated", user };
     }
@@ -258,8 +253,6 @@ export async function getUser() {
     const result = await request("/auth/me");
     const user = normalizeUser(result.user);
     if (!user) return null;
-    const mockData=readMock();const dashboardAccount = mockData.students.find((student) => student.id === user.id || student.email.toLowerCase() === user.email?.toLowerCase());const dashboardInstructor=mockData.instructors.find((instructor)=>instructor.id===user.id||instructor.email.toLowerCase()===user.email?.toLowerCase());
-    if ((user.role === "student" && dashboardAccount?.status === "blocked") || (user.role === "instructor" && dashboardInstructor?.status === "blocked")) return null;
     return user;
   } catch {
     return null;
@@ -1012,7 +1005,21 @@ export async function getInstructorProfile(instructorId, actor) {
     };
   }
   const result = await request(`/manager/instructors/${encodeURIComponent(instructorId)}`);
-  return result.instructor ?? result;
+  const instructor = result.instructor ?? result;
+  return {
+    ...instructor,
+    id: instructor.id ?? instructor.instructorId ?? instructor.instructor_id,
+    fullName: instructor.fullName ?? instructor.full_name ?? "",
+    accountStatus: instructor.accountStatus ?? instructor.account_status ?? "",
+    applicationId: instructor.applicationId ?? instructor.application_id,
+    applicationStatus: instructor.applicationStatus ?? instructor.application_status,
+    domainName: instructor.domainName ?? instructor.domain_name ?? "",
+    fatherName: instructor.fatherName ?? instructor.father_name ?? "",
+    contactNumber: instructor.contactNumber ?? instructor.contact_number ?? "",
+    assignedStudents: Number(instructor.assignedStudents ?? instructor.assigned_students ?? 0),
+    registeredAt: instructor.registeredAt ?? instructor.registered_at,
+    cvDownloadPath: instructor.cvDownloadPath ?? instructor.cv_download_path,
+  };
 }
 
 export function getInstructorCvUrl(applicationId) {
@@ -1045,6 +1052,10 @@ export async function getManagerStudentDetails(id, actor) {
     id: student.id ?? student.studentId ?? student.student_id,
     name: student.name ?? student.fullName ?? student.full_name ?? "",
     domain: student.domain ?? student.domainName ?? student.domain_name ?? "",
+    fatherName: student.fatherName ?? student.father_name ?? "",
+    contactNumber: student.contactNumber ?? student.contact_number ?? "",
+    education: student.education ?? "",
+    registeredAt: student.registeredAt ?? student.registered_at,
     status:
       student.status === "selected"
         ? student.accessStatus === "blocked" || student.access_status === "blocked" ? "blocked" : "enrolled"
@@ -1221,10 +1232,6 @@ export async function getStudentDetails(id, actor) {
   const result = await request(`/instructor/students/${encodeURIComponent(id)}`);
   const student = result.student ?? result;
   const savedLeaves = Array.isArray(student.leaves) ? student.leaves.map(normalizeLeave) : [];
-  const savedLeaveIds = new Set(savedLeaves.map((leave) => leave.id));
-  const legacyLeaves = readMock().leaves
-    .filter((leave) => leave.studentId === id && !savedLeaveIds.has(leave.id))
-    .map(normalizeLeave);
   return {
     ...student,
     id: student.id ?? student.studentId ?? student.student_id,
@@ -1239,7 +1246,7 @@ export async function getStudentDetails(id, actor) {
         : student.status,
     tasks: Array.isArray(student.tasks) ? student.tasks : [],
     updates: Array.isArray(student.updates) ? student.updates : [],
-    leaves: [...savedLeaves, ...legacyLeaves],
+    leaves: savedLeaves,
   };
 }
 
@@ -1656,15 +1663,16 @@ export async function getInstructorStudents(instructorId, actor) {
   return {
     students: items.map((student) => ({
       ...student,
-      id: student.studentId ?? student.student_id,
-      name: student.fullName ?? student.full_name,
+      id: student.id ?? student.studentId ?? student.student_id,
+      name: student.name ?? student.fullName ?? student.full_name,
       email: student.email,
+      accessStatus: student.accessStatus ?? student.access_status,
       tasksTotal: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksTotal ?? student.tasks_total ?? 0),
       tasksCompleted: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksCompleted ?? student.tasks_completed ?? 0),
       tasksInProgress: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksInProgress ?? student.tasks_in_progress ?? 0),
       tasksOverdue: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksOverdue ?? student.tasks_overdue ?? 0),
       tasksTodo: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksTodo ?? student.tasks_todo ?? 0),
-      status: student.accessStatus === "blocked"
+      status: student.accessStatus === "blocked" || student.access_status === "blocked"
         ? "blocked"
         : student.status === "selected"
           ? "enrolled"

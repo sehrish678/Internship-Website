@@ -11,7 +11,8 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { useManager } from "./ManagerData";
-import brainArt from "../../assets/NeuroThrive___Brain_Energy___Focus_Support-removebg-preview.png";
+import InstructorDirectory from "./InstructorDirectory";
+import managerRobot from "../../assets/WhatsApp Image 2026-11-26 at 3.32.21 PM.png";
 import "./Overview.css";
 
 const COLORS = ["#168cf0", "#a34df0", "#11bd94", "#ffb52e", "#f16b82"];
@@ -406,10 +407,11 @@ export default function Overview() {
   };
 
   return (
-    <div className="mo-dashboard">
+    <div className="mo-dashboard mo-overview-layout">
+      <div className="mo-overview-main">
       <section className="mo-top-grid">
         <article className="mo-hero-card">
-          <img src={brainArt} alt="" aria-hidden="true" />
+          <img src={managerRobot} alt="AI robot reviewing a tablet" />
           <div className="mo-hero-copy">
             <span>INSTITUTION OVERVIEW</span>
             <strong>{fmt(enrolled)}</strong>
@@ -797,6 +799,8 @@ export default function Overview() {
           </div>
         </article>
       </section>
+      </div>
+      <InstructorDirectory />
     </div>
   );
 }

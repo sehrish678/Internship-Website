@@ -3967,3 +3967,81 @@
   outline: 2px solid #3283d3;
   outline-offset: 2px;
 }
+
+@media (min-width: 761px) {
+  .dl-instructor .dl-main[data-active-section="overview"] {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .dl-instructor .dl-main[data-active-section="overview"] .id-page {
+    flex: 0 0 auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .dl-instructor .dl-main[data-active-section="overview"] .id-page .id-overview-view {
+    flex: 0 0 auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .dl-instructor .id-reference-dashboard {
+    height: auto;
+    grid-template-rows: auto;
+  }
+
+  .dl-instructor .id-reference-top-grid,
+  .dl-instructor .id-ref-middle-grid,
+  .dl-instructor .id-ref-bottom-grid {
+    height: auto;
+  }
+
+  .dl-instructor .id-reference-top-grid {
+    align-items: start;
+  }
+
+  .dl-instructor .id-reference-top-grid > article,
+  .dl-instructor .id-ref-middle-grid > article,
+  .dl-instructor .id-ref-bottom-grid > article {
+    height: auto;
+  }
+
+  .dl-instructor .id-ref-submissions {
+    position: sticky;
+    top: 92px;
+    align-self: start;
+    height: calc(100dvh - 108px);
+    min-height: 360px;
+    max-height: calc(100dvh - 108px);
+    overflow-y: auto;
+    border-color: rgba(70, 173, 235, 0.42);
+    background:
+      radial-gradient(ellipse at 92% 10%, rgba(35, 137, 243, 0.28), transparent 44%),
+      radial-gradient(ellipse at 0% 100%, rgba(18, 194, 150, 0.2), transparent 48%),
+      linear-gradient(145deg, #061936, #071d39 62%, #0c264c);
+    box-shadow: 0 14px 34px rgba(7, 28, 60, 0.2);
+  }
+
+  .dl-instructor .id-ref-bottom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dl-instructor .id-ref-submission-list > div {
+  padding: 8px;
+  border: 1px solid rgba(115, 164, 220, 0.2);
+  border-radius: 10px;
+  background: rgba(4, 17, 39, 0.48);
+}
+
+.dl-instructor .id-ref-submission-count span {
+  background: linear-gradient(140deg, #087fba, #168ff2);
+  box-shadow: 0 0 16px rgba(22, 143, 242, 0.28);
+}
+
+@media (max-width: 760px) {
+  .dl-instructor .id-ref-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}

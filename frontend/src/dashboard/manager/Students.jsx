@@ -25,7 +25,7 @@ export default function Students() {
   return (
     <section className="md-flat-card mg-students-page">
       <div className="md-head">
-        <div><span className="md-kicker">[ ALL DOMAINS ]</span><h2>Students</h2><p>{students.length} students across all five domains.</p></div>
+        <div><span className="md-kicker">[ ALL DOMAINS ]</span><h2>Students</h2><p>{students.length} students across all active domains.</p></div>
       </div>
 
       <div className="mg-controls">

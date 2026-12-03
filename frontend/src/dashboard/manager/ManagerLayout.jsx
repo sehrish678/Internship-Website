@@ -12,7 +12,7 @@ const META = {
   "/manager/reports": ["Reports", "Monthly status, instructor performance and missed deadlines."],
   "/manager/applications": ["Instructor applications", "Approve or reject instructors who want to join."],
   "/manager/instructors": ["Instructors", "Browse instructor profiles and assigned students."],
-  "/manager/students": ["Students", "Every student across all five domains."],
+  "/manager/students": ["Students", "Every student across all active domains."],
   "/manager/settings": ["Settings", "Your profile and how this dashboard behaves."],
   "/manager/messages": ["Messages", "Chat with active instructors across the organization."],
 };
