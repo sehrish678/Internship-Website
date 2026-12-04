@@ -458,6 +458,28 @@ async function listInstructorStudents(instructorId, { page, limit }) {
   return toPage(rows, { page, limit });
 }
 
+async function listInstructorPendingStudents(instructorId, { page, limit }) {
+  const instructor = await query(`SELECT 1 FROM users WHERE id = $1 AND role = 'instructor'`, [instructorId]);
+  if (!instructor.rows[0]) throw new ApiError(404, 'Instructor not found', { code: 'INSTRUCTOR_NOT_FOUND' });
+  const { rows } = await query(
+    `SELECT sa.id AS application_id, u.id AS student_id, u.full_name, u.email,
+            d.name AS domain_name, sa.status, sa.access_status, sa.created_at AS applied_at,
+            COUNT(*) OVER() AS total
+       FROM student_applications sa
+       JOIN users u ON u.id = sa.student_id
+       JOIN domains d ON d.id = sa.domain_id
+      WHERE sa.status = 'pending'
+        AND sa.domain_id IN (
+          SELECT ia.domain_id FROM instructor_assignments ia
+           WHERE ia.instructor_id = $1 AND ia.status = 'active'
+        )
+      ORDER BY sa.created_at DESC
+      LIMIT $2 OFFSET $3`,
+    [instructorId, limit, offsetOf({ page, limit })]
+  );
+  return toPage(rows, { page, limit });
+}
+
 async function listStudents({ domainId, instructorId, status, access, unassigned, search, page, limit }) {
   const params = [];
   const cond = ["status <> 'rejected'"];
@@ -665,5 +687,5 @@ async function getVerifiedProgressOverview({ domain, search } = {}) {
 
 module.exports = {
   getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorProfile, getInstructorApplication, getInstructorCv,
-  decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listStudents, getStudent, getVerifiedProgressOverview,
+  decideInstructorApplication, setInstructorAccountStatus, listInstructorStudents, listInstructorPendingStudents, listStudents, getStudent, getVerifiedProgressOverview,
 };

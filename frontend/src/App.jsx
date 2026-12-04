@@ -3,7 +3,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ProtectedRoute from "./auth/ProtectedRoute";
-import { useAuth } from "./auth/AuthContext";
+import { enableDashboardPreview, useAuth } from "./auth/AuthContext";
 import StudentDashboard from "./dashboard/StudentDashboard";
 import InstructorDashboard from "./dashboard/InstructorDashboard";
 import InstructorStudentProfile from "./dashboard/InstructorStudentProfile";
@@ -30,13 +30,13 @@ function PreviewPage() {
           account. This is separate from the protected API.
         </p>
         <div className="preview-links">
-          <a href="/student">Student dashboard</a>
-          <a href="/instructor">Instructor dashboard</a>
-          <a href="/manager">Manager dashboard</a>
+          <a href="/student" onClick={enableDashboardPreview}>Student dashboard</a>
+          <a href="/instructor" onClick={enableDashboardPreview}>Instructor dashboard</a>
+          <a href="/manager" onClick={enableDashboardPreview}>Manager dashboard</a>
         </div>
         <small>
-          To require login again, remove <code>preview</code> from the three
-          dashboard routes below.
+          To view live records, sign in with an account for the relevant
+          workspace. Preview dashboards never show database data.
         </small>
       </section>
     </main>

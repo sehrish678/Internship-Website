@@ -8,8 +8,15 @@ import * as db from "../data/db";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
+const PREVIEW_MODE_KEY = "synapse.dashboard-preview";
 
 function previewUserForPath() {
+  try {
+    if (sessionStorage.getItem(PREVIEW_MODE_KEY) !== "true") return null;
+  } catch {
+    return null;
+  }
+
   const path = window.location.pathname;
 
   if (path === "/student" || path.startsWith("/student/")) {
@@ -51,6 +58,10 @@ function previewUserForPath() {
   }
 
   return null;
+}
+
+export function enableDashboardPreview() {
+  sessionStorage.setItem(PREVIEW_MODE_KEY, "true");
 }
 
 function readSavedUser() {
@@ -177,6 +188,7 @@ async function restoreSession() {
     } finally {
       localStorage.removeItem("synapse.session");
       sessionStorage.removeItem("synapse.session");
+      sessionStorage.removeItem(PREVIEW_MODE_KEY);
       setUser(null);
     }
   };

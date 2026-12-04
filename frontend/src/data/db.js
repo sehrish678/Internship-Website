@@ -1682,6 +1682,38 @@ export async function getInstructorStudents(instructorId, actor) {
   };
 }
 
+export async function getInstructorPendingStudents(instructorId, actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can view instructor-domain requests.");
+  }
+  if (actor.preview) {
+    await wait();
+    const data = readMock();
+    const instructor = data.instructors.find((item) => item.id === instructorId);
+    if (!instructor) throw new Error("Instructor not found.");
+    return data.students
+      .filter((student) => student.domain === instructor.domain && student.status === "pending")
+      .map((student) => ({
+        ...student,
+        applicationId: student.applicationId ?? student.id,
+        status: "pending",
+      }));
+  }
+  const items = await requestAllPages(
+    `/manager/instructors/${encodeURIComponent(instructorId)}/pending-students`
+  );
+  return items.map((student) => ({
+    ...student,
+    id: student.studentId ?? student.student_id,
+    applicationId: student.applicationId ?? student.application_id,
+    name: student.fullName ?? student.full_name ?? "",
+    email: student.email ?? "",
+    domain: student.domainName ?? student.domain_name ?? "",
+    requestedAt: student.appliedAt ?? student.applied_at,
+    status: student.status ?? "pending",
+  }));
+}
+
 export async function runChecks(actor) {
   if (!actor?.preview) return [];
   await wait(); const data=readMock(); const now=new Date(); const day=now.toISOString().slice(0,10); const target=actor?.role==="instructor"?data.students.filter((s)=>s.domain===actor.domain):data.students;

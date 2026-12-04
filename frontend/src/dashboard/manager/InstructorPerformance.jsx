@@ -22,9 +22,10 @@ export default function InstructorPerformance() {
     Promise.all([
       db.getInstructorProfile(id, user),
       db.getInstructorStudents(id, user),
+      db.getInstructorPendingStudents(id, user),
     ])
-      .then(([instructor, roster]) => {
-        if (active) setData({ instructor, students: roster.students ?? [] });
+      .then(([instructor, roster, pendingStudents]) => {
+        if (active) setData({ instructor, students: roster.students ?? [], pendingStudents });
       })
       .catch((cause) => {
         if (active) setError(cause.message);
@@ -128,6 +129,37 @@ export default function InstructorPerformance() {
                 </div>
               )}
               {selectedStudent && (selectedStudent.status === "blocked" ? <article className="md-student-progress-card"><span className="md-kicker">[ PROFILE UNAVAILABLE ]</span><h3>{selectedStudent.name}</h3><p>Student profile and task progress are unavailable while this account is blocked. Unblock the student from the instructor Requests tab to restore access.</p></article> : <article className="md-student-progress-card"><div className="md-student-progress-head"><div><span className="md-kicker">[ STUDENT PROGRESS ]</span><h3>{selectedStudent.name}</h3><p>{selectedStudent.tasksCompleted ?? 0} of {selectedStudent.tasksTotal ?? 0} tasks completed</p></div><button type="button" className="md-back-link" onClick={() => navigate(`/manager/students/${encodeURIComponent(selectedStudent.id)}`)}>Open full student profile</button></div><div className="md-progress-track"><i style={{ width: `${selectedStudent.tasksTotal ? Math.round((selectedStudent.tasksCompleted || 0) / selectedStudent.tasksTotal * 100) : 0}%` }}/></div><b>{selectedStudent.tasksTotal ? Math.round((selectedStudent.tasksCompleted || 0) / selectedStudent.tasksTotal * 100) : 0}% overall task completion</b><div className="md-progress-breakdown"><span>Completed <b>{selectedStudent.tasksCompleted ?? 0}</b></span><span>In progress <b>{selectedStudent.tasksInProgress ?? 0}</b></span><span>Submitted <b>{selectedStudent.tasksCompleted ?? 0}</b></span><span>Overdue <b>{selectedStudent.tasksOverdue ?? 0}</b></span></div></article>)}
+            </section>
+            <section className="panel md-panel md-flat-card md-wide" id="pending-requests">
+              <span className="md-kicker">[ NOT ASSIGNED YET ]</span>
+              <h2>Pending domain requests ({data.pendingStudents.length})</h2>
+              <p className="md-muted">
+                These students applied to this instructor’s active domain and are awaiting an instructor decision.
+              </p>
+              {data.pendingStudents.length === 0 ? (
+                <p className="md-muted">There are no pending requests in this instructor’s assigned domain.</p>
+              ) : (
+                <div className="md-table-scroll">
+                  <table className="md-table">
+                    <thead><tr><th>Student</th><th>Email</th><th>Domain</th><th>Status</th></tr></thead>
+                    <tbody>
+                      {data.pendingStudents.map((student) => (
+                        <tr key={student.applicationId}>
+                          <td>
+                            <span className="md-profile-student-name">
+                              <Avatar name={student.name || "Student"} size="sm" />
+                              <Link to={`/manager/students/${encodeURIComponent(student.id)}`}>{student.name}</Link>
+                            </span>
+                          </td>
+                          <td>{student.email}</td>
+                          <td>{student.domain}</td>
+                          <td><span className="md-status pending">pending</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
           </>
         )}

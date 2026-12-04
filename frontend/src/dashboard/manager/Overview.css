@@ -801,6 +801,17 @@
   gap: 12px;
 }
 
+.mo-preview-note {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fff7df, #fff1d2);
+  color: #704b08;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .mo-instructor-directory {
   position: sticky;
   top: 88px;

@@ -27,6 +27,8 @@ exports.setInstructorStatus = asyncHandler(async (req, res) => {
 });
 exports.listInstructorStudents = asyncHandler(async (req, res) =>
   sendSuccess(res, await service.listInstructorStudents(req.params.id, req.query)));
+exports.listInstructorPendingStudents = asyncHandler(async (req, res) =>
+  sendSuccess(res, await service.listInstructorPendingStudents(req.params.id, req.query)));
 exports.listStudents = asyncHandler(async (req, res) => sendSuccess(res, await service.listStudents(req.query)));
 exports.getStudent = asyncHandler(async (req, res) =>
   sendSuccess(res, { student: await service.getStudent(req.params.id) }));

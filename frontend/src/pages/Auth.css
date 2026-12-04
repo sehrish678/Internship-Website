@@ -95,3 +95,8 @@
 .signup-card .auth-submit:hover:not(:disabled),
 .signup-card .signup-actions .btn-primary:hover:not(:disabled),
 .signup-card .signup-actions .btn-outline:hover:not(:disabled) { background: linear-gradient(90deg,#2563EB,#7C3AED); box-shadow: 0 12px 30px rgba(139,92,246,.38); }
+
+.signup-card input[type="password"]::-ms-reveal,
+.signup-card input[type="password"]::-ms-clear {
+  display: none;
+}

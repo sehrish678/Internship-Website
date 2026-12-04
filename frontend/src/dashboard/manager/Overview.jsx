@@ -247,7 +247,7 @@ function StatusDomainGraph({ rows, selectedDomain, onSelect }) {
 
 export default function Overview() {
   const nav = useNavigate();
-  const { loading, dashboard, instructors, students, months, byMonth, notifications, missed, markRead } =
+  const { user, loading, dashboard, instructors, students, months, byMonth, notifications, missed, markRead } =
     useManager();
   const [selectedDomain, setSelectedDomain] = useState(null);
   const [trendRange, setTrendRange] = useState(6);
@@ -409,6 +409,12 @@ export default function Overview() {
   return (
     <div className="mo-dashboard mo-overview-layout">
       <div className="mo-overview-main">
+      {user?.preview && (
+        <p className="mo-preview-note" role="status">
+          Preview mode: this dashboard uses local sample data, not live database records.
+          Sign in with a manager account to view current data.
+        </p>
+      )}
       <section className="mo-top-grid">
         <article className="mo-hero-card">
           <img src={managerRobot} alt="AI robot reviewing a tablet" />
