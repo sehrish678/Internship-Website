@@ -82,7 +82,7 @@ export default function InstructorStudentProfile() {
               {student.status === "enrolled" && (
                 <button
                   type="button"
-                  className="id-student-more-button"
+                  className="id-student-more-button id-student-message-button"
                   onClick={() => navigate("/instructor", {
                     state: { messageTargetId: student.id, messageTargetName: student.name },
                   })}
@@ -118,7 +118,7 @@ export default function InstructorStudentProfile() {
             </aside></div>, document.body)}
 
             {student.currentMonthPerformance && (
-              <section className="panel id-panel">
+              <section className="panel id-panel id-current-month-performance">
                 <div className="id-section-head">
                   <div>
                     <span className="id-kicker">[ CURRENT MONTH ]</span>
