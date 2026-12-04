@@ -1013,6 +1013,14 @@ export async function getInstructorProfile(instructorId, actor) {
   };
 }
 
+export async function getManagerInstructorWorkload(instructorId, actor) {
+  if (actor?.role !== "manager") {
+    throw new Error("Only managers can view instructor workload.");
+  }
+  const result = await request(`/manager/instructors/${encodeURIComponent(instructorId)}/workload`);
+  return result.workload ?? result;
+}
+
 export function getInstructorCvUrl(applicationId) {
   return `${API_BASE}/manager/instructor-applications/${encodeURIComponent(applicationId)}/cv`;
 }

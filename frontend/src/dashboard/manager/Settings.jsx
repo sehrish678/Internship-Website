@@ -1,46 +1,204 @@
-import { useNavigate } from "react-router-dom";
-import { FiLogOut } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { FiUser, FiBell, FiLock, FiSliders } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
-import { useManager } from "./ManagerData";
-import { initials } from "./helpers";
+import * as db from "../../data/db";
+import { Avatar } from "../shared/index";
+import "./manager.css";
 
-export default function Settings() {
-  const { user, logout } = useAuth();
-  const { prefs, setPref } = useManager();
-  const nav = useNavigate();
+const KEY = "manager-settings-v1";
+const DEFAULTS = {
+  notifyMissed: true,
+  notifyApplications: true,
+  notifyMessages: true,
+  digest: "daily",
+  landing: "overview",
+  compact: false,
+};
 
-  const signOut = () => Promise.resolve(logout()).then(() => nav("/login"));
+const load = () => {
+  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
+  catch { return DEFAULTS; }
+};
+
+function Switch({ checked, onChange, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className={`st-switch ${checked ? "on" : ""}`}
+      onClick={() => onChange(!checked)}
+    >
+      <i />
+    </button>
+  );
+}
+
+function Row({ title, hint, children }) {
+  return (
+    <div className="st-row">
+      <div><b>{title}</b>{hint && <small>{hint}</small>}</div>
+      <div className="st-control">{children}</div>
+    </div>
+  );
+}
+
+const SECTIONS = [
+  { id: "profile", label: "Profile", icon: FiUser },
+  { id: "notifications", label: "Notifications", icon: FiBell },
+  { id: "preferences", label: "Preferences", icon: FiSliders },
+  { id: "security", label: "Security", icon: FiLock },
+];
+
+export default function ManagerSettings() {
+  const { user } = useAuth();
+  const [section, setSection] = useState("profile");
+  const [prefs, setPrefs] = useState(load);
+  const [saved, setSaved] = useState("");
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [pwError, setPwError] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(prefs));
+  }, [prefs]);
+
+  const set = (patch) => {
+    setPrefs((p) => ({ ...p, ...patch }));
+    setSaved("Saved");
+    window.clearTimeout(set.t);
+    set.t = window.setTimeout(() => setSaved(""), 1800);
+  };
+
+  const changePassword = async (e) => {
+    e.preventDefault();
+    setPwError("");
+    if (pw.next.length < 8) return setPwError("New password must be at least 8 characters.");
+    if (pw.next !== pw.confirm) return setPwError("The two new passwords do not match.");
+    if (typeof db.changePassword !== "function") {
+      return setPwError("Password change is not connected to the database yet.");
+    }
+    try {
+      await db.changePassword(user, pw.current, pw.next);
+      setPw({ current: "", next: "", confirm: "" });
+      setSaved("Password updated");
+      window.setTimeout(() => setSaved(""), 2200);
+    } catch (err) {
+      setPwError(err.message || "Could not update the password.");
+    }
+  };
 
   return (
-    <div className="mg-set">
-      <section className="mg-card g-violet">
-        <div className="md-head"><div><span className="md-kicker">[ PROFILE ]</span><h2>Your account</h2></div></div>
-        <div className="mg-profile">
-          <span className="mg-av lg" aria-hidden="true">{initials(user.name)}</span>
-          <div><b>{user.name}</b><small>{user.email}</small></div>
+    <main className="md-page st-page">
+      <header className="st-title">
+        <div>
+          <h1>Settings</h1>
+          <p>Manage your account, notifications and how the dashboard behaves.</p>
         </div>
-        <div className="mg-row"><span>Role</span><b>Manager</b></div>
-        <div className="mg-row"><span>Access</span><b>All five domains</b></div>
-      </section>
+        <span className={`st-saved ${saved ? "show" : ""}`} role="status" aria-live="polite">{saved}</span>
+      </header>
 
-      <section className="mg-card g-orange">
-        <div className="md-head"><div><span className="md-kicker">[ PREFERENCES ]</span><h2>This dashboard</h2><p>Saved on this device.</p></div></div>
-        <div className="mg-row">
-          <label htmlFor="range">Months shown on the overview graph</label>
-          <select id="range" className="mg-select" value={prefs.range} onChange={(e) => setPref("range", Number(e.target.value))}>
-            <option value={3}>Last 3 months</option><option value={6}>Last 6 months</option><option value={12}>Last 12 months</option>
-          </select>
-        </div>
-        <div className="mg-row">
-          <span id="dens">Compact tables</span>
-          <button role="switch" aria-checked={prefs.compact} aria-labelledby="dens" className={`mg-switch ${prefs.compact ? "on" : ""}`} onClick={() => setPref("compact", !prefs.compact)} />
-        </div>
-      </section>
+      <div className="st-layout">
+        <nav className="st-nav" aria-label="Settings sections">
+          {SECTIONS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={section === id ? "on" : ""}
+              aria-current={section === id ? "page" : undefined}
+              onClick={() => setSection(id)}
+            >
+              <Icon /> {label}
+            </button>
+          ))}
+        </nav>
 
-      <section className="mg-card g-red mg-span">
-        <div className="md-head"><div><span className="md-kicker">[ SESSION ]</span><h2>Sign out</h2><p>You will need to sign in again to reach this dashboard.</p></div></div>
-        <button className="mg-btn bad" onClick={signOut}><FiLogOut /> Log out</button>
-      </section>
-    </div>
+        <section className="st-card">
+          {section === "profile" && (
+            <>
+              <h2>Profile</h2>
+              <p className="st-lead">Your details as they appear to instructors.</p>
+              <div className="st-profile">
+                <Avatar name={user?.name || "Manager"} size="lg" />
+                <div>
+                  <b>{user?.name || "Manager"}</b>
+                  <small>{user?.email}</small>
+                </div>
+              </div>
+              <Row title="Full name" hint="Managed by your administrator">
+                <input className="st-input" value={user?.name || ""} readOnly />
+              </Row>
+              <Row title="Email address" hint="Used to sign in and receive notices">
+                <input className="st-input" value={user?.email || ""} readOnly />
+              </Row>
+              <Row title="Role">
+                <span className="st-badge">Manager</span>
+              </Row>
+            </>
+          )}
+
+          {section === "notifications" && (
+            <>
+              <h2>Notifications</h2>
+              <p className="st-lead">Choose which events need your attention.</p>
+              <Row title="Missed deadlines" hint="When a student misses a task deadline">
+                <Switch label="Missed deadlines" checked={prefs.notifyMissed} onChange={(v) => set({ notifyMissed: v })} />
+              </Row>
+              <Row title="Instructor applications" hint="When a new instructor applies">
+                <Switch label="Instructor applications" checked={prefs.notifyApplications} onChange={(v) => set({ notifyApplications: v })} />
+              </Row>
+              <Row title="Messages" hint="When an instructor sends you a message">
+                <Switch label="Messages" checked={prefs.notifyMessages} onChange={(v) => set({ notifyMessages: v })} />
+              </Row>
+              <Row title="Summary frequency" hint="How often to roll everything into one summary">
+                <select className="st-input" value={prefs.digest} onChange={(e) => set({ digest: e.target.value })}>
+                  <option value="realtime">As it happens</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+              </Row>
+            </>
+          )}
+
+          {section === "preferences" && (
+            <>
+              <h2>Preferences</h2>
+              <p className="st-lead">Personalise the dashboard.</p>
+              <Row title="Default page" hint="Where you land after signing in">
+                <select className="st-input" value={prefs.landing} onChange={(e) => set({ landing: e.target.value })}>
+                  <option value="overview">Overview</option>
+                  <option value="instructors">Instructors</option>
+                  <option value="reports">Reports</option>
+                  <option value="messages">Messages</option>
+                </select>
+              </Row>
+              <Row title="Compact tables" hint="Tighter rows so more fits on screen">
+                <Switch label="Compact tables" checked={prefs.compact} onChange={(v) => set({ compact: v })} />
+              </Row>
+            </>
+          )}
+
+          {section === "security" && (
+            <>
+              <h2>Security</h2>
+              <p className="st-lead">Use a strong password you do not use elsewhere.</p>
+              <form className="st-form" onSubmit={changePassword}>
+                <label>Current password
+                  <input className="st-input" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />
+                </label>
+                <label>New password
+                  <input className="st-input" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
+                </label>
+                <label>Confirm new password
+                  <input className="st-input" type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required />
+                </label>
+                {pwError && <p className="st-error" role="alert">{pwError}</p>}
+                <button type="submit" className="st-primary">Update password</button>
+              </form>
+            </>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }

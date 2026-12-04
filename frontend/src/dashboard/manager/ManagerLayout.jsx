@@ -20,7 +20,9 @@ function Shell() {
   const { pathname } = useLocation();
   const { message, prefs } = useManager();
   const pagePath = pathname.replace(/\/$/, "");
-  const [title, subtitle] = META[pagePath] || META["/manager"];
+  const [title, subtitle] = pagePath.startsWith("/manager/instructors/")
+    ? ["Instructor performance", "Approved progress and workload for this instructor."]
+    : META[pagePath] || META["/manager"];
 
   // Every new tab opens at the top of its page
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);

@@ -7,13 +7,13 @@ import { enableDashboardPreview, useAuth } from "./auth/AuthContext";
 import StudentDashboard from "./dashboard/StudentDashboard";
 import InstructorDashboard from "./dashboard/InstructorDashboard";
 import InstructorStudentProfile from "./dashboard/InstructorStudentProfile";
+import ManagerInstructorProfile from "./dashboard/ManagerInstructorProfile";
 import ManagerLayout from "./dashboard/manager/ManagerLayout";
 import Overview from "./dashboard/manager/Overview";
 import Reports from "./dashboard/manager/Reports";
 import Applications from "./dashboard/manager/Applications";
 import Settings from "./dashboard/manager/Settings";
 import ManagerMessages from "./dashboard/manager/Messages";
-import InstructorPerformance from "./dashboard/manager/InstructorPerformance";
 import InstructorList from "./dashboard/manager/InstructorList";
 
 function PreviewPage() {
@@ -61,10 +61,10 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="applications" element={<Applications />} />
         <Route path="instructors" element={<InstructorList />} />
+        <Route path="instructors/:instructorId" element={<ManagerInstructorProfile />} />
         <Route path="settings" element={<Settings />} />
         <Route path="messages" element={<ManagerMessages />} />
       </Route>
-      <Route path="/manager/instructors/:id" element={<ProtectedRoute role="manager"><InstructorPerformance /></ProtectedRoute>} />
       <Route path="/admin" element={<Navigate to="/manager" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -15,6 +15,7 @@ router.get('/dashboard', ctrl.dashboard);
 router.get('/domains', ctrl.domains);
 router.get('/instructor-applications', validate(v.listInstructorApplications, 'query'), ctrl.listInstructorApplications);
 router.get('/instructors', ctrl.listActiveInstructors);
+router.get('/instructors/:id/workload', validate(v.idParam, 'params'), ctrl.getInstructorWorkload);
 router.get('/instructors/:id', validate(v.idParam, 'params'), ctrl.getInstructorProfile);
 router.get('/instructor-applications/:id', validate(v.idParam, 'params'), ctrl.getInstructorApplication);
 router.get('/instructor-applications/:id/cv', validate(v.idParam, 'params'), ctrl.downloadCv);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity, FiMessageSquare } from "react-icons/fi";
+import { Link, useParams } from "react-router-dom";
+import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
@@ -14,7 +14,6 @@ const dashboardLinks = [
 export default function InstructorStudentProfile() {
   const { id } = useParams();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -79,17 +78,6 @@ export default function InstructorStudentProfile() {
               <p>{student.domain || "Domain unavailable"}</p>
               <span className={`id-badge ${student.status}`}>{student.status}</span>
               <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> More details</button>
-              {student.status === "enrolled" && (
-                <button
-                  type="button"
-                  className="id-student-more-button id-student-message-button"
-                  onClick={() => navigate("/instructor", {
-                    state: { messageTargetId: student.id, messageTargetName: student.name },
-                  })}
-                >
-                  <FiMessageSquare /> Message student
-                </button>
-              )}
             </section>
 
             <section className="panel id-panel id-student-progress-overview">
@@ -118,7 +106,7 @@ export default function InstructorStudentProfile() {
             </aside></div>, document.body)}
 
             {student.currentMonthPerformance && (
-              <section className="panel id-panel id-current-month-performance">
+              <section className="panel id-panel">
                 <div className="id-section-head">
                   <div>
                     <span className="id-kicker">[ CURRENT MONTH ]</span>

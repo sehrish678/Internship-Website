@@ -7,6 +7,7 @@ const { resolveStoragePath } = require('../utils/files');
 const attendanceService = require('./attendance.service');
 const taskService = require('./task.service');
 const reportService = require('./report.service');
+const studentProjectTaskService = require('./studentProjectTask.service');
 
 async function insertNotification(client, {
   recipientId,
@@ -253,6 +254,7 @@ async function getInstructorProfile(instructorId) {
   const performance = {
     id: instructor.id,
     full_name: instructor.full_name,
+    email: instructor.email,
     account_status: instructor.account_status,
     application_id: instructor.application_id,
     application_status: instructor.application_status,
@@ -271,6 +273,49 @@ async function getInstructorProfile(instructorId) {
     cv_download_path: instructor.cv_original_name && instructor.application_id
       ? `/api/manager/instructor-applications/${instructor.application_id}/cv`
       : null,
+  };
+}
+
+async function getInstructorWorkload(instructorId) {
+  const profile = await getInstructorProfile(instructorId);
+  if (profile.application_status !== 'approved' || profile.account_status !== 'active') {
+    throw new ApiError(404, 'Active instructor not found', { code: 'INSTRUCTOR_NOT_FOUND' });
+  }
+  const { rows } = await query(
+    `SELECT u.id, u.full_name, u.email
+       FROM student_applications sa
+       JOIN users u ON u.id = sa.student_id
+      WHERE sa.instructor_id = $1
+        AND sa.status = 'selected'
+        AND sa.access_status = 'active'
+      ORDER BY u.full_name`,
+    [instructorId]
+  );
+  const tasks = await studentProjectTaskService.listInstructorProjectTasks(instructorId);
+  const tasksByStudent = new Map(rows.map((student) => [student.id, []]));
+  for (const task of tasks) {
+    const studentTasks = tasksByStudent.get(task.studentId);
+    if (!studentTasks) continue;
+    studentTasks.push({
+      ...task,
+      description: task.details || '',
+      updates: (task.updates || []).filter((update) => update.status === 'approved'),
+    });
+  }
+  return {
+    instructor: {
+      id: profile.id,
+      name: profile.full_name,
+      email: profile.email,
+      domain: profile.domain_name,
+      status: 'active',
+    },
+    students: rows.map((student) => ({
+      id: student.id,
+      name: student.full_name,
+      email: student.email,
+      projects: tasksByStudent.get(student.id) || [],
+    })),
   };
 }
 
@@ -550,6 +595,6 @@ async function getVerifiedProgressOverview({ domain } = {}) {
 }
 
 module.exports = {
-  getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorProfile, getInstructorApplication, getInstructorCv,
+  getDashboard, listDomains, listInstructorApplications, listActiveInstructors, getInstructorProfile, getInstructorWorkload, getInstructorApplication, getInstructorCv,
   decideInstructorApplication, setInstructorAccountStatus, getVerifiedProgressOverview,
 };

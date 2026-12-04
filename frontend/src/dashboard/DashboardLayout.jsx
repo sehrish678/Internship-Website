@@ -142,8 +142,8 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
     return 0;
   };
 
-  const displayName = user?.name || (user?.role === "manager" ? "Daniel Lewis" : user?.role === "instructor" ? "Dr. Usman Ghani" : "Employee");
-  const displayHandle = user?.role === "manager" ? "@danellew02" : user?.role === "instructor" ? "@instructor" : user?.role === "student" ? `Student · ${user?.domain || "Domain"}` : "AI Lab · Team A";
+  const displayName = user?.name?.trim() || (isManager ? "Manager" : isInstructor ? "Instructor" : user?.role === "student" ? "Student" : "Account");
+  const displayHandle = user?.username || user?.handle || user?.email || (user?.role === "student" && user?.domain ? `Student · ${user.domain}` : `${user?.role || "User"} account`);
   const notificationSummary = (item) => {
     if (!isManager) return { title: item.title, body: item.body };
     const title = item.kind?.includes("application") ? "Instructor application activity" : item.kind?.includes("missed") ? "Overdue work alert" : item.kind === "message" ? "Instructor message" : "Manager activity";
