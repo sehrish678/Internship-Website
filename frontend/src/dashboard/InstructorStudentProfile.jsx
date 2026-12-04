@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity } from "react-icons/fi";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity, FiMessageCircle } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import DashboardLayout from "./DashboardLayout";
@@ -13,6 +13,7 @@ const dashboardLinks = [
 
 export default function InstructorStudentProfile() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
@@ -77,7 +78,18 @@ export default function InstructorStudentProfile() {
               <p>{student.email}</p>
               <p>{student.domain || "Domain unavailable"}</p>
               <span className={`id-badge ${student.status}`}>{student.status}</span>
-              <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> More details</button>
+              <div className="id-student-profile-actions">
+                <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> More details</button>
+                {student.status === "enrolled" && (
+                  <button
+                    type="button"
+                    className="id-student-more-button id-student-message-button"
+                    onClick={() => navigate("/instructor", { state: { messageTargetId: student.id, messageTargetName: student.name } })}
+                  >
+                    <FiMessageCircle /> Message student
+                  </button>
+                )}
+              </div>
             </section>
 
             <section className="panel id-panel id-student-progress-overview">
