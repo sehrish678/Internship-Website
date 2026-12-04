@@ -208,7 +208,7 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
       ? {
           otherId: activeId,
           otherName: activeContact?.name || (preOpenUserId === activeId ? preOpenUserName : "Instructor"),
-          otherRole: "instructor",
+          otherRole: user.role === "instructor" ? "student" : "instructor",
           domain: activeContact?.domain,
           otherStatus: activeContact?.status || "active",
         }
