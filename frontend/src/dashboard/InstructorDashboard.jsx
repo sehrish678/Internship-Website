@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiHome,
   FiUsers,
@@ -984,6 +984,7 @@ function InstructorOverview({ user, students, tasks, studentTasks = [], pendingP
 
 export default function InstructorDashboard() {
   const { user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [students, setStudents] = useState([]);
   const [report, setReport] = useState([]);
@@ -1008,6 +1009,7 @@ export default function InstructorDashboard() {
   const [loading, setLoading] = useState(true);
   const [chartViewFilter, setChartViewFilter] = useState("All charts");
   const [messageTarget, setMessageTarget] = useState(null);
+  const [messageTargetName, setMessageTargetName] = useState("");
 
   const confirmRef = useRef(null);
   const closeConfirm = useCallback(() => setConfirm(null), []);
@@ -1295,7 +1297,7 @@ export default function InstructorDashboard() {
     URL.revokeObjectURL(url);
   };
 
-  const navigateSection = (sectionId) => {
+  const navigateSection = useCallback((sectionId) => {
     const linkIds = ["overview", "requests", "leaves", "report", "tasks", "daily-updates", "messages"];
     const idx = linkIds.indexOf(sectionId);
     if (idx !== -1) {
@@ -1304,7 +1306,20 @@ export default function InstructorDashboard() {
         navButtons[idx].click();
       }
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const targetId = location.state?.messageTargetId;
+    if (!targetId) return undefined;
+
+    setMessageTarget(targetId);
+    setMessageTargetName(location.state.messageTargetName || "");
+    const frame = window.requestAnimationFrame(() => {
+      navigateSection("messages");
+      navigate(location.pathname, { replace: true, state: null });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, location.state, navigate, navigateSection]);
 
   const overdueCount = activeTasks.filter(
     (t) => t.status !== "submitted" && t.deadline < today()
@@ -1789,7 +1804,11 @@ export default function InstructorDashboard() {
                 <p className="id-muted">Message students assigned to your domain.</p>
               </div>
             </div>
-            <MessagesPage user={user} preOpenUserId={messageTarget} />
+            <MessagesPage
+              user={user}
+              preOpenUserId={messageTarget}
+              preOpenUserName={messageTargetName}
+            />
           </section>
           <InstructorDailyUpdates notify={toastMsg} onReviewed={refresh} focusUpdateId={focusedProgressUpdateId} />
         </div>

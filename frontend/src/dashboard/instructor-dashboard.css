@@ -4542,3 +4542,108 @@
   .dl-instructor .id-ref-middle-grid,
   .dl-instructor .id-ref-bottom-grid { height: auto; }
 }
+
+.dl-instructor .id-student-profile-page > section.panel:first-of-type {
+  position: relative;
+  overflow: hidden;
+  border-color: #9ab9ef;
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(116, 93, 231, .16), transparent 38%),
+    radial-gradient(ellipse at 0% 100%, rgba(32, 190, 218, .12), transparent 42%),
+    linear-gradient(125deg, #f8fbff 0%, #e8f2ff 58%, #f0edff 100%);
+  box-shadow: 0 12px 30px rgba(49, 91, 163, .14);
+}
+
+.dl-instructor .id-student-profile-page > section.panel:first-of-type::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #2879d0, #22c5d5 52%, #8b5cf6);
+  content: "";
+}
+
+.dl-instructor .id-student-profile-page > .id-student-progress-overview {
+  border-color: #abcaf0;
+  background: linear-gradient(140deg, #f8fbff, #eaf5ff 65%, #f0edff);
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article {
+  overflow: hidden;
+  border-color: #d3e2f5;
+  background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(241,247,255,.86));
+  box-shadow: 0 5px 14px rgba(54, 91, 148, .06);
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article:nth-child(1) {
+  border-top: 3px solid #3888dc;
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article:nth-child(2) {
+  border-top: 3px solid #7658d8;
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article:nth-child(3) {
+  border-top: 3px solid #19a990;
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article:nth-child(4) {
+  border-top: 3px solid #e6a43b;
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article span {
+  color: #607da7;
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article b {
+  color: #17396d;
+}
+
+.dl-instructor .id-student-profile-page .id-student-progress-stats article small {
+  color: #7b8fae;
+}
+
+.dl-instructor .id-student-profile-page .id-student-overall-progress > div:first-child {
+  color: #214777;
+}
+
+.dl-instructor .id-student-profile-page .id-student-overall-progress strong {
+  color: #4b54bd;
+}
+
+.dl-instructor .id-student-profile-page .id-student-profile-history article {
+  border-left: 4px solid #438bd5;
+  background: linear-gradient(110deg, #fff, #f3f8ff);
+}
+
+.dl-instructor .id-student-profile-page .id-student-profile-history article:nth-child(3n + 2) {
+  border-left-color: #27a995;
+}
+
+.dl-instructor .id-student-profile-page .id-student-profile-history article:nth-child(3n) {
+  border-left-color: #8b65dc;
+}
+
+.dl-instructor .id-student-profile-page .id-student-message-button {
+  border-color: #147c9b;
+  background: linear-gradient(135deg, #0789a7, #1874c9);
+  box-shadow: 0 5px 14px rgba(16, 132, 171, .2);
+}
+
+.dl-instructor .id-student-profile-page .id-student-message-button:hover {
+  background: linear-gradient(135deg, #08718d, #175ea9);
+}
+
+.dl-instructor .id-student-profile-page .id-current-month-performance .id-student-profile-details > div {
+  border-color: rgba(91, 174, 231, .38);
+  background: linear-gradient(145deg, #080f1b, #101c30);
+  box-shadow: 0 8px 18px rgba(8, 24, 48, .16);
+}
+
+.dl-instructor .id-student-profile-page .id-current-month-performance .id-student-profile-details b {
+  color: #d7e8fb;
+}
+
+.dl-instructor .id-student-profile-page .id-current-month-performance .id-student-profile-details span {
+  color: #ffffff;
+  font-weight: 700;
+}
