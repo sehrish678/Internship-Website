@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { FiAlertTriangle, FiArrowUpRight, FiCheckCircle, FiClock, FiExternalLink, FiFileText, FiGrid, FiTrendingUp, FiUsers, FiUserCheck, FiXCircle } from "react-icons/fi";
+import { FiAlertTriangle, FiCheckCircle, FiClock, FiFileText, FiGrid, FiTrendingUp, FiUsers, FiUserCheck, FiXCircle } from "react-icons/fi";
 import * as db from "../../data/db";
 import { DOMAINS } from "../../data/db";
 import { useManager } from "./ManagerData";
@@ -11,17 +10,27 @@ import "./Reports.css";
 
 const REPORT_SECTIONS = [["monthly", "Monthly status"], ["performance", "Instructor performance"], ["missed", "Missed deadlines"], ["progress", "Verified task progress"]];
 const fmt = (value) => new Intl.NumberFormat().format(value || 0);
-const isEnrolled = (student) => ["enrolled", "selected"].includes(student.status);
+
+function getChartScale(value) {
+  const target = Math.max(1, Number(value) || 0);
+  const roughStep = target / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const fraction = roughStep / magnitude;
+  const step = (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10) * magnitude;
+  const maximum = Math.ceil(target / step) * step;
+  const ticks = [];
+  for (let tick = 0; tick <= maximum; tick += step) ticks.push(tick);
+  return { maximum, ticks };
+}
 
 export default function Reports() {
-  const { user, loading, instructors, students, missed, months, byMonth, setInstructorStatus } = useManager();
+  const { user, loading, instructors, missed, months, byMonth, setInstructorStatus } = useManager();
   const [tab, setTab] = useState("monthly");
   const [month, setMonth] = useState("");
   const [domain, setDomain] = useState("All");
   const [target, setTarget] = useState(null);
   const [verifiedProgress, setVerifiedProgress] = useState({ summary: {}, tasks: [] });
   const [progressDomain, setProgressDomain] = useState("All domains");
-  const [progressSearch, setProgressSearch] = useState("");
   const [progressLoading, setProgressLoading] = useState(false);
   const [progressError, setProgressError] = useState("");
   const current = month || months.at(-1) || "";
@@ -33,28 +42,36 @@ export default function Reports() {
     let live = true;
     setProgressLoading(true);
     setProgressError("");
-    db.getManagerVerifiedProgress(user, { domain: progressDomain, search: progressSearch })
+    db.getManagerVerifiedProgress(user, { domain: progressDomain })
       .then((result) => { if (live) setVerifiedProgress(result); })
       .catch((error) => { if (live) setProgressError(error.message || "Could not load verified progress."); })
       .finally(() => { if (live) setProgressLoading(false); });
     return () => { live = false; };
-  }, [tab, user?.id, progressDomain, progressSearch]);
+  }, [tab, user?.id, progressDomain]);
   const missedByDomain = DOMAINS.map((name) => ({ name, count: missed.filter((task) => task.domain === name).length }));
 
   const instructorRows = useMemo(() => instructors.map((instructor) => {
-    const assigned = students.filter((student) =>
-      (student.instructorId && student.instructorId === instructor.id) ||
-      (!student.instructorId && student.instructorName && student.instructorName.toLowerCase() === instructor.name?.toLowerCase())
-    );
+    const assignedCount = Number(instructor.studentsCount || 0);
     return {
       ...instructor,
-      assigned,
-      enrolled: assigned.filter(isEnrolled).length,
-      pending: assigned.filter((student) => student.status === "pending").length,
-      rejected: assigned.filter((student) => student.status === "rejected").length,
-      blocked: assigned.filter((student) => student.status === "blocked").length,
+      assignedCount,
+      enrolled: assignedCount,
+      pending: 0,
+      rejected: 0,
+      blocked: 0,
     };
-  }), [instructors, students]);
+  }), [instructors]);
+  const progressByDomain = useMemo(() => (verifiedProgress.domains || []).map((row) => ({
+    domain: row.domain,
+    tasks: Number(row.tasks || 0),
+    completed: Number(row.completed || 0),
+    average: Number(row.averageApprovedProgress || 0),
+  })), [verifiedProgress.domains]);
+  const missedByDomainSummary = useMemo(() => {
+    const groups = new Map();
+    feed.forEach((task) => groups.set(task.domain || "Unassigned", (groups.get(task.domain || "Unassigned") || 0) + 1));
+    return [...groups.entries()].map(([domainName, count]) => ({ domain: domainName, count }));
+  }, [feed]);
 
   const confirm = async () => {
     await setInstructorStatus(target.instructor.id, target.status, target.status === "blocked" ? "Instructor blocked" : "Instructor unblocked");
@@ -101,7 +118,7 @@ export default function Reports() {
         <article className="mr-card">
           <div className="mr-card-head"><div><span className="md-kicker">CROSS-DOMAIN REVIEW</span><h3>Missed deadlines</h3><p>Tasks whose due date passed without a submission.</p></div><label className="mr-filter">Domain<select value={domain} onChange={(event) => setDomain(event.target.value)} aria-label="Filter missed deadlines by domain"><option>All</option>{DOMAINS.map((item) => <option key={item}>{item}</option>)}</select></label></div>
           <MissedDomainChart rows={missedByDomain} activeDomain={domain} onSelect={setDomain} />
-          {feed.length ? <div className="mr-deadline-list">{feed.map((task) => <article className="mr-deadline" key={task.id}><span className="mr-deadline-icon"><FiAlertTriangle /></span><div className="mr-deadline-info"><b>{task.title || "Overdue task"}</b><span>{task.studentName} · {task.domain || "Unassigned domain"}</span></div><time>{task.deadline ? new Date(task.deadline).toLocaleDateString() : "Date unavailable"}</time><span className="mr-overdue">Overdue</span>{task.studentId && <Link className="mr-open-link" to={`/manager/students/${encodeURIComponent(task.studentId)}`} aria-label={`Open ${task.studentName}'s profile`}><FiArrowUpRight /></Link>}</article>)}</div> : <div className="mr-empty"><FiCheckCircle /><b>No missed deadlines</b><span>Tasks appear here once a deadline passes without a submission.</span></div>}
+          {feed.length ? <div className="mr-domain-summary"><h4>Overdue work by domain</h4><table className="md-table"><thead><tr><th>Domain</th><th className="num">Overdue tasks</th></tr></thead><tbody>{missedByDomainSummary.map((row) => <tr key={row.domain}><td>{row.domain}</td><td className="num">{row.count}</td></tr>)}</tbody></table></div> : <div className="mr-empty"><FiCheckCircle /><b>No missed deadlines</b><span>No overdue work is recorded in this period.</span></div>}
         </article>
       </section>}
 
@@ -113,15 +130,9 @@ export default function Reports() {
           <Summary icon={<FiCheckCircle />} label="Approved updates" value={verifiedProgress.summary?.approvedUpdates} color="blue" note={`${fmt(verifiedProgress.summary?.rejectedUpdates)} rejected`} />
         </div>
         <article className="mr-card mr-verified-progress">
-          <div className="mr-card-head"><div><span className="md-kicker">INSTRUCTOR VERIFIED RECORDS</span><h3>Student task progress</h3><p>Official completion comes only from instructor approvals. Pending claims are listed separately.</p></div><label className="mr-filter">Domain<select value={progressDomain} onChange={(e) => setProgressDomain(e.target.value)}><option>All domains</option>{DOMAINS.map((item) => <option key={item}>{item}</option>)}</select></label><label className="mr-filter">Search<input type="search" value={progressSearch} onChange={(e) => setProgressSearch(e.target.value)} placeholder="Student or task" /></label></div>
+          <div className="mr-card-head"><div><span className="md-kicker">INSTRUCTOR VERIFIED RECORDS</span><h3>Progress summary by domain</h3><p>Approved task progress is summarized without displaying individual student records.</p></div><label className="mr-filter">Domain<select value={progressDomain} onChange={(e) => setProgressDomain(e.target.value)}><option>All domains</option>{DOMAINS.map((item) => <option key={item}>{item}</option>)}</select></label></div>
           {progressError && <p className="mr-progress-error" role="alert">{progressError}</p>}
-          {progressLoading ? <div className="md-skeleton" /> : verifiedProgress.tasks?.length ? <div className="mr-verified-task-list">{verifiedProgress.tasks.map((task) => <article className="mr-verified-task" key={task.id}>
-            <header><div><span>{task.studentName} · {task.domain}</span><h4>{task.title}</h4><small>{task.instructorName} · due {task.deadline}</small></div><b className="mr-verified-percent">{task.approvedProgress}%<small> verified</small></b></header>
-            <div className="mr-progress-track"><i style={{ width: `${Math.max(0, Math.min(100, task.approvedProgress))}%` }}/></div>
-            <div className="mr-verified-counts"><span>Approved updates <b>{task.approvedUpdatesCount}</b></span><span>Pending updates <b>{task.pendingUpdatesCount}</b>{task.latestPendingClaim != null && <small> · latest claim {task.latestPendingClaim}%</small>}</span><span>Rejected updates <b>{task.rejectedUpdatesCount}</b></span><span>Revision requested <b>{task.revisionUpdatesCount}</b></span></div>
-            {!!task.updates?.length && <details className="mr-verified-history"><summary>Daily update history ({task.updates.length})</summary>{task.updates.map((update) => <div className="mr-verified-update" key={update.id}><div><b>{new Date(`${String(update.date).slice(0,10)}T12:00:00`).toLocaleDateString()} · {update.hours}h</b><span className={`md-status ${update.status}`}>{update.status.replaceAll("_", " ")}</span></div><p>{update.work}</p><small>{update.status === "approved" ? `Verified ${update.approvedProgress}%` : update.claimedProgress != null ? `Student claim ${update.claimedProgress}% · not verified` : "No progress claim"}{update.reviewerName ? ` · reviewed by ${update.reviewerName}` : ""}{update.reviewedAt ? ` on ${new Date(update.reviewedAt).toLocaleString()}` : ""}</small>{update.instructorFeedback && <p className="mr-verified-feedback">Instructor feedback: {update.instructorFeedback}</p>}{update.evidenceUrl && <a href={update.evidenceUrl} target="_blank" rel="noreferrer"><FiExternalLink/> Evidence link</a>}{update.evidenceFile?.url && <a href={db.resolveApiUrl(update.evidenceFile.url)} target="_blank" rel="noreferrer"><FiFileText/> {update.evidenceFile.name}</a>}</div>)}</details>}
-            {!!task.progressHistory?.length && <details className="mr-verified-history"><summary>Verification history ({task.progressHistory.length})</summary>{task.progressHistory.map((entry) => <p key={entry.id}>{new Date(entry.createdAt).toLocaleString()} · {entry.actorName || "System"} {entry.action.replaceAll("_", " ")} {entry.previousProgress}% → {entry.newProgress}%{entry.comment ? ` · ${entry.comment}` : ""}</p>)}</details>}
-          </article>)}</div> : <div className="mr-empty"><FiFileText/><b>No project task progress found</b><span>Verified student task records will appear here.</span></div>}
+          {progressLoading ? <div className="md-skeleton" /> : progressByDomain.length ? <div className="mr-domain-summary"><table className="md-table"><thead><tr><th>Domain</th><th className="num">Tasks</th><th className="num">Completed</th><th className="num">Average approved progress</th></tr></thead><tbody>{progressByDomain.map((row) => <tr key={row.domain}><td>{row.domain}</td><td className="num">{row.tasks}</td><td className="num">{row.completed}</td><td className="num">{row.average}%</td></tr>)}</tbody></table></div> : <div className="mr-empty"><FiFileText/><b>No project task progress found</b><span>Verified progress summaries will appear here.</span></div>}
         </article>
       </section>}
 
@@ -134,52 +145,62 @@ function Summary({ icon, label, value, color, note }) {
   return <article className={`mr-summary ${color}`}><span className="mr-summary-icon">{icon}</span><div><small>{label}</small><strong>{typeof value === "string" ? value : fmt(value)}</strong><span>{note}</span></div></article>;
 }
 
-const STATUS_COLORS = { enrolled: "#168ff0", pending: "#ffb52e", rejected: "#a34df0", blocked: "#11bd94" };
+const STATUS_COLORS = { enrolled: "#2f6fed", rejected: "#d59a32", blocked: "#d1435b" };
 
 function StatusDomainChart({ rows }) {
-  const max = Math.max(1, ...rows.map((row) => row.enrolled + row.rejected + row.blocked));
-  return <div className="mr-graph-card">
-    <div className="mr-graph-legend">{[["enrolled","Enrolled"],["rejected","Rejected"],["blocked","Blocked"]].map(([key,label])=><span key={key}><i style={{background:STATUS_COLORS[key]}}/>{label}</span>)}</div>
-    <div className="mr-domain-chart" role="img" aria-label="Stacked monthly student status by learning domain">
-      <div className="mr-domain-y">{[max,Math.round(max*.66),Math.round(max*.33),0].map((value,index)=><span key={index}>{value}</span>)}</div>
-      <div className="mr-domain-plot">{[0,1,2].map((line)=><i key={line} className={`line-${line}`}/>)}
-        <div className="mr-domain-columns">{rows.map((row)=><div className="mr-domain-column" key={row.domain} title={`${row.domain}: ${row.enrolled} enrolled, ${row.rejected} rejected, ${row.blocked} blocked`}>
-          <b>{row.enrolled+row.rejected+row.blocked}</b><div className="mr-domain-stack" style={{height:`${(row.enrolled+row.rejected+row.blocked)/max*100}%`}}>
-            {[["enrolled",row.enrolled],["rejected",row.rejected],["blocked",row.blocked]].map(([key,value])=><i key={key} style={{flex:Number(value),background:STATUS_COLORS[key]}}/>)}
-          </div><span>{row.domain}</span>
-        </div>)}</div>
-      </div>
+  const series = [
+    { key: "enrolled", label: "Enrolled", color: STATUS_COLORS.enrolled },
+    { key: "rejected", label: "Rejected", color: STATUS_COLORS.rejected },
+    { key: "blocked", label: "Blocked", color: STATUS_COLORS.blocked },
+  ];
+  const { maximum, ticks } = getChartScale(Math.max(0, ...rows.flatMap((row) => series.map((item) => Number(row[item.key] || 0)))));
+  return <div className="mr-chart-card">
+    <ul className="mr-chart-legend" aria-label="Chart legend">{series.map((item) => <li key={item.key}><i style={{ background: item.color }} />{item.label}</li>)}</ul>
+    <div className="mr-cartesian-chart mr-status-chart" role="img" aria-label="Monthly enrolled, rejected, and blocked student counts by domain">
+      <div className="mr-cartesian-axis mr-status-axis"><span>Domain</span><div className="mr-axis-scale">{ticks.map((tick) => <span key={tick} style={{ left: `${(tick / maximum) * 100}%` }}>{fmt(tick)}</span>)}</div><span>Total</span></div>
+      <div className="mr-cartesian-rows">{rows.map((row) => {
+        const total = series.reduce((sum, item) => sum + Number(row[item.key] || 0), 0);
+        return <div className="mr-cartesian-row mr-status-row" key={row.domain} title={`${row.domain}: ${row.enrolled} enrolled, ${row.rejected} rejected, ${row.blocked} blocked`} aria-label={`${row.domain}: ${row.enrolled} enrolled, ${row.rejected} rejected, ${row.blocked} blocked`}>
+          <b className="mr-axis-label">{row.domain}</b>
+          <div className="mr-bar-plot" style={{ "--tick-count": ticks.length - 1 }}>{ticks.map((tick) => <i className="mr-gridline" key={tick} style={{ left: `${(tick / maximum) * 100}%` }} aria-hidden="true" />)}<div className="mr-status-bars">{series.map((item) => <span className="mr-bar-line" key={item.key} title={`${item.label}: ${fmt(row[item.key])}`}><i style={{ width: `${(Number(row[item.key] || 0) / maximum) * 100}%`, background: item.color }} /></span>)}</div></div>
+          <b className="mr-axis-total">{fmt(total)}</b>
+        </div>;
+      })}</div>
     </div>
   </div>;
 }
 
 function InstructorPerformanceChart({ rows, onToggleAccess }) {
-  const max = Math.max(1, ...rows.map((row) => row.assigned.length));
-  return <div className="mr-graph-card">
-    <div className="mr-graph-legend">{Object.entries(STATUS_COLORS).map(([key,color])=><span key={key}><i style={{background:color}}/>{key[0].toUpperCase()+key.slice(1)}</span>)}</div>
-    <div className="mr-instructor-graph">
-      <div className="mr-instructor-axis"><span>Instructor</span><div><i>0</i><i>{Math.round(max/2)}</i><i>{max} students</i></div><span>Access</span></div>
-      {rows.map((row)=><div className="mr-instructor-graph-row" key={row.id}>
-        <Link className="mr-instructor-label" to={`/manager/instructors/${row.id}`}><Avatar name={row.name || "Instructor"} size="sm"/><span><b>{row.name || "Instructor"}</b><small>{row.domain || "No domain"}</small></span><FiArrowUpRight/></Link>
-        <div className="mr-instructor-track" role="img" aria-label={`${row.assigned.length} students: ${row.enrolled} enrolled, ${row.pending} pending, ${row.rejected} rejected, ${row.blocked} blocked`}>
-          {Object.keys(STATUS_COLORS).map((status)=><i key={status} style={{width:`${row[status]/max*100}%`,background:STATUS_COLORS[status]}}/>)}
+  const { maximum, ticks } = getChartScale(Math.max(0, ...rows.map((row) => Number(row.assignedCount || 0))));
+  return <div className="mr-chart-card">
+    <ul className="mr-chart-legend" aria-label="Chart legend"><li><i style={{ background: STATUS_COLORS.enrolled }} />Enrolled students</li></ul>
+    <div className="mr-instructor-chart">
+      <div className="mr-instructor-axis"><span>Instructor</span><div className="mr-axis-scale">{ticks.map((tick) => <span key={tick} style={{ left: `${(tick / maximum) * 100}%` }}>{fmt(tick)}</span>)}</div><span>Access</span><span /></div>
+      <div className="mr-instructor-rows">{rows.map((row) => <div className="mr-instructor-row" key={row.id}>
+        <div className="mr-instructor-label"><Avatar name={row.name || "Instructor"} size="sm" /><span><b>{row.name || "Instructor"}</b><small>{row.domain || "No domain"}</small></span></div>
+        <div className="mr-bar-plot" style={{ "--tick-count": ticks.length - 1 }} role="img" aria-label={`${row.assignedCount} students assigned`}>
+          {ticks.map((tick) => <i className="mr-gridline" key={tick} style={{ left: `${(tick / maximum) * 100}%` }} aria-hidden="true" />)}
+          <span className="mr-instructor-bar" style={{ width: `${(Number(row.assignedCount || 0) / maximum) * 100}%` }} />
         </div>
-        <b className="mr-instructor-total">{fmt(row.assigned.length)}</b>
+        <b className="mr-instructor-total">{fmt(row.assignedCount)}</b>
         <span className={`md-status ${row.status}`}>{row.status}</span>
-        {row.status === "active" || row.status === "blocked" ? <button type="button" className="mr-action-icon" aria-label={`${row.status === "active" ? "Block" : "Restore access for"} ${row.name}`} onClick={()=>onToggleAccess(row)}>{row.status === "active" ? "Block" : "Restore"}</button> : <span className="mr-action-placeholder">Pending</span>}
-      </div>)}
+        {row.status === "active" || row.status === "blocked" ? <button type="button" className="mr-action-icon" aria-label={`${row.status === "active" ? "Block" : "Restore access for"} ${row.name}`} onClick={() => onToggleAccess(row)}>{row.status === "active" ? "Block" : "Restore"}</button> : <span className="mr-action-placeholder">{row.status}</span>}
+      </div>)}</div>
     </div>
   </div>;
 }
 
 function MissedDomainChart({ rows, activeDomain, onSelect }) {
-  const max = Math.max(1, ...rows.map((row) => row.count));
-  return <div className="mr-graph-card mr-missed-graph-card">
-    <div className="mr-chart-title"><div><span className="md-kicker">OVERDUE TASK DISTRIBUTION</span><h4>Missed deadlines by domain</h4></div><span>Click a bar to filter tasks</span></div>
-    <div className="mr-missed-chart" role="group" aria-label="Overdue task count by learning domain">
-      <div className="mr-missed-grid"><i/><i/><i/><i/></div>
-      <div className="mr-missed-columns">{rows.map((row)=><button type="button" key={row.name} className={`mr-missed-column ${activeDomain===row.name?"selected":""}`} aria-pressed={activeDomain===row.name} onClick={()=>onSelect(activeDomain===row.name?"All":row.name)} title={`${row.name}: ${row.count} overdue tasks`}><b>{row.count}</b><span className="mr-missed-bar" style={{height:`${row.count/max*100}%`}}/><small>{row.name}</small></button>)}</div>
+  const { maximum, ticks } = getChartScale(Math.max(0, ...rows.map((row) => Number(row.count || 0))));
+  return <div className="mr-chart-card mr-missed-chart-card">
+    <div className="mr-chart-title"><div><span className="md-kicker">OVERDUE TASK DISTRIBUTION</span><h4>Missed deadlines by domain</h4></div><span>Select a row to filter tasks</span></div>
+    <div className="mr-cartesian-chart mr-missed-chart" role="group" aria-label="Overdue task count by learning domain">
+      <div className="mr-cartesian-axis mr-missed-axis"><span>Domain</span><div className="mr-axis-scale">{ticks.map((tick) => <span key={tick} style={{ left: `${(tick / maximum) * 100}%` }}>{fmt(tick)}</span>)}</div><span>Overdue</span></div>
+      <div className="mr-cartesian-rows">{rows.map((row) => <button type="button" key={row.name} className={`mr-cartesian-row mr-missed-row ${activeDomain === row.name ? "selected" : ""}`} aria-pressed={activeDomain === row.name} aria-label={`${row.name}: ${row.count} overdue tasks`} onClick={() => onSelect(activeDomain === row.name ? "All" : row.name)}>
+        <b className="mr-axis-label">{row.name}</b>
+        <div className="mr-bar-plot" style={{ "--tick-count": ticks.length - 1 }}>{ticks.map((tick) => <i className="mr-gridline" key={tick} style={{ left: `${(tick / maximum) * 100}%` }} aria-hidden="true" />)}<span className="mr-overdue-bar" style={{ width: `${(Number(row.count || 0) / maximum) * 100}%` }} /></div>
+        <b className="mr-axis-total">{fmt(row.count)}</b>
+      </button>)}</div>
     </div>
   </div>;
 }
-

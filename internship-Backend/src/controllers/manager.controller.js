@@ -25,11 +25,6 @@ exports.setInstructorStatus = asyncHandler(async (req, res) => {
   const instructor = await service.setInstructorAccountStatus(req.params.id, req.body, req.user, req.ip);
   sendSuccess(res, { instructor }, `Instructor account ${req.body.status === 'active' ? 'activated' : 'deactivated'}`);
 });
-exports.listInstructorStudents = asyncHandler(async (req, res) =>
-  sendSuccess(res, await service.listInstructorStudents(req.params.id, req.query)));
-exports.listStudents = asyncHandler(async (req, res) => sendSuccess(res, await service.listStudents(req.query)));
-exports.getStudent = asyncHandler(async (req, res) =>
-  sendSuccess(res, { student: await service.getStudent(req.params.id) }));
 exports.getVerifiedProgress = asyncHandler(async (req, res) =>
   sendSuccess(res, await service.getVerifiedProgressOverview(req.query)));
 exports.getDailyUpdateEvidence = asyncHandler(async (req, res) => {

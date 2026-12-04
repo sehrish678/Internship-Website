@@ -809,28 +809,6 @@ export async function markAllRead(actor) {
 }
 
 export async function listStudents(actor, filters = {}) {
-  if (actor?.role === "manager" && !actor.preview) {
-    const params = new URLSearchParams();
-    if (filters.status && filters.status !== "all") params.set("status", filters.status === "enrolled" ? "selected" : filters.status);
-    if (filters.search?.trim()) params.set("search", filters.search.trim());
-    const qs = params.toString();
-    const items = await requestAllPages(qs ? `/manager/students?${qs}` : "/manager/students");
-    return items.map((item) => ({
-      id: item.studentId ?? item.student_id,
-      applicationId: item.applicationId ?? item.application_id,
-      name: item.fullName ?? item.full_name ?? "",
-      email: item.email ?? "",
-      domain: item.domainName ?? item.domain_name ?? "",
-      instructorId: item.instructorId ?? item.instructor_id,
-      instructorName: item.instructorName ?? item.instructor_name ?? "",
-      status:
-        item.status === "selected"
-          ? (item.accessStatus ?? item.access_status) === "blocked" ? "blocked" : "enrolled"
-          : item.status,
-      accessStatus: item.accessStatus ?? item.access_status,
-      requestedAt: item.appliedAt ?? item.applied_at,
-    }));
-  }
   if (actor?.role !== "instructor") {
     throw new Error("Only instructors can view their student roster.");
   }
@@ -952,12 +930,9 @@ export async function listInstructors(actor) {
     email: item.email ?? "",
     role: "instructor",
     domain: item.domain_name ?? item.domainName ?? "",
-    status:
-      item.account_status === "deactivated"
-        ? "blocked"
-        : item.account_status === "active" || item.status === "approved"
-          ? "active"
-          : item.status ?? "pending",
+    status: item.status === "approved"
+      ? item.account_status === "deactivated" ? "blocked" : "active"
+      : item.status ?? "pending",
     applicationStatus: item.status ?? "pending",
     createdAt: item.submitted_at ?? item.createdAt ?? item.created_at,
     decidedAt: item.decided_at ?? item.decidedAt,
@@ -992,15 +967,27 @@ export async function getInstructorProfile(instructorId, actor) {
     const data = readMock();
     const instructor = data.instructors.find((item) => item.id === instructorId);
     if (!instructor) throw new Error("Instructor not found.");
+    const assignedStudents = data.students.filter(
+      (student) => student.domain === instructor.domain && student.status === "enrolled"
+    );
+    const assignedIds = new Set(assignedStudents.map((student) => student.id));
+    const tasks = data.tasks.filter((task) => assignedIds.has(task.studentId));
+    const approvedValues = tasks.map((task) => {
+      const approved = (data.updates || []).filter((update) => update.taskId === task.id && update.status === "approved")
+        .sort((a, b) => new Date(b.reviewedAt || b.createdAt || b.date) - new Date(a.reviewedAt || a.createdAt || a.date))[0];
+      return Number(approved?.approvedProgress ?? approved?.progress ?? 0);
+    });
     return {
       ...instructor,
       fullName: instructor.name,
       accountStatus: instructor.status === "blocked" ? "deactivated" : "active",
       applicationStatus: instructor.applicationStatus ?? "approved",
       registeredAt: instructor.requestedAt,
-      assignedStudents: data.students.filter(
-        (student) => student.domain === instructor.domain && student.status === "enrolled"
-      ).length,
+      assignedStudents: assignedStudents.length,
+      totalTasks: tasks.length,
+      completedTasks: approvedValues.filter((progress) => progress >= 100).length,
+      missedDeadlines: tasks.filter((task, index) => task.deadline < new Date().toISOString().slice(0, 10) && approvedValues[index] < 100).length,
+      approvedProgressAvg: approvedValues.length ? Math.round(approvedValues.reduce((sum, progress) => sum + progress, 0) / approvedValues.length) : 0,
       cvDownloadPath: null,
     };
   }
@@ -1017,6 +1004,10 @@ export async function getInstructorProfile(instructorId, actor) {
     fatherName: instructor.fatherName ?? instructor.father_name ?? "",
     contactNumber: instructor.contactNumber ?? instructor.contact_number ?? "",
     assignedStudents: Number(instructor.assignedStudents ?? instructor.assigned_students ?? 0),
+    totalTasks: Number(instructor.totalTasks ?? instructor.total_tasks ?? 0),
+    completedTasks: Number(instructor.completedTasks ?? instructor.completed_tasks ?? 0),
+    missedDeadlines: Number(instructor.missedDeadlines ?? instructor.missed_deadlines ?? 0),
+    approvedProgressAvg: Number(instructor.approvedProgressAvg ?? instructor.approved_progress_avg ?? 0),
     registeredAt: instructor.registeredAt ?? instructor.registered_at,
     cvDownloadPath: instructor.cvDownloadPath ?? instructor.cv_download_path,
   };
@@ -1032,37 +1023,6 @@ export async function getManagerDashboard(actor) {
   }
   if (actor.preview) return null;
   return request("/manager/dashboard");
-}
-
-export async function getManagerStudentDetails(id, actor) {
-  if (actor?.role !== "manager") throw new Error("Only managers can view student details.");
-  if (actor.preview) {
-    const student = readMock().students.find((item) => item.id === id);
-    if (!student) throw new Error("Student not found.");
-    return {
-      ...student,
-      instructorName: readMock().instructors.find((item) => item.domain === student.domain)?.name || "",
-      tasks: readMock().tasks.filter((task) => task.studentId === id),
-    };
-  }
-  const result = await request(`/manager/students/${encodeURIComponent(id)}`);
-  const student = result.student ?? result;
-  return {
-    ...student,
-    id: student.id ?? student.studentId ?? student.student_id,
-    name: student.name ?? student.fullName ?? student.full_name ?? "",
-    domain: student.domain ?? student.domainName ?? student.domain_name ?? "",
-    fatherName: student.fatherName ?? student.father_name ?? "",
-    contactNumber: student.contactNumber ?? student.contact_number ?? "",
-    education: student.education ?? "",
-    registeredAt: student.registeredAt ?? student.registered_at,
-    status:
-      student.status === "selected"
-        ? student.accessStatus === "blocked" || student.access_status === "blocked" ? "blocked" : "enrolled"
-        : student.status,
-    instructorName: student.instructorName ?? student.instructor_name ?? "",
-    tasks: Array.isArray(student.tasks) ? student.tasks : [],
-  };
 }
 
 export async function decideInstructorApplication(id, decision, note = "", actor) {
@@ -1595,93 +1555,43 @@ export async function getManagerVerifiedProgress(actor, filters = {}) {
     await wait();
     const data = readMock();
     const students = new Map(data.students.map((student) => [student.id, student]));
-    const updates = data.tasks.flatMap((task) => previewInstructorUpdates({ ...actor, domain: students.get(task.studentId)?.domain }, data).filter((item) => item.taskId === task.id));
-    const q = filters.search?.trim().toLowerCase() || "";
     const tasks = data.tasks.filter((task) => {
       const student = students.get(task.studentId);
-      return student?.status === "enrolled" && (!filters.domain || filters.domain === "All domains" || student.domain === filters.domain) &&
-        (!q || `${student.name} ${task.title}`.toLowerCase().includes(q));
-    }).map((task) => {
-      const student = students.get(task.studentId);
-      const taskUpdates = updates.filter((update) => update.taskId === task.id);
-      return {
-        ...task, studentId: task.studentId, studentName: student.name, studentEmail: student.email, domain: student.domain,
-        instructorName: MOCK_INSTRUCTORS.find((instructor) => instructor.domain === student.domain)?.name || "Unassigned",
-        approvedProgress: Number(task.progress || 0),
-        latestPendingClaim: taskUpdates.find((item) => item.status === "pending" && item.claimedProgress != null)?.claimedProgress ?? null,
-        approvedUpdatesCount: taskUpdates.filter((item) => item.status === "approved").length,
-        pendingUpdatesCount: taskUpdates.filter((item) => item.status === "pending").length,
-        rejectedUpdatesCount: taskUpdates.filter((item) => item.status === "rejected").length,
-        revisionUpdatesCount: taskUpdates.filter((item) => item.status === "revision_requested").length,
-        updates: taskUpdates, progressHistory: task.progressHistory || [],
-      };
+      return student?.status === "enrolled" && (!filters.domain || filters.domain === "All domains" || student.domain === filters.domain);
     });
-    const count = (status) => updates.filter((item) => item.status === status).length;
+    const domainGroups = new Map();
+    for (const task of tasks) {
+      const domain = students.get(task.studentId)?.domain || "Unassigned";
+      const group = domainGroups.get(domain) || { domain, tasks: 0, completed: 0, approvedTotal: 0, approvedUpdates: 0, pendingUpdates: 0, rejectedUpdates: 0, revisionUpdates: 0 };
+      const approved = (data.updates || []).filter((update) => update.taskId === task.id && update.status === "approved")
+        .sort((a, b) => new Date(b.reviewedAt || b.createdAt || b.date) - new Date(a.reviewedAt || a.createdAt || a.date))[0];
+      const progress = Math.max(0, Math.min(100, Number(approved?.approvedProgress ?? approved?.progress) || 0));
+      group.tasks += 1;
+      group.approvedTotal += progress;
+      if (progress >= 100) group.completed += 1;
+      for (const update of data.updates || []) {
+        if (update.taskId !== task.id) continue;
+        if (update.status === "approved") group.approvedUpdates += 1;
+        else if (update.status === "pending") group.pendingUpdates += 1;
+        else if (update.status === "rejected") group.rejectedUpdates += 1;
+        else if (update.status === "revision_requested") group.revisionUpdates += 1;
+      }
+      domainGroups.set(domain, group);
+    }
+    const domains = [...domainGroups.values()].map((group) => ({ ...group, averageApprovedProgress: group.tasks ? Math.round(group.approvedTotal / group.tasks) : 0 }));
+    const sum = (key) => domains.reduce((total, group) => total + group[key], 0);
+    const tasksTotal = sum("tasks");
     return {
-      summary: { totalTasks: tasks.length, completedTasks: tasks.filter((task) => task.approvedProgress >= 100).length,
-        avgApprovedProgress: tasks.length ? Math.round(tasks.reduce((sum, task) => sum + task.approvedProgress, 0) / tasks.length) : 0,
-        approvedUpdates: count("approved"), pendingUpdates: count("pending"), rejectedUpdates: count("rejected"), revisionUpdates: count("revision_requested") },
-      tasks,
+      summary: { totalTasks: tasksTotal, completedTasks: sum("completed"), avgApprovedProgress: tasksTotal ? Math.round(domains.reduce((total, group) => total + group.averageApprovedProgress * group.tasks, 0) / tasksTotal) : 0, approvedUpdates: sum("approvedUpdates"), pendingUpdates: sum("pendingUpdates"), rejectedUpdates: sum("rejectedUpdates"), revisionUpdates: sum("revisionUpdates") },
+      domains,
     };
   }
   const params = new URLSearchParams();
   if (filters.domain && filters.domain !== "All domains") params.set("domain", filters.domain);
-  if (filters.search?.trim()) params.set("search", filters.search.trim());
   const qs = params.toString();
   return request(qs ? `/manager/progress?${qs}` : "/manager/progress");
 }
 export async function getManagerInstructorReports(actor) { await wait();if(actor?.role!=="manager")throw new Error("Only managers can view instructor reports.");const data=readMock();return data.instructors.map((instructor)=>{const students=data.students.filter((s)=>s.domain===instructor.domain);const ids=new Set(students.map((s)=>s.id));const tasks=data.tasks.filter((t)=>ids.has(t.studentId));const submitted=tasks.filter((t)=>t.status==="submitted");const terminal=students.filter((s)=>["enrolled","rejected","blocked"].includes(s.status));const changes=data.history.filter((h)=>h.domain===instructor.domain&&h.type==="student-status"&&h.from==="pending");const avgResponse=changes.length?Math.round(changes.reduce((total,h)=>{const request=data.history.find((r)=>r.entityId===h.entityId&&r.to==="pending");return total+(request?new Date(h.timestamp)-new Date(request.timestamp):0);},0)/changes.length/3600000):0;return {...instructor,studentsCount:students.length,enrollmentRate:terminal.length?Math.round(students.filter((s)=>s.status==="enrolled").length/terminal.length*100):0,onTimeRate:submitted.length?Math.round(submitted.filter((t)=>t.submittedAt?.slice(0,10)<=t.deadline).length/submitted.length*100):0,avgResponseHours:avgResponse};}); }
-export async function getInstructorStudents(instructorId, actor) {
-  if (actor?.role !== "manager") {
-    throw new Error("Only managers can view instructor performance.");
-  }
-  if (actor.preview) {
-    await wait();
-    const data = readMock();
-    const instructor = data.instructors.find((item) => item.id === instructorId);
-    if (!instructor) throw new Error("Instructor not found.");
-    const students = data.students.filter((student) => student.domain === instructor.domain && ["enrolled", "blocked"].includes(student.status));
-    return {
-      instructor,
-      students: students.map((student) => {
-        const tasks = student.status === "blocked" ? [] : data.tasks.filter((task) => task.studentId === student.id);
-        const submitted = tasks.filter((task) => task.status === "submitted");
-        return {
-          ...student,
-          tasksTotal: tasks.length,
-          tasksCompleted: submitted.length,
-          tasks,
-          deadlineCompliance: submitted.length
-            ? Math.round(submitted.filter((task) => task.submittedAt?.slice(0, 10) <= task.deadline).length / submitted.length * 100)
-            : 0,
-        };
-      }),
-      history: data.history.filter((item) => item.domain === instructor.domain && item.type === "student-status"),
-    };
-  }
-  const items = await requestAllPages(`/manager/instructors/${encodeURIComponent(instructorId)}/students`);
-  return {
-    students: items.map((student) => ({
-      ...student,
-      id: student.id ?? student.studentId ?? student.student_id,
-      name: student.name ?? student.fullName ?? student.full_name,
-      email: student.email,
-      accessStatus: student.accessStatus ?? student.access_status,
-      tasksTotal: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksTotal ?? student.tasks_total ?? 0),
-      tasksCompleted: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksCompleted ?? student.tasks_completed ?? 0),
-      tasksInProgress: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksInProgress ?? student.tasks_in_progress ?? 0),
-      tasksOverdue: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksOverdue ?? student.tasks_overdue ?? 0),
-      tasksTodo: student.accessStatus === "blocked" || student.access_status === "blocked" ? 0 : Number(student.tasksTodo ?? student.tasks_todo ?? 0),
-      status: student.accessStatus === "blocked" || student.access_status === "blocked"
-        ? "blocked"
-        : student.status === "selected"
-          ? "enrolled"
-          : student.status,
-    })),
-    history: [],
-  };
-}
-
 export async function runChecks(actor) {
   if (!actor?.preview) return [];
   await wait(); const data=readMock(); const now=new Date(); const day=now.toISOString().slice(0,10); const target=actor?.role==="instructor"?data.students.filter((s)=>s.domain===actor.domain):data.students;

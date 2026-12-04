@@ -18,12 +18,6 @@ import "./Overview.css";
 const COLORS = ["#168cf0", "#a34df0", "#11bd94", "#ffb52e", "#f16b82"];
 const fmt = (value) => new Intl.NumberFormat().format(value || 0);
 
-const shortDomain = (name = "") =>
-  name
-    .replace("Artificial Intelligence", "AI")
-    .replace(" Development", " Dev")
-    .replace("Cyber Security", "Cyber Sec");
-
 const relativeTime = (value) => {
   if (!value) return "";
   const time = new Date(value).getTime();
@@ -49,31 +43,19 @@ const linePath = (points) => {
 };
 
 function Donut({ rows, total, selectedDomain }) {
-  const segments = useMemo(() => {
-    let cursor = 0;
-    return rows.map((row, index) => {
-      const amount = Number(row.enrolled || 0);
-      const part = total ? (amount / total) * 100 : 0;
-      const segment = { ...row, amount, part, start: cursor, color: COLORS[index % COLORS.length] };
-      cursor += part;
-      return segment;
-    });
-  }, [rows, total]);
-
-  const background =
-    total > 0 && segments.length
-      ? `conic-gradient(${segments.map((s) => `${s.color} ${s.start}% ${s.start + s.part}%`).join(", ")})`
-      : "conic-gradient(#dbe6f3 0 100%)";
+  let cursor = 0;
+  const segments = rows.map((row, index) => {
+    const amount = Number(row.enrolled || 0);
+    const part = total ? (amount / total) * 100 : 0;
+    const segment = { ...row, amount, part, start: cursor, color: COLORS[index % COLORS.length] };
+    cursor += part;
+    return segment;
+  });
+  const background = total > 0 && segments.length
+    ? `conic-gradient(${segments.map((segment) => `${segment.color} ${segment.start}% ${segment.start + segment.part}%`).join(", ")})`
+    : "conic-gradient(#dbe6f3 0 100%)";
   const selected = segments.find((segment) => segment.domain === selectedDomain);
-
-  return (
-    <div className="mo-donut" style={{ "--donut": background }}>
-      <div>
-        <b>{fmt(selected ? selected.amount : total)}</b>
-        <span>{selected ? shortDomain(selected.domain) : "Enrolled"}</span>
-      </div>
-    </div>
-  );
+  return <div className="mo-donut" style={{ "--donut": background }}><div><b>{fmt(selected ? selected.amount : total)}</b><span>{selected ? selected.domain : "Enrolled"}</span></div></div>;
 }
 
 function Metric({ icon, color, value, label, note }) {
@@ -90,164 +72,34 @@ function Metric({ icon, color, value, label, note }) {
 }
 
 function StatusDomainGraph({ rows, selectedDomain, onSelect }) {
-  const W = 600;
-  const H = 216;
-  const left = 36;
-  const right = 24;
-  const top = 18;
-  const bottom = 36;
-  const plotWidth = W - left - right;
-  const plotHeight = H - top - bottom;
-
+  const max = Math.max(1, ...rows.map((row) => Number(row.enrolled || 0) + Number(row.rejected || 0) + Number(row.blocked || 0)));
   const series = [
-    {
-      key: "enrolled",
-      label: "Enrolled",
-      color: "#168ff5",
-      fill: "mo-domain-enrolled-fill",
-      values: rows.map((row) => Number(row.enrolled || 0)),
-    },
-    {
-      key: "other",
-      label: "Rejected + blocked",
-      color: "#a34df0",
-      fill: "mo-domain-other-fill",
-      values: rows.map((row) => Number(row.rejected || 0) + Number(row.blocked || 0)),
-    },
+    { key: "enrolled", label: "Enrolled", color: "#168ff5" },
+    { key: "other", label: "Rejected + blocked", color: "#a34df0" },
   ];
-  const max = Math.max(1, ...series.flatMap((item) => item.values));
-  const xFor = (index) =>
-    rows.length === 1 ? left + plotWidth / 2 : left + (index * plotWidth) / (rows.length - 1);
-  const yFor = (value) => top + plotHeight - (Number(value || 0) / max) * plotHeight;
-
-  const plotted = series.map((item) => ({
+  const points = series.map((item) => ({
     ...item,
-    points: rows.map((row, index) => ({
-      x: xFor(index),
-      y: yFor(item.values[index]),
-      value: item.values[index],
-      domain: row.domain,
-    })),
+    values: rows.map((row) => item.key === "enrolled" ? Number(row.enrolled || 0) : Number(row.rejected || 0) + Number(row.blocked || 0)),
   }));
-  const ticks = [...new Set([max, Math.ceil(max / 2), 0])];
-  const area = (points) =>
-    `${linePath(points)} L ${points.at(-1)?.x || left},${top + plotHeight} L ${points[0]?.x || left},${top + plotHeight} Z`;
-
-  return (
-    <div className="mo-status-line-wrap">
-      <div className="mo-status-line-legend">
-        {plotted.map((item) => (
-          <span key={item.key}>
-            <i style={{ background: item.color }} />
-            {item.label}
-          </span>
-        ))}
-        <small>{selectedDomain || "Click a domain to filter"}</small>
-      </div>
-      <svg
-        className="mo-status-line-chart"
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label="Current enrolled and rejected or blocked student counts by domain."
-      >
-        <defs>
-          <linearGradient id="mo-domain-enrolled-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#168ff5" stopOpacity=".28" />
-            <stop offset="1" stopColor="#168ff5" stopOpacity=".02" />
-          </linearGradient>
-          <linearGradient id="mo-domain-other-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#a34df0" stopOpacity=".22" />
-            <stop offset="1" stopColor="#a34df0" stopOpacity=".01" />
-          </linearGradient>
-        </defs>
-        {ticks.map((value, index) => {
-          const y = yFor(value);
-          return (
-            <g key={`${value}-${index}`}>
-              <line x1={left} x2={W - right} y1={y} y2={y} className="mo-status-gridline" />
-              <text x={left - 8} y={y + 4} textAnchor="end" className="mo-status-axis">
-                {fmt(value)}
-              </text>
-            </g>
-          );
-        })}
-        {rows.map((row, index) =>
-          selectedDomain === row.domain ? (
-            <rect
-              key={`selected-${row.domain}`}
-              x={xFor(index) - Math.min(44, plotWidth / Math.max(rows.length, 1) / 2)}
-              y={top}
-              width={Math.min(88, plotWidth / Math.max(rows.length, 1))}
-              height={plotHeight + bottom - 8}
-              rx="10"
-              className="mo-status-selected"
-            />
-          ) : null
-        )}
-        {plotted.map((item) => (
-          <g key={item.key}>
-            <path d={area(item.points)} fill={`url(#${item.fill})`} />
-            <path
-              d={linePath(item.points)}
-              fill="none"
-              stroke={item.color}
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="mo-status-line"
-            />
-            {item.points.map((point) => (
-              <circle
-                key={`${item.key}-${point.domain}`}
-                cx={point.x}
-                cy={point.y}
-                r={selectedDomain === point.domain ? 5.5 : 4}
-                fill={item.color}
-                stroke="#fff"
-                strokeWidth="2"
-              >
-                <title>{`${point.domain}: ${fmt(point.value)} ${item.label.toLowerCase()}`}</title>
-              </circle>
-            ))}
-          </g>
-        ))}
-        {rows.map((row, index) => (
-          <g
-            key={row.domain}
-            className={`mo-status-domain ${selectedDomain === row.domain ? "selected" : ""}`}
-            role="button"
-            tabIndex="0"
-            aria-pressed={selectedDomain === row.domain}
-            aria-label={`${row.domain}: ${row.enrolled || 0} enrolled, ${row.rejected || 0} rejected, ${row.blocked || 0} blocked`}
-            onClick={() => onSelect((current) => (current === row.domain ? null : row.domain))}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onSelect((current) => (current === row.domain ? null : row.domain));
-              }
-            }}
-          >
-            <rect
-              x={xFor(index) - Math.min(44, plotWidth / Math.max(rows.length, 1) / 2)}
-              y={top}
-              width={Math.min(88, plotWidth / Math.max(rows.length, 1))}
-              height={plotHeight + bottom - 8}
-              fill="transparent"
-            />
-            <text x={xFor(index)} y={H - 10} textAnchor="middle" className="mo-status-domain-label">
-              {shortDomain(row.domain)}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
+  const W = 600, H = 216, left = 36, right = 24, top = 18, bottom = 36;
+  const x = (index) => rows.length === 1 ? left + (W - left - right) / 2 : left + index * (W - left - right) / (rows.length - 1);
+  const y = (value) => top + H - top - bottom - (value / max) * (H - top - bottom);
+  return <div className="mo-status-line-wrap">
+    <div className="mo-status-line-legend">{points.map((item) => <span key={item.key}><i style={{ background: item.color }} />{item.label}</span>)}<small>{selectedDomain || "Click a domain to filter"}</small></div>
+    <svg className="mo-status-line-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Current enrolled and rejected or blocked student counts by domain.">
+      {[max, Math.ceil(max / 2), 0].map((value, index) => <g key={`${value}-${index}`}><line x1={left} x2={W - right} y1={y(value)} y2={y(value)} className="mo-status-gridline"/><text x={left - 8} y={y(value) + 4} textAnchor="end" className="mo-status-axis">{fmt(value)}</text></g>)}
+      {points.map((item) => {
+        const coords = item.values.map((value, index) => ({ x: x(index), y: y(value) }));
+        return <g key={item.key}><path d={linePath(coords)} className="mo-status-line" stroke={item.color}/>{coords.map((point, index) => <circle key={`${item.key}-${index}`} cx={point.x} cy={point.y} r="4" fill={item.color}><title>{`${rows[index].domain}: ${item.values[index]} ${item.label.toLowerCase()}`}</title></circle>)}</g>;
+      })}
+      {rows.map((row, index) => <g key={row.domain} className={`mo-status-domain ${selectedDomain === row.domain ? "selected" : ""}`} role="button" tabIndex="0" aria-pressed={selectedDomain === row.domain} aria-label={`${row.domain}: ${row.enrolled || 0} enrolled, ${row.rejected || 0} rejected, ${row.blocked || 0} blocked`} onClick={() => onSelect((current) => current === row.domain ? null : row.domain)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect((current) => current === row.domain ? null : row.domain); } }}><rect x={x(index) - 30} y={top} width="60" height={H - top - bottom} fill="transparent"/><text x={x(index)} y={H - 8} textAnchor="middle" className="mo-status-domain-label">{row.domain}</text></g>)}
+    </svg>
+  </div>;
 }
 
 export default function Overview() {
   const nav = useNavigate();
-  const { loading, dashboard, instructors, students, months, byMonth, notifications, missed, markRead } =
+  const { loading, dashboard, instructors, months, byMonth, notifications, missed, markRead } =
     useManager();
   const [selectedDomain, setSelectedDomain] = useState(null);
   const [trendRange, setTrendRange] = useState(6);
@@ -257,33 +109,20 @@ export default function Overview() {
   const activeInstructors = instructors.filter((item) => item.status === "active").length;
   const pendingInstructors = instructors.filter((item) => item.status === "pending").length;
 
-  const totals = useMemo(
-    () =>
-      students.reduce(
-        (all, student) => {
-          const status = student.status === "selected" ? "enrolled" : student.status;
-          if (status in all) all[status] += 1;
-          return all;
-        },
-        { enrolled: 0, rejected: 0, blocked: 0, pending: 0 }
-      ),
-    [students]
-  );
+  const totals = useMemo(() => ({
+    enrolled: Number(dashboard?.students?.unblocked || 0),
+    rejected: Number(dashboard?.students?.rejected || 0),
+    blocked: Number(dashboard?.students?.blocked || 0),
+    pending: Number(dashboard?.students?.pending || 0),
+  }), [dashboard]);
+  const totalApplicants = Number(dashboard?.students?.total || 0);
 
   const enrolled = Number(dashboard?.students?.unblocked ?? totals.enrolled);
   const rows = byMonth[months.at(-1)] || [];
   const trendRows = useMemo(() => {
     if (rows.length) return rows;
-    return Object.entries(
-      students.reduce((all, student) => {
-        const key = student.domain || "Unassigned";
-        all[key] ||= { domain: key, enrolled: 0, rejected: 0, blocked: 0 };
-        const status = student.status === "selected" ? "enrolled" : student.status;
-        if (status in all[key]) all[key][status] += 1;
-        return all;
-      }, {})
-    ).map(([, value]) => value);
-  }, [rows, students]);
+    return [];
+  }, [rows]);
 
   const enrolledTotal =
     trendRows.reduce((sum, row) => sum + Number(row.enrolled || 0), 0) || enrolled;
@@ -291,7 +130,7 @@ export default function Overview() {
   const pendingStudents = Number(dashboard?.students?.pending ?? totals.pending);
   const selectedRow = trendRows.find((row) => row.domain === selectedDomain);
 
-  // Build real monthly series from student applications (filtered by domain if selected).
+  // Build monthly application and enrollment rows from the dashboard aggregates.
   const trend = useMemo(() => {
     const now = new Date();
     const periodCount = trendRange === 12 ? 12 : trendRange;
@@ -306,44 +145,23 @@ export default function Overview() {
     });
 
     const values = monthsList.map(({ key, label, date }) => {
-      const matching = students.filter((s) => {
-        if (!s.requestedAt || (selectedDomain && s.domain !== selectedDomain)) return false;
-        const applied = new Date(s.requestedAt);
-        return (
-          !Number.isNaN(applied.getTime()) &&
-          applied.getFullYear() === date.getFullYear() &&
-          applied.getMonth() === date.getMonth()
-        );
-      });
-      const fallback = !selectedDomain
-        ? (dashboard?.monthlyEnrollments || []).find((m) => m.month === key)
-        : null;
+      const fallback = (dashboard?.monthlyEnrollments || []).find((m) => m.month === key);
 
       return {
         label,
-        enrolled: matching.length
-          ? matching.filter((s) => ["enrolled", "selected"].includes(s.status)).length
-          : Number(fallback?.enrolled || 0),
-        applied: matching.length ? matching.length : Number(fallback?.applied || 0),
+        enrolled: Number(fallback?.enrolled || 0),
+        applied: Number(fallback?.applied || 0),
       };
     });
 
-    const max = Math.max(
-      1,
-      ...values.map((p) => Math.max(p.enrolled, showApplications ? p.applied : 0))
-    );
-    const W = 600;
-    const left = 36;
-    const right = 24;
-    const plotW = W - left - right;
-    const plot = (key) =>
-      values.map((point, index) => ({
-        x: left + (index * plotW) / Math.max(1, values.length - 1),
-        y: 168 - (point[key] / max) * 130,
-        value: point[key],
-        label: point.label,
-      }));
-
+    const max = Math.max(1, ...values.map((point) => Math.max(point.enrolled, showApplications ? point.applied : 0)));
+    const W = 600, left = 36, right = 24, plotW = W - left - right;
+    const plot = (key) => values.map((point, index) => ({
+      x: left + (index * plotW) / Math.max(1, values.length - 1),
+      y: 168 - (point[key] / max) * 130,
+      value: point[key],
+      label: point.label,
+    }));
     const activeMonths = values.filter((p) => p.applied > 0 || p.enrolled > 0).length;
     return {
       values,
@@ -353,22 +171,20 @@ export default function Overview() {
       hasTrend: activeMonths >= 2,
       hasSpark: activeMonths >= 2,
     };
-  }, [students, dashboard, trendRange, showApplications, selectedDomain]);
+  }, [dashboard, trendRange, showApplications]);
 
   const showMonthlyTrend =
     chartView === "monthly" || (chartView === "auto" && trend.hasTrend);
 
-  // Merge real backend recentActivity (task updates & applications) with notifications.
+  // Show activity categories only; the manager overview stays aggregate.
   const recent = useMemo(() => {
     const dbActivity = Array.isArray(dashboard?.recentActivity) ? dashboard.recentActivity : [];
-    const merged = [
-      ...dbActivity.map((item) => ({ ...item, read: false })),
-      ...notifications.map((n) => ({
-        ...n,
-        title: n.title || n.body || "Notification",
-        body: n.body && n.title ? n.body : "",
-      })),
-    ];
+    const summarize = (item) => {
+      const kind = item.kind || "activity";
+      const title = kind === "message" ? "Instructor message" : kind.includes("application") ? "Application update" : kind.includes("task") || kind.includes("progress") ? "Progress update" : "Manager activity";
+      return { id: item.id, kind, title, body: item.domain || "Organization activity", createdAt: item.createdAt, read: Boolean(item.read), chatFromId: item.chatFromId };
+    };
+    const merged = [...dbActivity.map(summarize), ...notifications.map(summarize)];
     const seen = new Set();
     return merged
       .filter((item) => {
@@ -381,17 +197,18 @@ export default function Overview() {
       .slice(0, 5);
   }, [dashboard?.recentActivity, notifications]);
 
-  const filteredMissed = useMemo(
-    () =>
-      (selectedDomain ? missed.filter((item) => item.domain === selectedDomain) : missed).slice(
-        0,
-        4
-      ),
-    [missed, selectedDomain]
-  );
+  const filteredMissed = useMemo(() => {
+    const scoped = selectedDomain ? missed.filter((item) => item.domain === selectedDomain) : missed;
+    const totalsByDomain = new Map();
+    scoped.forEach((item) => {
+      const name = item.domain || "Unassigned";
+      totalsByDomain.set(name, (totalsByDomain.get(name) || 0) + 1);
+    });
+    return [...totalsByDomain.entries()].map(([name, count]) => ({ name, count }));
+  }, [missed, selectedDomain]);
 
   const taskSummary = dashboard?.taskSummary;
-  const activeRate = students.length ? Math.round((totals.enrolled / students.length) * 100) : 0;
+  const activeRate = totalApplicants ? Math.round((totals.enrolled / totalApplicants) * 100) : 0;
 
   const openActivity = async (item) => {
     try {
@@ -402,8 +219,8 @@ export default function Overview() {
       /* Keep navigation available if read-state sync fails. */
     }
     if (item.kind === "message") nav("/manager/messages", { state: { instructorId: item.chatFromId } });
-    else if (item.instructorId) nav(`/manager/instructors/${item.instructorId}`);
-    else if (item.link?.startsWith("/")) nav(item.link);
+    else if (item.kind.includes("application")) nav("/manager/applications");
+    else nav("/manager/reports");
   };
 
   return (
@@ -417,11 +234,11 @@ export default function Overview() {
             <strong>{fmt(enrolled)}</strong>
             <b>Enrolled students</b>
             <p>
-              Across {fmt(domainCount)} active domains · {fmt(students.length)} total applicants
+              Across {fmt(domainCount)} active domains Â· {fmt(totalApplicants)} total applicants
             </p>
             <div className="mo-hero-actions">
-              <button type="button" onClick={() => nav("/manager/students")}>
-                View students <FiArrowUpRight />
+              <button type="button" onClick={() => nav("/manager/reports")}>
+                View reports <FiArrowUpRight />
               </button>
               {pendingInstructors > 0 && (
                 <button
@@ -448,9 +265,9 @@ export default function Overview() {
             <Metric
               icon={<FiUsers />}
               color="blue"
-              value={students.length}
+              value={totalApplicants}
               label="Students"
-              note={`${fmt(totals.enrolled)} enrolled · ${fmt(totals.blocked)} blocked`}
+              note={`${fmt(totals.enrolled)} enrolled Â· ${fmt(totals.blocked)} blocked`}
             />
             <Metric
               icon={<FiUserCheck />}
@@ -526,102 +343,28 @@ export default function Overview() {
           </div>
 
           {loading ? (
-            <div className="mo-empty">Loading student records…</div>
+            <div className="mo-empty">Loading student recordsâ€¦</div>
           ) : showMonthlyTrend ? (
             <>
               <div className="mo-trend-legend">
-                <button type="button" className="current">
-                  <i /> Enrolled
-                </button>
-                <button
-                  type="button"
-                  className={showApplications ? "previous" : "previous muted"}
-                  aria-pressed={showApplications}
-                  onClick={() => setShowApplications((value) => !value)}
-                >
-                  <i /> Applications
-                </button>
-                <small>
-                  {selectedRow
-                    ? `${selectedRow.domain} · ${fmt(selectedRow.enrolled)} enrolled`
-                    : "Records by application month"}
-                </small>
+                <button type="button" className="current"><i /> Enrolled</button>
+                <button type="button" className={showApplications ? "previous" : "previous muted"} aria-pressed={showApplications} onClick={() => setShowApplications((value) => !value)}><i /> Applications</button>
+                <small>{selectedRow ? `${selectedRow.domain} · ${fmt(selectedRow.enrolled)} enrolled` : "Records by application month"}</small>
               </div>
-              <svg
-                className="mo-trend-chart"
-                viewBox="0 0 600 212"
-                preserveAspectRatio="xMidYMid meet"
-                role="img"
-                aria-label="Monthly student applications and enrollments"
-              >
+              <svg className="mo-trend-chart" viewBox="0 0 600 212" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Monthly student applications and enrollments">
                 <defs>
-                  <linearGradient id="mo-current-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#168ff5" stopOpacity=".32" />
-                    <stop offset="1" stopColor="#168ff5" stopOpacity=".02" />
-                  </linearGradient>
-                  <linearGradient id="mo-previous-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#a34df0" stopOpacity=".24" />
-                    <stop offset="1" stopColor="#a34df0" stopOpacity=".01" />
-                  </linearGradient>
+                  <linearGradient id="mo-current-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#168ff5" stopOpacity=".32"/><stop offset="1" stopColor="#168ff5" stopOpacity=".02"/></linearGradient>
+                  <linearGradient id="mo-previous-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a34df0" stopOpacity=".24"/><stop offset="1" stopColor="#a34df0" stopOpacity=".01"/></linearGradient>
                 </defs>
-                {[0, 1, 2, 3].map((step) => (
-                  <g key={step}>
-                    <line
-                      x1="36"
-                      x2="576"
-                      y1={38 + step * 43}
-                      y2={38 + step * 43}
-                      className="mo-trend-grid"
-                    />
-                    <text x="6" y={42 + step * 43} className="mo-trend-axis">
-                      {fmt(Math.round((trend.max * (3 - step)) / 3))}
-                    </text>
-                  </g>
-                ))}
-                {showApplications && (
-                  <>
-                    <path
-                      d={`${linePath(trend.appliedPts)} L ${trend.appliedPts.at(-1)?.x || 36},168 L 36,168 Z`}
-                      fill="url(#mo-previous-fill)"
-                    />
-                    <path d={linePath(trend.appliedPts)} className="mo-trend-line previous" />
-                  </>
-                )}
-                <path
-                  d={`${linePath(trend.enrolledPts)} L ${trend.enrolledPts.at(-1)?.x || 36},168 L 36,168 Z`}
-                  fill="url(#mo-current-fill)"
-                />
-                <path d={linePath(trend.enrolledPts)} className="mo-trend-line current" />
-                {trend.enrolledPts.map((point, index) => (
-                  <g key={`cur-${point.label}-${index}`}>
-                    <circle cx={point.x} cy={point.y} r="4" className="mo-trend-point current">
-                      <title>{`${point.label}: ${point.value} enrolled`}</title>
-                    </circle>
-                    <text x={point.x} y="196" textAnchor="middle" className="mo-trend-month">
-                      {point.label}
-                    </text>
-                  </g>
-                ))}
-                {showApplications &&
-                  trend.appliedPts.map((point, index) => (
-                    <circle
-                      key={`app-${point.label}-${index}`}
-                      cx={point.x}
-                      cy={point.y}
-                      r="3.5"
-                      className="mo-trend-point previous"
-                    >
-                      <title>{`${point.label}: ${point.value} total applications`}</title>
-                    </circle>
-                  ))}
+                {[0, 1, 2, 3].map((step) => <g key={step}><line x1="36" x2="576" y1={38 + step * 43} y2={38 + step * 43} className="mo-trend-grid"/><text x="6" y={42 + step * 43} className="mo-trend-axis">{fmt(Math.round((trend.max * (3 - step)) / 3))}</text></g>)}
+                {showApplications && <><path d={`${linePath(trend.appliedPts)} L ${trend.appliedPts.at(-1)?.x || 36},168 L 36,168 Z`} fill="url(#mo-previous-fill)"/><path d={linePath(trend.appliedPts)} className="mo-trend-line previous"/></>}
+                <path d={`${linePath(trend.enrolledPts)} L ${trend.enrolledPts.at(-1)?.x || 36},168 L 36,168 Z`} fill="url(#mo-current-fill)"/><path d={linePath(trend.enrolledPts)} className="mo-trend-line current"/>
+                {trend.enrolledPts.map((point, index) => <g key={`cur-${point.label}-${index}`}><circle cx={point.x} cy={point.y} r="4" className="mo-trend-point current"><title>{`${point.label}: ${point.value} enrolled`}</title></circle><text x={point.x} y="196" textAnchor="middle" className="mo-trend-month">{point.label}</text></g>)}
+                {showApplications && trend.appliedPts.map((point, index) => <circle key={`app-${point.label}-${index}`} cx={point.x} cy={point.y} r="3.5" className="mo-trend-point previous"><title>{`${point.label}: ${point.value} total applications`}</title></circle>)}
               </svg>
             </>
           ) : trendRows.length ? (
-            <StatusDomainGraph
-              rows={trendRows}
-              selectedDomain={selectedDomain}
-              onSelect={setSelectedDomain}
-            />
+            <StatusDomainGraph rows={trendRows} selectedDomain={selectedDomain} onSelect={setSelectedDomain} />
           ) : (
             <div className="mo-empty">No student records are available to graph yet.</div>
           )}
@@ -641,23 +384,9 @@ export default function Overview() {
             <Donut rows={trendRows} total={enrolledTotal} selectedDomain={selectedDomain} />
             <div className="mo-domain-legend">
               {trendRows.slice(0, 5).map((row, index) => (
-                <button
-                  type="button"
-                  className={selectedDomain === row.domain ? "selected" : ""}
-                  aria-pressed={selectedDomain === row.domain}
-                  key={row.domain}
-                  title={`${fmt(row.enrolled || 0)} enrolled`}
-                  onClick={() =>
-                    setSelectedDomain((current) => (current === row.domain ? null : row.domain))
-                  }
-                >
-                  <i style={{ "--domain-color": COLORS[index % COLORS.length] }} />
-                  <span>{row.domain}</span>
-                  <b>
-                    {enrolledTotal
-                      ? `${Math.round((Number(row.enrolled || 0) / enrolledTotal) * 100)}%`
-                      : "0%"}
-                  </b>
+                <button type="button" className={selectedDomain === row.domain ? "selected" : ""} aria-pressed={selectedDomain === row.domain} key={row.domain} title={`${fmt(row.enrolled || 0)} enrolled`} onClick={() => setSelectedDomain((current) => current === row.domain ? null : row.domain)}>
+                  <i style={{ "--domain-color": COLORS[index % COLORS.length] }} /><span>{row.domain}</span>
+                  <b>{enrolledTotal ? `${Math.round((Number(row.enrolled || 0) / enrolledTotal) * 100)}%` : "0%"}</b>
                 </button>
               ))}
             </div>
@@ -673,45 +402,21 @@ export default function Overview() {
           </div>
           <strong>{fmt(totals.enrolled)}</strong>
           <span>
-            enrolled ({activeRate}% of {fmt(students.length)} applicants)
+            enrolled ({activeRate}% of {fmt(totalApplicants)} applicants)
           </span>
           <div className="mo-health-track">
             <i style={{ width: `${activeRate}%` }} />
           </div>
           <small>
             {taskSummary
-              ? `${fmt(taskSummary.totalTasks)} project tasks · ${fmt(taskSummary.overdueTasks)} overdue · ${fmt(taskSummary.updatesThisWeek)} updates this week`
+              ? `${fmt(taskSummary.totalTasks)} project tasks Â· ${fmt(taskSummary.overdueTasks)} overdue Â· ${fmt(taskSummary.updatesThisWeek)} updates this week`
               : `${activeRate}% enrollment rate across domains`}
           </small>
-          {trend.hasSpark && (
+                              {trend.hasSpark && (
             <svg className="mo-health-spark" viewBox="0 0 220 64" aria-hidden="true">
-              <defs>
-                <linearGradient id="mo-health-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#28e4ad" stopOpacity=".38" />
-                  <stop offset="1" stopColor="#28e4ad" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                d={`${linePath(
-                  trend.appliedPts.map((point, index) => ({
-                    x: 4 + (index * 212) / Math.max(1, trend.appliedPts.length - 1),
-                    y: 56 - (point.value / Math.max(1, trend.max)) * 46,
-                  }))
-                )} L 216,62 L 4,62 Z`}
-                fill="url(#mo-health-fill)"
-              />
-              <path
-                d={linePath(
-                  trend.appliedPts.map((point, index) => ({
-                    x: 4 + (index * 212) / Math.max(1, trend.appliedPts.length - 1),
-                    y: 56 - (point.value / Math.max(1, trend.max)) * 46,
-                  }))
-                )}
-                fill="none"
-                stroke="#28e4ad"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
+              <defs><linearGradient id="mo-health-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#28e4ad" stopOpacity=".38"/><stop offset="1" stopColor="#28e4ad" stopOpacity="0"/></linearGradient></defs>
+              <path d={`${linePath(trend.appliedPts.map((point, index) => ({ x: 4 + (index * 212) / Math.max(1, trend.appliedPts.length - 1), y: 56 - (point.value / Math.max(1, trend.max)) * 46 })))} L 216,62 L 4,62 Z`} fill="url(#mo-health-fill)" />
+              <path d={linePath(trend.appliedPts.map((point, index) => ({ x: 4 + (index * 212) / Math.max(1, trend.appliedPts.length - 1), y: 56 - (point.value / Math.max(1, trend.max)) * 46 })))} fill="none" stroke="#28e4ad" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
           )}
         </article>
@@ -737,7 +442,7 @@ export default function Overview() {
                   <span>
                     <b>{item.title || item.body || "Update"}</b>
                     <small>
-                      {[item.body, relativeTime(item.createdAt)].filter(Boolean).join(" · ")}
+                      {[item.body, relativeTime(item.createdAt)].filter(Boolean).join(" Â· ")}
                     </small>
                   </span>
                   <FiArrowUpRight className="mo-activity-arrow" />
@@ -762,36 +467,16 @@ export default function Overview() {
           <div className="mo-notice-list">
             {filteredMissed.length ? (
               filteredMissed.map((item, index) => (
-                <button
-                  type="button"
-                  className="mo-notice"
-                  key={item.id || index}
-                  style={{ "--notice-color": COLORS[(index + 3) % COLORS.length] }}
-                  onClick={() =>
-                    item.studentId ? nav(`/manager/students/${item.studentId}`) : nav("/manager/reports")
-                  }
-                >
+                <div className="mo-notice" key={item.name} style={{ "--notice-color": COLORS[(index + 3) % COLORS.length] }}>
                   <i>
                     <FiAlertTriangle />
                   </i>
                   <span>
-                    <b>{item.title || "Overdue task"}</b>
-                    <small>
-                      {[
-                        item.studentName,
-                        item.domain,
-                        item.deadline &&
-                          `Due ${new Date(item.deadline).toLocaleDateString(undefined, {
-                            month: "short",
-                            day: "numeric",
-                          })}`,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </small>
+                    <b>{item.count} overdue {item.count === 1 ? "task" : "tasks"}</b>
+                    <small>{item.name}</small>
                   </span>
                   <em>Overdue</em>
-                </button>
+                </div>
               ))
             ) : (
               <p className="mo-muted">No missed deadlines right now.</p>

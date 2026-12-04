@@ -14,7 +14,7 @@ const readPrefs = () => {
 
 export function ManagerProvider({ children }) {
   const { user } = useAuth();
-  const [data, setData] = useState({ dashboard: null, instructors: [], students: [], notifications: [], missed: [], months: [], byMonth: {} });
+  const [data, setData] = useState({ dashboard: null, instructors: [], notifications: [], missed: [], months: [], byMonth: {} });
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [prefs, setPrefs] = useState(readPrefs);
@@ -31,13 +31,12 @@ export function ManagerProvider({ children }) {
   const refresh = useCallback(async () => {
     try {
       await db.runChecks(user);
-      const [dashboard, first, instructors, notifications, missed, students] = await Promise.all([
+      const [dashboard, first, instructors, notifications, missed] = await Promise.all([
         db.getManagerDashboard(user),
         db.getMonthlyStatus(user),
         db.listInstructors(user),
         db.listNotifications(user),
         db.getMissedDeadlineFeed(user, "All"),
-        db.listStudents(user),
       ]);
       const months = [...first.months].sort(); // oldest first
       const byMonth = {};
@@ -47,7 +46,7 @@ export function ManagerProvider({ children }) {
         const monthly = await Promise.all(months.map((m) => db.getMonthlyStatus(user, m)));
         months.forEach((m, i) => { byMonth[m] = monthly[i].domains; });
       }
-      setData({ dashboard, instructors, notifications, missed, students, months, byMonth });
+      setData({ dashboard, instructors, notifications, missed, months, byMonth });
     } catch (e) {
       setMessage(e.message || "Could not load the data");
     } finally {

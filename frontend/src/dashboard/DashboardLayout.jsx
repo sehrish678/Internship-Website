@@ -56,7 +56,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
 
   const submitManagerSearch = (event) => {
     event.preventDefault();
-    if (isManager) navigate("/manager/students", { state: { search: managerSearch.trim() } });
+    if (isManager) navigate("/manager/reports", { state: { search: managerSearch.trim() } });
     else { setActiveSection("requests"); onSectionChange?.("requests"); }
   };
 
@@ -126,8 +126,8 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
       return;
     }
 
-    if (user?.role === "manager" && notification.instructorId) {
-      navigate(`/manager/instructors/${notification.instructorId}`);
+    if (user?.role === "manager") {
+      navigate(notification.kind?.includes("application") ? "/manager/applications" : "/manager/reports");
     } else if (user?.role === "instructor" && notification.studentId) {
       navigate(`/instructor/students/${notification.studentId}`);
     } else if (notification.link?.startsWith("/")) {
@@ -144,6 +144,11 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
 
   const displayName = user?.name || (user?.role === "manager" ? "Daniel Lewis" : user?.role === "instructor" ? "Dr. Usman Ghani" : "Employee");
   const displayHandle = user?.role === "manager" ? "@danellew02" : user?.role === "instructor" ? "@instructor" : user?.role === "student" ? `Student · ${user?.domain || "Domain"}` : "AI Lab · Team A";
+  const notificationSummary = (item) => {
+    if (!isManager) return { title: item.title, body: item.body };
+    const title = item.kind?.includes("application") ? "Instructor application activity" : item.kind?.includes("missed") ? "Overdue work alert" : item.kind === "message" ? "Instructor message" : "Manager activity";
+    return { title, body: item.domain || "Organization update" };
+  };
 
   return (
     <div className={`dl dl-${user?.role || "user"}`}>
@@ -199,7 +204,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
             <div>{isStaff ? isInstructor && activeSection === "requests" ? <><h1>Requests</h1><p>Review student applications and applicant details.</p></> : <><h1 className="dl-manager-greeting"><span className="dl-greeting-text">Welcome back, {user?.name || (isManager ? "Manager" : "Instructor")}!</span> <span className="dl-greeting-wave" aria-hidden="true">👋</span></h1><p>{isManager ? "Here’s an overview of your institution’s performance." : "Here’s what’s happening with your students today."}</p></> : user?.role === "student" ? <><h1 className="dl-manager-greeting"><span className="dl-greeting-text">Welcome back, {user?.name || "Student"}!</span> <span className="dl-greeting-wave" aria-hidden="true">👋</span></h1><p>Continue learning — your tasks, updates, and progress in one place.</p></> : <><h1>{title}</h1><p>{subtitle}</p></>}</div>
           </div>
           <div className="dl-top-actions">
-            {isStaff && <form className="dl-manager-search" onSubmit={submitManagerSearch} role="search"><FiSearch /><input ref={managerSearchRef} type="search" value={managerSearch} onChange={(event) => setManagerSearch(event.target.value)} placeholder={isManager ? "Search students..." : "Search students, tasks..."} aria-label="Search students and tasks" /><button type="button" onClick={() => { managerSearchRef.current?.focus(); managerSearchRef.current?.select(); }} aria-label="Focus search">Ctrl + K</button></form>}
+            {isStaff && <form className="dl-manager-search" onSubmit={submitManagerSearch} role="search"><FiSearch /><input ref={managerSearchRef} type="search" value={managerSearch} onChange={(event) => setManagerSearch(event.target.value)} placeholder={isManager ? "Search reports..." : "Search students, tasks..."} aria-label={isManager ? "Search manager reports" : "Search students and tasks"} /><button type="button" onClick={() => { managerSearchRef.current?.focus(); managerSearchRef.current?.select(); }} aria-label="Focus search">Ctrl + K</button></form>}
             <div className="dl-bell-wrap" ref={notificationRef}>
               <button className="dl-bell" aria-label="Notifications" aria-expanded={bell} onClick={toggleBell}>
                 <FiBell />
@@ -223,7 +228,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                                 key={n.id}
                                 onClick={() => openNotification(n)}
                               >
-                                {n.title}<small>{n.body}</small>
+                                {notificationSummary(n).title}<small>{notificationSummary(n).body}</small>
                               </button>
                             ))}
                           </>
@@ -237,7 +242,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                                 key={n.id}
                                 onClick={() => openNotification(n)}
                               >
-                                {n.title}<small>{n.body}</small>
+                                {notificationSummary(n).title}<small>{notificationSummary(n).body}</small>
                               </button>
                             ))}
                           </>

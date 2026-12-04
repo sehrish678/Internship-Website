@@ -11,8 +11,7 @@ const META = {
   "/manager": ["Manager overview", "Students, applications and instructor activity at a glance."],
   "/manager/reports": ["Reports", "Monthly status, instructor performance and missed deadlines."],
   "/manager/applications": ["Instructor applications", "Approve or reject instructors who want to join."],
-  "/manager/instructors": ["Instructors", "Browse instructor profiles and assigned students."],
-  "/manager/students": ["Students", "Every student across all active domains."],
+  "/manager/instructors": ["Instructors", "Search active instructors and review aggregate assignments."],
   "/manager/settings": ["Settings", "Your profile and how this dashboard behaves."],
   "/manager/messages": ["Messages", "Chat with active instructors across the organization."],
 };
@@ -21,9 +20,7 @@ function Shell() {
   const { pathname } = useLocation();
   const { message, prefs } = useManager();
   const pagePath = pathname.replace(/\/$/, "");
-  const [title, subtitle] = pagePath.startsWith("/manager/students/")
-    ? ["Student profile", "Review student details, activity, and assigned work."]
-    : META[pagePath] || META["/manager"];
+  const [title, subtitle] = META[pagePath] || META["/manager"];
 
   // Every new tab opens at the top of its page
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);

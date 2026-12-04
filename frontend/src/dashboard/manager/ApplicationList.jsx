@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FiCheck, FiX, FiUserCheck, FiMessageSquare } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import { FiCheck, FiX, FiUserCheck } from "react-icons/fi";
 import { useManager } from "./ManagerData";
 import ConfirmModal from "./ConfirmModal";
 import { Avatar } from "../shared/index";
@@ -9,7 +9,6 @@ const when = (v) => (v ? new Date(v).toLocaleDateString(undefined, { day: "numer
 
 export default function ApplicationList({ items, emptyTitle, emptyText }) {
   const { setInstructorStatus } = useManager();
-  const navigate = useNavigate();
   const [rejecting, setRejecting] = useState(null);
 
   const confirmReject = async () => {
@@ -25,13 +24,10 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
         <ul className="mg-apps">
           {items.map((i) => (
             <li className="mg-app" key={i.id}>
-              <Link to={`/manager/instructors/${encodeURIComponent(i.id)}`} className="mg-app-profile">
+              {i.status === "pending" ? <Link to={`/manager/instructors/${encodeURIComponent(i.id)}`} className="mg-app-profile">
                 <Avatar name={i.name || "Instructor"} size="md" />
-                <span className="mg-app-info">
-                  <b>{i.name}</b>
-                  <small>{[i.domain, i.email, when(i.createdAt) && `applied ${when(i.createdAt)}`].filter(Boolean).join(" · ")}</small>
-                </span>
-              </Link>
+                <span className="mg-app-info"><b>{i.name}</b><small>{[i.domain, i.email, when(i.createdAt) && `applied ${when(i.createdAt)}`].filter(Boolean).join(" · ")}</small></span>
+              </Link> : <div className="mg-app-profile mg-app-reviewed"><span className={`md-status ${i.status}`}>{i.status === "active" ? "Approved" : i.status}</span><span className="mg-app-info"><b>Application reviewed</b><small>Applicant details are hidden after review.</small></span></div>}
               <div className="mg-actions">
                 {i.status === "pending" && (
                   <>
@@ -43,11 +39,6 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
                   <button className="mg-btn ok" onClick={() => setInstructorStatus(i.id, "active", `${i.name} approved`)}><FiCheck /> Reconsider</button>
                 )}
                 {i.status !== "pending" && i.status !== "rejected" && <span className={`md-status ${i.status}`}>{i.status}</span>}
-                {i.status === "active" && (
-                  <button className="mg-btn ok" onClick={() => navigate("/manager/messages", { state: { instructorId: i.id } })}>
-                    <FiMessageSquare /> Chat
-                  </button>
-                )}
               </div>
             </li>
           ))}
