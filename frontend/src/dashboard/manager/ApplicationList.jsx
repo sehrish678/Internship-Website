@@ -24,21 +24,13 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
         <ul className="mg-apps">
           {items.map((i) => (
             <li className="mg-app" key={i.id}>
-              {i.status === "pending" ? <Link to={`/manager/instructors/${encodeURIComponent(i.id)}`} className="mg-app-profile">
-                <Avatar name={i.name || "Instructor"} size="md" />
+              <Link to={`/manager/instructors/${encodeURIComponent(i.id)}`} className="mg-app-profile">
+                <Avatar name={i.name || "Instructor"} src={i.avatarUrl} size="md" />
                 <span className="mg-app-info"><b>{i.name}</b><small>{[i.domain, i.email, when(i.createdAt) && `applied ${when(i.createdAt)}`].filter(Boolean).join(" · ")}</small></span>
-              </Link> : <div className="mg-app-profile mg-app-reviewed"><span className={`md-status ${i.status}`}>{i.status === "active" ? "Approved" : i.status}</span><span className="mg-app-info"><b>Application reviewed</b><small>Applicant details are hidden after review.</small></span></div>}
+              </Link>
               <div className="mg-actions">
-                {i.status === "pending" && (
-                  <>
-                    <button className="mg-btn ok" onClick={() => setInstructorStatus(i.id, "active", `${i.name} approved`)}><FiCheck /> Approve</button>
-                    <button className="mg-btn warn" onClick={() => setRejecting(i)}><FiX /> Reject</button>
-                  </>
-                )}
-                {i.status === "rejected" && (
-                  <button className="mg-btn ok" onClick={() => setInstructorStatus(i.id, "active", `${i.name} approved`)}><FiCheck /> Reconsider</button>
-                )}
-                {i.status !== "pending" && i.status !== "rejected" && <span className={`md-status ${i.status}`}>{i.status}</span>}
+                <button className="mg-btn ok" onClick={() => setInstructorStatus(i.id, "active", `${i.name} approved`)}><FiCheck /> Approve</button>
+                <button className="mg-btn warn" onClick={() => setRejecting(i)}><FiX /> Reject</button>
               </div>
             </li>
           ))}
@@ -49,7 +41,7 @@ export default function ApplicationList({ items, emptyTitle, emptyText }) {
         open={!!rejecting}
         kicker="[ APPLICATION ]"
         title={`Reject ${rejecting?.name || ""}?`}
-        body="They won't be able to sign in. You can approve them again later from the Instructor applications page."
+        body="This application will be rejected and removed from the applications list."
         confirmLabel="Reject application"
         onCancel={() => setRejecting(null)}
         onConfirm={confirmReject}

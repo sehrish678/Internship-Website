@@ -5,6 +5,7 @@ const env = require('../config/env');
 const { query, withTransaction } = require('../db/pool');
 const ApiError = require('../utils/ApiError');
 const { hashPassword, comparePassword, DUMMY_HASH } = require('../utils/password');
+const { removeFile, resolveStoragePath } = require('../utils/files');
 
 function mapDuplicateEmail(err) {
   if (err && err.code === '23505' && err.constraint === 'users_email_lower_uidx') {
@@ -223,13 +224,14 @@ async function registerInstructor(data, file) {
 
 async function getCurrentUser(userId) {
   const { rows } = await query(
-    'SELECT id, full_name, email, role, account_status, created_at, last_login_at FROM users WHERE id = $1',
+    'SELECT id, full_name, email, role, account_status, avatar_storage_key, updated_at, created_at, last_login_at FROM users WHERE id = $1',
     [userId]
   );
   const u = rows[0];
   if (!u) return null;
   const user = {
     id: u.id, fullName: u.full_name, email: u.email, role: u.role, accountStatus: u.account_status,
+    avatarUrl: u.avatar_storage_key ? `/api/auth/avatar/${u.id}?v=${new Date(u.updated_at).getTime()}` : null,
     createdAt: u.created_at, lastLoginAt: u.last_login_at, dashboardAccess: u.account_status === 'active', instructor: null, student: null,
   };
 
@@ -296,9 +298,55 @@ async function logout(userId, tokenVersion) {
   await query('UPDATE users SET token_version = token_version + 1 WHERE id = $1 AND token_version = $2', [userId, tokenVersion]);
 }
 
+async function updateAccountProfile(userId, role, data) {
+  const allowed = role === 'instructor' ? ['fullName', 'email'] : role === 'student' ? ['email'] : [];
+  if (!allowed.length || Object.keys(data).some((key) => !allowed.includes(key))) {
+    throw new ApiError(403, 'You are not allowed to update these account details');
+  }
+  const fields = [];
+  const values = [];
+  if (data.fullName !== undefined) { values.push(String(data.fullName).trim()); fields.push(`full_name = $${values.length}`); }
+  if (data.email !== undefined) { values.push(String(data.email).trim().toLowerCase()); fields.push(`email = $${values.length}`); }
+  if (!fields.length || values.some((value) => !value)) throw new ApiError(422, 'Provide a valid name or email');
+  if (data.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) throw new ApiError(422, 'Enter a valid email address');
+  if (data.fullName !== undefined && String(data.fullName).trim().length < 2) throw new ApiError(422, 'Name must contain at least 2 characters');
+  values.push(userId, role);
+  try {
+    const { rows } = await query(`UPDATE users SET ${fields.join(', ')}, updated_at = now() WHERE id = $${values.length - 1} AND role = $${values.length} RETURNING id`, values);
+    if (!rows[0]) throw new ApiError(404, 'Account not found');
+    return getCurrentUser(userId);
+  } catch (error) { throw mapDuplicateEmail(error); }
+}
+
+async function changePassword(userId, currentPassword, newPassword) {
+  const { rows } = await query('SELECT password_hash FROM users WHERE id = $1', [userId]);
+  if (!rows[0] || !(await comparePassword(currentPassword, rows[0].password_hash))) throw new ApiError(400, 'Current password is incorrect');
+  const passwordHash = await hashPassword(newPassword);
+  await query('UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2', [passwordHash, userId]);
+}
+
+async function setAvatar(userId, file) {
+  const key = `avatars/${require('path').basename(file.filename)}`;
+  const previous = await query('SELECT avatar_storage_key FROM users WHERE id = $1', [userId]);
+  if (!previous.rows[0]) throw new ApiError(404, 'Account not found');
+  const { rows } = await query('UPDATE users SET avatar_storage_key = $1 WHERE id = $2 RETURNING avatar_storage_key, updated_at', [key, userId]);
+  if (!rows[0]) throw new ApiError(404, 'Account not found');
+  // Old media is cleaned after the new file has been committed.
+  if (previous.rows[0]?.avatar_storage_key && previous.rows[0].avatar_storage_key !== key) {
+    await removeFile(resolveStoragePath(previous.rows[0].avatar_storage_key));
+  }
+  return { avatarUrl: `/api/auth/avatar/${userId}?v=${new Date(rows[0].updated_at).getTime()}` };
+}
+
+async function getAvatarKey(userId) {
+  const { rows } = await query('SELECT avatar_storage_key FROM users WHERE id = $1', [userId]);
+  if (!rows[0]?.avatar_storage_key) throw new ApiError(404, 'Profile picture not found');
+  return rows[0].avatar_storage_key;
+}
+
 async function listDomains() {
   const { rows } = await query('SELECT id, name FROM domains WHERE is_active = true ORDER BY name');
   return rows;
 }
 
-module.exports = { registerStudent, registerInstructor, getCurrentUser, login, logout, listDomains };
+module.exports = { registerStudent, registerInstructor, getCurrentUser, login, logout, listDomains, updateAccountProfile, changePassword, setAvatar, getAvatarKey };

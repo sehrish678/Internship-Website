@@ -19,6 +19,7 @@ import {
   FiBookOpen,
   FiActivity,
   FiCalendar,
+  FiSettings,
 } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
@@ -27,9 +28,11 @@ import { Avatar } from "./shared/index";
 import instructorRobot from "../assets/WhatsApp Image 2026-11-26 at 3.32.21 PM.png";
 import "./shared/SpinMaaserDashboard.css";
 import MessagesPage from "./shared/MessagesPage";
+import WorkspaceSettings from "./WorkspaceSettings";
 import InstructorDailyUpdates from "./InstructorDailyUpdates";
 import useInView from "../hooks/useInView";
 import "./instructor-dashboard.css";
+import "./instructor-student-profile.css";
 
 const FILTERS = ["All", "Pending", "Enrolled", "Blocked"];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -556,7 +559,7 @@ function TopLearnersTable({ report, onSelectStudent, onNavigate }) {
             title="Click to view learner details"
           >
             <div className="id-ref-item-col">
-              <Avatar name={row.name} size="sm" />
+              <Avatar name={row.name} src={row.student?.avatarUrl} size="sm" />
               <div className="id-ref-item-info">
                 <b>{row.name}</b>
                 <small>{row.sub}</small>
@@ -874,7 +877,7 @@ function KpiMetricsWidget({ studentsCount, tasksCount, completedCount, pendingCo
 /* ==========================================================================
    MAIN INSTRUCTOR DASHBOARD
    ========================================================================== */
-function InstructorOverview({ user, students, tasks, studentTasks = [], pendingProgressUpdates = [], overdueCount, onNavigate, onOpenEnrollmentRequest, onOpenProgressRequest, onOpenStudent, onChangeStatus }) {
+function InstructorOverview({ user, students, tasks, studentTasks = [], pendingProgressUpdates = [], overdueCount, onNavigate, onOpenEnrollmentRequest, onOpenProgressRequest, onOpenStudent, onMessageStudent, onChangeStatus }) {
   const pendingStudents = students.filter((student) => student.status === "pending");
   const activeStudents = students.filter((student) => student.status === "enrolled").length;
   const submittedTasks = tasks.filter((task) => task.status === "submitted");
@@ -904,7 +907,7 @@ function InstructorOverview({ user, students, tasks, studentTasks = [], pendingP
     onNavigate={onNavigate}
   />
   <p className="id-ref-roster-note">{domain}</p>
-</article>      <article className="id-ref-submissions"><header><h3>Pending Submissions</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header><div className="id-ref-submission-count"><span><FiFileText /></span><b>{submittedTasks.length}</b><small>Awaiting review</small></div><div className="id-ref-submission-list">{submittedTasks.slice(0,3).map((task,index)=><div key={task.id}><Avatar name={task.studentName || "Student"} size="sm"/><span><b>{task.studentName || "Student"}</b><small>{task.title || "Assignment"}</small></span><time>{index+1}h ago</time></div>)}{!submittedTasks.length&&<p className="id-ref-empty-state"><FiFileText /><b>All caught up</b><span>No new submissions to review.</span></p>}</div></article>
+    </article>      <article className="id-ref-submissions"><header><h3>Pending Submissions</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header><div className="id-ref-submission-count"><span><FiFileText /></span><b>{submittedTasks.length}</b><small>Awaiting review</small></div><div className="id-ref-submission-list">{submittedTasks.slice(0,3).map((task,index)=><div key={task.id}><Avatar name={task.studentName || "Student"} size="sm"/><span><b>{task.studentName || "Student"}</b><small>{task.title || "Assignment"}</small></span><button type="button" className="id-chat-student-link" onClick={() => onMessageStudent({ id: task.studentId, name: task.studentName })} aria-label={`Message ${task.studentName || "student"}`}>Message</button><time>{index+1}h ago</time></div>)}{!submittedTasks.length&&<p className="id-ref-empty-state"><FiFileText /><b>All caught up</b><span>No new submissions to review.</span></p>}</div></article>
     </div>
 
 
@@ -936,7 +939,7 @@ function InstructorOverview({ user, students, tasks, studentTasks = [], pendingP
         className={`id-req-row tone-${i % 3}`}
         onClick={() => onOpenEnrollmentRequest(student.id)}
       >
-        <Avatar name={student.name} size="md" />
+        <Avatar name={student.name} src={student.avatarUrl} size="md" />
         <span className="id-req-copy">
           <b>{student.name}</b>
           <small>Requested to join {domain}</small>
@@ -963,7 +966,7 @@ function InstructorOverview({ user, students, tasks, studentTasks = [], pendingP
         className={`id-req-row tone-${(i + 1) % 3}`}
         onClick={() => onOpenProgressRequest(update.id)}
       >
-        <Avatar name={update.studentName || "Student"} size="md" />
+        <Avatar name={update.studentName || "Student"} src={students.find((item) => item.id === update.studentId)?.avatarUrl} size="md" />
         <span className="id-req-copy">
           <b>{update.studentName || "Student"}</b>
           <small>{update.taskTitle || "Task"}</small>
@@ -1228,6 +1231,13 @@ export default function InstructorDashboard() {
     navigate(`/instructor/students/${encodeURIComponent(student.id)}`);
   };
 
+  const messageStudent = (student) => {
+    if (!student?.id) return;
+    setMessageTarget(student.id);
+    setMessageTargetName(student.name || "Student");
+    navigateSection("messages");
+  };
+
   const openEnrollmentRequest = (studentId) => {
     setFilter("All");
     setQuery("");
@@ -1298,7 +1308,7 @@ export default function InstructorDashboard() {
   };
 
   const navigateSection = useCallback((sectionId) => {
-    const linkIds = ["overview", "requests", "leaves", "report", "tasks", "daily-updates", "messages"];
+    const linkIds = ["overview", "requests", "leaves", "report", "tasks", "daily-updates", "messages", "settings"];
     const idx = linkIds.indexOf(sectionId);
     if (idx !== -1) {
       const navButtons = document.querySelectorAll(".dl-side nav button");
@@ -1333,6 +1343,7 @@ export default function InstructorDashboard() {
     { id: "tasks", label: "Student tasks", icon: FiFileText },
     { id: "daily-updates", label: "Daily updates", icon: FiClock, badge: studentTasks.reduce((count, task) => count + (task.pendingUpdatesCount || 0), 0) || undefined },
     { id: "messages", label: "Messages", icon: FiMessageSquare },
+    { id: "settings", label: "Settings", icon: FiSettings },
   ];
 
   return (
@@ -1365,6 +1376,7 @@ export default function InstructorDashboard() {
             onOpenEnrollmentRequest={openEnrollmentRequest}
             onOpenProgressRequest={openProgressRequest}
             onOpenStudent={openStudent}
+            onMessageStudent={messageStudent}
             onChangeStatus={changeStatus}
           />
         </div>
@@ -1427,7 +1439,7 @@ export default function InstructorDashboard() {
             className={`rq-item ${selectedRequest?.id === student.id ? "active" : ""}`}
             onClick={() => setSelectedRequestId(student.id)}
           >
-            <Avatar name={student.name} size="md" />
+            <Avatar name={student.name} src={student.avatarUrl} size="md" />
             <span className="rq-item-copy">
               <b>{student.name}</b>
               <small>{student.email || "No email provided"}</small>
@@ -1444,7 +1456,7 @@ export default function InstructorDashboard() {
       {selectedRequest ? (
         <article className="rq-detail">
           <header className="rq-detail-head">
-            <Avatar name={selectedRequest.name} size="lg" />
+            <Avatar name={selectedRequest.name} src={selectedRequest.avatarUrl} size="lg" />
             <div className="rq-detail-id">
               <h3>{selectedRequest.name}</h3>
               <p>{selectedRequest.email || "No email provided"}</p>
@@ -1495,6 +1507,7 @@ export default function InstructorDashboard() {
             {selectedRequest.status === "enrolled" && (
               <>
                 <button type="button" className="rq-btn primary" onClick={() => openStudent(selectedRequest)}>View full profile</button>
+                <button type="button" className="rq-btn" onClick={() => messageStudent(selectedRequest)}>Message student</button>
                 <button type="button" className="rq-btn danger" onClick={() => setConfirm({ student: selectedRequest, status: "blocked" })}>Block student</button>
               </>
             )}
@@ -1698,6 +1711,7 @@ export default function InstructorDashboard() {
                           >
                             {s.name}
                           </button>
+                          <button type="button" className="id-inline-chat" onClick={() => messageStudent(s)} aria-label={`Message ${s.name}`}>Message</button>
                         </td>
                         <td>
                           <span className={`id-badge ${s.status}`}>{s.status}</span>
@@ -1725,7 +1739,7 @@ export default function InstructorDashboard() {
                 return <button key={status} type="button" className={studentTaskFilter === status ? "active" : ""} onClick={() => setStudentTaskFilter(status)} aria-pressed={studentTaskFilter === status}>{status}<b>{count}</b></button>;
               })}
             </div>
-            {loading ? <div className="id-task-loading" role="status"><i aria-hidden="true"/>Loading student tasks…</div> : filteredStudentTasks.length === 0 ? <div className="id-empty"><FiFileText/><b>No student tasks in this filter</b><span>{studentTasks.length ? "Choose another status to see student tasks." : "Student-created tasks will appear here."}</span></div> : <div className="id-table-scroll"><table className="id-table"><thead><tr><th>Student</th><th>Task</th><th>Deadline</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>{filteredStudentTasks.map((task) => { const completed = String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100; return <tr key={task.id}><td>{task.studentName || "Student"}</td><td>{task.title}</td><td>{task.deadline}</td><td><span className={`id-badge ${String(task.status).toLowerCase().replaceAll(" ", "-")}`}>{task.status}</span></td><td>{task.progress ?? 0}%</td><td>{completed ? <span className="id-completed-deadline-lock">Completed</span> : <button type="button" className="id-deadline-action" onClick={() => setDeadlineEdit({ id: task.id, deadline: String(task.deadline).slice(0, 10), title: task.title })}>Edit/Extend deadline</button>}</td></tr>; })}</tbody></table></div>}
+            {loading ? <div className="id-task-loading" role="status"><i aria-hidden="true"/>Loading student tasks…</div> : filteredStudentTasks.length === 0 ? <div className="id-empty"><FiFileText/><b>No student tasks in this filter</b><span>{studentTasks.length ? "Choose another status to see student tasks." : "Student-created tasks will appear here."}</span></div> : <div className="id-table-scroll"><table className="id-table"><thead><tr><th>Student</th><th>Task</th><th>Deadline</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>{filteredStudentTasks.map((task) => { const completed = String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100; return <tr key={task.id}><td>{task.studentName || "Student"}<button type="button" className="id-inline-chat" onClick={() => messageStudent({ id: task.studentId, name: task.studentName })} aria-label={`Message ${task.studentName || "student"}`}>Message</button></td><td>{task.title}</td><td>{task.deadline}</td><td><span className={`id-badge ${String(task.status).toLowerCase().replaceAll(" ", "-")}`}>{task.status}</span></td><td>{task.progress ?? 0}%</td><td>{completed ? <span className="id-completed-deadline-lock">Completed</span> : <button type="button" className="id-deadline-action" onClick={() => setDeadlineEdit({ id: task.id, deadline: String(task.deadline).slice(0, 10), title: task.title })}>Edit/Extend deadline</button>}</td></tr>; })}</tbody></table></div>}
             {deadlineEdit && <div className="id-deadline-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeadlineEdit(null); }}><form className="id-deadline-form" role="dialog" aria-modal="true" aria-labelledby="id-deadline-title" onSubmit={saveDeadline}><h3 id="id-deadline-title">Edit task deadline</h3><b>{deadlineEdit.title}</b><label>New deadline<input type="date" required min={today()} value={deadlineEdit.deadline} onChange={(event) => setDeadlineEdit((old) => ({ ...old, deadline: event.target.value }))}/></label><div><button type="submit" disabled={deadlineBusy}>{deadlineBusy ? "Saving…" : "Save deadline"}</button><button type="button" onClick={() => setDeadlineEdit(null)}>Cancel</button></div></form></div>}
 
             {false && (<>
@@ -1810,6 +1824,7 @@ export default function InstructorDashboard() {
               preOpenUserName={messageTargetName}
             />
           </section>
+          <section className="id-settings-tab" id="settings"><WorkspaceSettings students={students} /></section>
           <InstructorDailyUpdates notify={toastMsg} onReviewed={refresh} focusUpdateId={focusedProgressUpdateId} />
         </div>
 

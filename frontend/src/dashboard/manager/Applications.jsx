@@ -4,15 +4,15 @@ import ApplicationList from "./ApplicationList";
 import { STATUS_COLORS } from "./helpers";
 import "./Applications.css";
 
-const FILTERS = [["all", "All", null], ["pending", "Pending", "pending"], ["rejected", "Rejected", "rejected"], ["blocked", "Blocked", "blocked"]];
-const COLOR = { pending: STATUS_COLORS.pending, rejected: STATUS_COLORS.rejected, blocked: STATUS_COLORS.blocked };
+const FILTERS = [["all", "All", null], ["pending", "Pending", "pending"]];
+const COLOR = { pending: STATUS_COLORS.pending };
 
 export default function Applications() {
   const { instructors } = useManager();
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
 
-  const searched = instructors.filter((i) => i.applicationStatus !== "approved" && !["active", "blocked"].includes(i.status) && `${i.name || ""} ${i.email || ""} ${i.domain || ""}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const searched = instructors.filter((i) => i.status === "pending" && `${i.name || ""} ${i.email || ""} ${i.domain || ""}`.toLowerCase().includes(q.trim().toLowerCase()));
   const count = (status) => (status ? searched.filter((i) => i.status === status).length : searched.length);
   const wanted = FILTERS.find((item) => item[0] === filter)?.[2];
   const items = wanted ? searched.filter((i) => i.status === wanted) : searched;

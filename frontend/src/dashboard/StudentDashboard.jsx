@@ -15,6 +15,7 @@ import {
   Toast, ConfirmModal, Drawer, EmptyState, Skeleton, StatusBadge, Avatar,
 } from "./shared/index";
 import MessagesPage from "./shared/MessagesPage";
+import WorkspaceSettings from "./WorkspaceSettings";
 import "./student-dashboard.css";
 import "./shared/shared.css";
 
@@ -1278,32 +1279,8 @@ export default function StudentDashboard() {
 
         <section className="sd2-section" id="sd2-notifications"><div className="sd2-page-head"><span className="sh-kicker">[ UPDATES ]</span><h2>Notifications</h2><p>Stay up to date with messages and task activity.</p></div><div className="sh-card"><p>Open the bell in the header to read your notifications.</p></div></section>
         <section className="sd2-section" id="sd2-settings">
-          <div className="sd2-unified-panel sd2-settings-panel">
-            <div className="sd2-unified-head">
-              <div>
-                <span className="sh-kicker">[ ACCOUNT ]</span>
-                <h2>Profile & settings</h2>
-                <p>Review your student profile details and current leave allowance.</p>
-              </div>
-            </div>
-            <div className="sd2-settings-card sd2-settings-inline">
-              <div className="sd2-settings-avatar" aria-hidden="true">{(user?.name || "S").trim().charAt(0).toUpperCase()}</div>
-              <div className="sd2-settings-intro">
-                <span className="sd2-settings-eyebrow">STUDENT PROFILE</span>
-                <h3>{user?.name || "Student"}</h3>
-                <p>Your learning account is active.</p>
-              </div>
-              <div className="sd2-settings-details">
-                <div><span>Full name</span><strong>{user?.name || "Not provided"}</strong></div>
-                <div><span>Learning domain</span><strong>{user?.domain || "Not assigned"}</strong></div>
-                <div><span>Account type</span><strong>Student</strong></div>
-                <div><span>Total allowed leaves</span><strong>{leaveBalance.allowedLeaves} days</strong></div>
-                <div><span>Approved leaves taken</span><strong>{leaveBalance.approvedDays} days</strong></div>
-                <div><span>Remaining leaves</span><strong>{leaveBalance.remainingLeaves} days</strong></div>
-              </div>
-              <p className="sd2-settings-note">Need to update your account information? Contact your program instructor.</p>
-            </div>
-          </div>
+          <WorkspaceSettings />
+          <div className="sd2-unified-panel sd2-settings-panel"><p className="sd2-settings-note">Leave allowance: {leaveBalance.allowedLeaves} days · {leaveBalance.remainingLeaves} days remaining.</p></div>
         </section>
 
         {/* ═══════ NOTIFICATIONS ═══════ */}

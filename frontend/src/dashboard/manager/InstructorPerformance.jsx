@@ -37,7 +37,7 @@ export default function InstructorPerformance() {
           {applicationPending ? (
             <>
               <section className="panel pf-card pf-profile">
-                <Avatar name={instructor.fullName || "Instructor"} size="xl" />
+                <Avatar name={instructor.fullName || "Instructor"} src={instructor.avatarUrl} size="xl" />
                 <div className="pf-profile-id"><span className="md-kicker">[ APPLICATION REVIEW ]</span><h1>{instructor.fullName}</h1><p>{instructor.domainName || "No domain selected"}</p>
                   <div className="pf-meta"><span className="pf-chip pending">Pending review</span><span>{instructor.email}</span><span>Submitted {instructor.submittedAt ? new Date(instructor.submittedAt).toLocaleDateString() : "date unavailable"}</span></div>
                 </div>
@@ -59,7 +59,7 @@ export default function InstructorPerformance() {
           ) : isActive ? (
             <>
               <section className="panel pf-card pf-profile">
-                <Avatar name={instructor.fullName || "Instructor"} size="xl" />
+                <Avatar name={instructor.fullName || "Instructor"} src={instructor.avatarUrl} size="xl" />
                 <div className="pf-profile-id"><span className="md-kicker">[ INSTRUCTOR SUMMARY ]</span><h1>{instructor.fullName}</h1><p>{instructor.domainName || "No domain assigned"}</p>
                   <div className="pf-meta"><span className="pf-chip active">Active</span><span>{assignedStudents} enrolled {assignedStudents === 1 ? "student" : "students"}</span></div>
                 </div>

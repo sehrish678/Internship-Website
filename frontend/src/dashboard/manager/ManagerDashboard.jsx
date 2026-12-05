@@ -688,7 +688,7 @@ export default function ManagerDashboard() {
                         >
                           <td>
                             <div className="pf-person">
-                              <Avatar name={i.name} size="md" />
+                              <Avatar name={i.name} src={i.avatarUrl} size="md" />
                               <span>
                                 <b>{i.name}</b>
                                 <small>{i.domain || "No domain assigned"}</small>

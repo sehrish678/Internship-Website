@@ -4,6 +4,8 @@ import { FiArrowLeft, FiSearch, FiUsers, FiX, FiChevronRight } from "react-icons
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
 import { Avatar } from "./shared/index";
+import { useManager } from "./manager/ManagerData";
+import ConfirmModal from "./manager/ConfirmModal";
 import "./manager/manager.css";
 
 /* ------------------------------------------------------------------ */
@@ -91,6 +93,7 @@ function Ring({ value }) {
 function ProjectDrawer({ item, instructor, onClose }) {
   const ref = useRef(null);
   const { project, student } = item;
+  const instructorName = instructor.fullName || instructor.full_name || instructor.name || "Instructor";
   const state = projectState(project);
   const v = approvedOf(project);
 
@@ -133,14 +136,14 @@ function ProjectDrawer({ item, instructor, onClose }) {
 
         <div className="mx-drawer-body">
           <div className="mx-drawer-student">
-            <Avatar name={student.name} size="md" />
-            <span><b>{student.name}</b><small>Student of {instructor.name}</small></span>
+            <Avatar name={student.name} src={student.avatarUrl} size="md" />
+            <span><b className="mx-role-heading mx-drawer-role">Student: {student.name}</b><small>Instructor: {instructorName}</small></span>
           </div>
 
           <section>
             <h3>Approved progress</h3>
             <Bar value={v} />
-            <p className="mx-note">Only progress approved by {instructor.name} is counted.</p>
+            <p className="mx-note">Only progress approved by {instructorName} is counted.</p>
           </section>
 
           <dl className="mx-facts">
@@ -179,19 +182,67 @@ function ProjectDrawer({ item, instructor, onClose }) {
   );
 }
 
-/* One card per student, listing every project they work on */
-function StudentCard({ student, onOpen }) {
-  const [all, setAll] = useState(false);
+function AllProjectsDrawer({ student, onClose, onOpenProject }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const node = ref.current;
+    const focusable = () => [...node.querySelectorAll("button:not([disabled])")];
+    focusable()[0]?.focus();
+    document.body.style.overflow = "hidden";
+    const onKey = (event) => {
+      if (event.key === "Escape") { event.preventDefault(); onClose(); return; }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1).focus(); }
+      else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; previous?.focus?.(); };
+  }, [onClose]);
+
+  return (
+    <div className="mx-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <aside ref={ref} className="mx-drawer" role="dialog" aria-modal="true" aria-labelledby="mx-projects-title">
+        <header className="mx-drawer-head">
+          <div>
+            <span className="mx-role-label">Student projects</span>
+            <h2 id="mx-projects-title">All projects for {student.name}</h2>
+          </div>
+          <button type="button" className="mx-x" aria-label="Close all projects" onClick={onClose}><FiX /></button>
+        </header>
+        <div className="mx-drawer-body mx-all-projects">
+          {student.projects.map((project) => {
+            const state = projectState(project);
+            const progress = approvedOf(project);
+            return (
+              <button type="button" className="mx-all-project" key={project.id} onClick={() => onOpenProject({ project, student })}>
+                <span className="mx-all-project-head"><b>{project.title}</b><span className={`mx-pill ${state.key}`}>{state.label}</span></span>
+                <Bar value={progress} />
+                <small>{day(project.deadline) ? `Due ${day(project.deadline)}` : "No deadline"}</small>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* Compact student summary with one current project */
+function StudentCard({ student, onOpen, onOpenAllProjects }) {
   const st = studentStats(student);
   const h = health(st);
-  const shown = all ? student.projects : student.projects.slice(0, 4);
+  const currentProject = student.projects.find((project) => !isDone(project)) || student.projects[0];
 
   return (
     <article className="mx-scard">
       <header>
-        <Avatar name={student.name} size="md" />
+        <Avatar name={student.name} src={student.avatarUrl} size="md" />
         <div className="mx-scard-id">
-          <b>{student.name}</b>
+          <span className="mx-role-label">Student</span>
+          <h4 className="mx-student-heading">{student.name}</h4>
           <small>{st.total ? `${st.done}/${st.total} projects approved${st.late ? ` · ${st.late} overdue` : ""}` : "No projects yet"}</small>
         </div>
         <div className="mx-scard-score">
@@ -204,27 +255,22 @@ function StudentCard({ student, onOpen }) {
         <p className="mx-muted mx-scard-empty">This student has not started any project.</p>
       ) : (
         <ul className="mx-proj-list">
-          {shown.map((p) => {
-            const s = projectState(p);
-            return (
-              <li key={p.id}>
-                <button type="button" className="mx-proj" onClick={() => onOpen({ project: p, student })} aria-label={`Open details for ${p.title}`}>
-                  <span className="mx-proj-top">
-                    <b>{p.title}</b>
-                    <small className={s.key === "behind" ? "mx-bad" : ""}>{s.label}{day(p.deadline) && s.key !== "track" ? ` · due ${day(p.deadline)}` : ""}</small>
-                  </span>
-                  <Bar value={approvedOf(p)} />
-                  <FiChevronRight className="mx-proj-go" aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
+          <li>
+            <button type="button" className="mx-proj" onClick={() => onOpen({ project: currentProject, student })} aria-label={`Open details for ${currentProject.title}`}>
+              <span className="mx-proj-top">
+                <b>{currentProject.title}</b>
+                <small className={projectState(currentProject).key === "behind" ? "mx-bad" : ""}>{projectState(currentProject).label}{day(currentProject.deadline) && projectState(currentProject).key !== "track" ? ` · due ${day(currentProject.deadline)}` : ""}</small>
+              </span>
+              <Bar value={approvedOf(currentProject)} />
+              <FiChevronRight className="mx-proj-go" aria-hidden="true" />
+            </button>
+          </li>
         </ul>
       )}
 
-      {student.projects.length > 4 && (
-        <button type="button" className="mx-more" onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${student.projects.length} projects`}
+      {student.projects.length > 1 && (
+        <button type="button" className="mx-more" onClick={() => onOpenAllProjects(student)}>
+          View all {student.projects.length} projects
         </button>
       )}
     </article>
@@ -236,6 +282,7 @@ function StudentCard({ student, onOpen }) {
 /* ------------------------------------------------------------------ */
 export default function ManagerInstructorProfile() {
   const { user } = useAuth();
+  const { setInstructorStatus } = useManager();
   const { instructorId } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -243,6 +290,8 @@ export default function ManagerInstructorProfile() {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(null);
+  const [allProjectsStudent, setAllProjectsStudent] = useState(null);
+  const [confirmAccessChange, setConfirmAccessChange] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -255,6 +304,21 @@ export default function ManagerInstructorProfile() {
   }, [user, instructorId]);
 
   const close = useCallback(() => setOpen(null), []);
+  const nextInstructorStatus = data?.instructor.status === "active" ? "blocked" : "active";
+  const updateInstructorAccess = async () => {
+    const changed = await setInstructorStatus(
+      data.instructor.id,
+      nextInstructorStatus,
+      nextInstructorStatus === "blocked" ? "Instructor blocked" : "Instructor access restored"
+    );
+    if (changed) {
+      setData((current) => ({
+        ...current,
+        instructor: { ...current.instructor, status: nextInstructorStatus },
+      }));
+    }
+    setConfirmAccessChange(false);
+  };
   const students = data?.students || [];
 
   const rows = useMemo(() => students.map((s) => ({ s, st: studentStats(s) })).map((r) => ({ ...r, h: health(r.st) })), [students]);
@@ -284,6 +348,7 @@ export default function ManagerInstructorProfile() {
   if (error) return <main className="md-page"><p className="mx-error" role="alert">{error}</p></main>;
   if (!data) return <main className="md-page"><div className="md-skeleton" /></main>;
   const { instructor } = data;
+  const instructorFullName = instructor.fullName || instructor.full_name || instructor.name || "Instructor";
 
   return (
     <main className="md-page mx-page">
@@ -294,13 +359,26 @@ export default function ManagerInstructorProfile() {
       {/* Teacher performance */}
       <section className="mx-card mx-hero">
         <div className="mx-hero-top">
-          <Avatar name={instructor.name} size="lg" />
+          <Avatar name={instructorFullName} src={instructor.avatarUrl || instructor.avatar_url} size="lg" />
           <div className="mx-hero-id">
-            <h1>{instructor.name}</h1>
-            <p>{instructor.domain || "No domain assigned"}{instructor.email ? ` · ${instructor.email}` : ""}</p>
-            <span className={`mx-pill ${instructor.status === "active" ? "track" : "behind"}`}>
-              {instructor.status === "active" ? "Active" : instructor.status}
-            </span>
+            <span className="mx-role-label">Instructor</span>
+            <h1 className="mx-role-heading">{instructorFullName}</h1>
+            <div className="mx-hero-meta">
+              <span><b>Domain:</b> {instructor.domain || "Not assigned"}</span>
+              {instructor.email && <span><b>Email:</b> {instructor.email}</span>}
+            </div>
+            <div className="mx-hero-actions">
+              <span className={`mx-pill ${instructor.status === "active" ? "track" : "behind"}`}>
+                {instructor.status === "active" ? "Active" : "Blocked"}
+              </span>
+              <button
+                type="button"
+                className={`mx-access-button ${instructor.status === "active" ? "danger" : "restore"}`}
+                onClick={() => setConfirmAccessChange(true)}
+              >
+                {instructor.status === "active" ? "Block instructor" : "Restore access"}
+              </button>
+            </div>
           </div>
           <div className="mx-score">
             <Ring value={perf.progress} />
@@ -323,8 +401,8 @@ export default function ManagerInstructorProfile() {
       <section className="mx-card">
         <header className="mx-head">
           <div>
-            <h2>Students and projects</h2>
-            <p>Every student under {instructor.name}. Select a project to see its details.</p>
+            <h2 className="mx-role-heading mx-section-heading">Students assigned to this instructor</h2>
+            <p>Instructor: {instructorFullName} · Select a project to review its approved progress.</p>
           </div>
           <label className="mx-search">
             <FiSearch />
@@ -341,17 +419,30 @@ export default function ManagerInstructorProfile() {
         </div>
 
         {students.length === 0 ? (
-          <div className="mx-empty"><FiUsers /><b>No enrolled students</b><span>Students enrolled by {instructor.name} will appear here.</span></div>
+          <div className="mx-empty"><FiUsers /><b>No enrolled students</b><span>Students enrolled by {instructorFullName} will appear here.</span></div>
         ) : visible.length === 0 ? (
           <div className="mx-empty"><b>No students match</b><span>Try another filter or search.</span></div>
         ) : (
           <div className="mx-students">
-            {visible.map(({ s }) => <StudentCard key={s.id} student={s} onOpen={setOpen} />)}
+            {visible.map(({ s }) => <StudentCard key={s.id} student={s} onOpen={setOpen} onOpenAllProjects={setAllProjectsStudent} />)}
           </div>
         )}
       </section>
 
       {open && <ProjectDrawer item={open} instructor={instructor} onClose={close} />}
+      {allProjectsStudent && <AllProjectsDrawer student={allProjectsStudent} onClose={() => setAllProjectsStudent(null)} onOpenProject={(item) => { setAllProjectsStudent(null); setOpen(item); }} />}
+      <ConfirmModal
+        open={confirmAccessChange}
+        kicker="INSTRUCTOR ACCESS"
+        title={`${nextInstructorStatus === "blocked" ? "Block" : "Restore access for"} ${instructorFullName}?`}
+        body={nextInstructorStatus === "blocked"
+          ? "This instructor will no longer be able to sign in or review student work."
+          : "This instructor will be able to sign in and review student work again."}
+        confirmLabel={nextInstructorStatus === "blocked" ? "Block instructor" : "Restore access"}
+        tone={nextInstructorStatus === "blocked" ? "danger" : "primary"}
+        onCancel={() => setConfirmAccessChange(false)}
+        onConfirm={updateInstructorAccess}
+      />
     </main>
   );
 }

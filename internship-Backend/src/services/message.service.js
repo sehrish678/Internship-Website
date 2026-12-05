@@ -63,7 +63,7 @@ async function listThreads(userId) {
       ORDER BY CASE WHEN m.sender_id = $1 THEN m.recipient_id ELSE m.sender_id END,
                m.created_at DESC
      )
-     SELECT v.other_id, u.full_name AS other_full_name, u.role AS other_role,
+     SELECT v.other_id, u.full_name AS other_full_name, u.role AS other_role, u.avatar_storage_key,
             v.body, v.created_at, v.sender_id, v.unread,
             (SELECT count(*)::int FROM messages unread
               WHERE unread.sender_id = v.other_id
@@ -82,6 +82,7 @@ async function listThreads(userId) {
         otherId: row.other_id,
         otherName: otherName(row),
         otherRole: row.other_role,
+        avatarUrl: row.avatar_storage_key ? `/api/auth/avatar/${row.other_id}?v=${encodeURIComponent(row.avatar_storage_key)}` : null,
         lastMessage: { text: row.body, timestamp: row.created_at, fromSelf: row.sender_id === userId },
         unreadCount: row.unread_count,
       });

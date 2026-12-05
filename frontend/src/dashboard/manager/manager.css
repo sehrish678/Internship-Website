@@ -1660,7 +1660,18 @@
 .mx-hero-top { display: flex; align-items: center; gap: 18px; padding: 20px 24px; }
 .mx-hero-id { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
 .mx-hero-id h1 { margin: 0; color: var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.mx-role-heading { width: fit-content; color: #245ec4; background: linear-gradient(100deg, #176fc1 0%, #4854c7 55%, #7650ba 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.mx-hero-id h1.mx-role-heading { font-size: clamp(23px, 2vw, 28px); font-weight: 750; }
+.mx-hero-id .mx-role-label { color: #536982; font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .mx-hero-id p { margin: 0 0 4px; color: var(--sub); font-size: 13.5px; overflow-wrap: anywhere; }
+.mx-hero-meta { display: grid; gap: 3px; margin: 2px 0 4px; color: var(--sub); font-size: 13px; }
+.mx-hero-meta b { color: var(--ink); font-weight: 650; }
+.mx-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 3px; }
+.mx-access-button { min-height: 30px; padding: 5px 10px; border: 1px solid #d8aeb5; border-radius: 7px; background: #fff; color: #a43f50; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.mx-access-button.danger:hover { background: #fff2f3; }
+.mx-access-button.restore { border-color: #abd9c6; color: #16744f; }
+.mx-access-button.restore:hover { background: #effaf5; }
+.mx-access-button:focus-visible { outline: 2px solid #2f6fed; outline-offset: 2px; }
 .mx-score { display: flex; align-items: center; gap: 14px; }
 .mx-score > div { display: grid; gap: 2px; max-width: 190px; }
 .mx-score span { color: var(--ink); font-size: 13.5px; font-weight: 650; }
@@ -1680,6 +1691,7 @@
 
 .mx-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px 12px; }
 .mx-head h2 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 650; }
+.mx-head h2.mx-section-heading { font-size: 19px; font-weight: 750; }
 .mx-head p { margin: 3px 0 0; color: var(--sub); font-size: 13px; }
 .mx-search { display: flex; align-items: center; gap: 8px; width: 240px; height: 36px; padding: 0 12px; border: 1px solid #cdd9ea; border-radius: 8px; background: #fff; color: #6b7d99; }
 .dl-manager .md-page .mx-search input { flex: 1; min-width: 0; height: auto; padding: 0; border: 0; outline: 0; background: transparent; }
@@ -1816,6 +1828,9 @@
 .mx-scard > header { display: flex; align-items: center; gap: 12px; }
 .mx-scard-id { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .mx-scard-id b { color: #12233f; font-size: 15px; font-weight: 650; }
+.mx-scard-id h4.mx-student-heading { margin: 0; color: #245ec4; font-size: 15px; line-height: 1.2; font-weight: 750; }
+.mx-scard-id .mx-role-label { color: #647892; font-size: 9px; letter-spacing: .08em; }
+.mx-drawer-role { font-size: 14px; font-weight: 700; }
 .mx-scard-id small { color: #5b6f8d; font-size: 12.5px; }
 .mx-scard-score { display: grid; justify-items: end; gap: 4px; }
 .mx-scard-score strong { color: #12233f; font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -1833,6 +1848,13 @@
 .mx-proj:hover .mx-proj-go { color: #2563eb; }
 .mx-more { justify-self: start; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: #2563eb; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .mx-more:hover { background: #eef4ff; }
+.mx-all-projects { gap: 10px; }
+.mx-all-project { display: grid; gap: 9px; width: 100%; padding: 13px; border: 1px solid #dbe5f2; border-radius: 10px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mx-all-project:hover { border-color: #a9c4e7; background: #f8fbff; }
+.mx-all-project:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.mx-all-project-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mx-all-project-head > b { min-width: 0; color: #12233f; font-size: 13px; }
+.mx-all-project > small { color: #647892; font-size: 11px; }
 
 /* Right sidebar */
 .mx-backdrop { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: flex-end; background: rgba(12, 24, 46, .5); backdrop-filter: blur(3px); }

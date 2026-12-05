@@ -182,6 +182,7 @@ async function listInstructorApplications({ status, domainId, search, page, limi
             u.id AS instructor_id,
             CASE WHEN ia.status = 'pending' THEN u.full_name ELSE NULL END AS full_name,
             CASE WHEN ia.status = 'pending' THEN u.email ELSE NULL END AS email,
+            CASE WHEN ia.status = 'pending' THEN u.avatar_storage_key ELSE NULL END AS avatar_storage_key,
             u.account_status,
             CASE WHEN ia.status = 'pending' THEN d.id ELSE NULL END AS domain_id,
             CASE WHEN ia.status = 'pending' THEN d.name ELSE NULL END AS domain_name,
@@ -202,7 +203,7 @@ async function listInstructorApplications({ status, domainId, search, page, limi
 
 async function listActiveInstructors() {
   const { rows } = await query(
-    `SELECT u.id, u.full_name, u.account_status,
+    `SELECT u.id, u.full_name, u.account_status, u.avatar_storage_key,
             d.id AS domain_id, d.name AS domain_name,
             ia.status AS assignment_status,
             (SELECT COUNT(*) FROM student_applications sa WHERE sa.instructor_id = u.id AND sa.status = 'selected' AND sa.access_status = 'active') AS students_count
@@ -216,6 +217,7 @@ async function listActiveInstructors() {
   return rows.map((row) => ({
     id: row.id,
     full_name: row.full_name,
+    avatar_storage_key: row.avatar_storage_key,
     email: row.email,
     account_status: row.account_status,
     domain_id: row.domain_id,
@@ -227,7 +229,7 @@ async function listActiveInstructors() {
 
 async function getInstructorProfile(instructorId) {
   const { rows } = await query(
-    `SELECT u.id, u.full_name, u.email, u.account_status, u.created_at AS registered_at,
+    `SELECT u.id, u.full_name, u.email, u.account_status, u.avatar_storage_key, u.created_at AS registered_at,
             ip.father_name, ip.contact_number, ip.qualifications,
             ip.cv_original_name, ip.cv_mime_type, ip.cv_size_bytes,
             ia.id AS application_id, ia.status AS application_status,
@@ -254,6 +256,7 @@ async function getInstructorProfile(instructorId) {
   const performance = {
     id: instructor.id,
     full_name: instructor.full_name,
+    avatar_url: instructor.avatar_storage_key ? `/api/auth/avatar/${instructor.id}?v=${encodeURIComponent(instructor.avatar_storage_key)}` : null,
     email: instructor.email,
     account_status: instructor.account_status,
     application_id: instructor.application_id,
@@ -278,11 +281,11 @@ async function getInstructorProfile(instructorId) {
 
 async function getInstructorWorkload(instructorId) {
   const profile = await getInstructorProfile(instructorId);
-  if (profile.application_status !== 'approved' || profile.account_status !== 'active') {
-    throw new ApiError(404, 'Active instructor not found', { code: 'INSTRUCTOR_NOT_FOUND' });
+  if (profile.application_status !== 'approved') {
+    throw new ApiError(404, 'Approved instructor not found', { code: 'INSTRUCTOR_NOT_FOUND' });
   }
   const { rows } = await query(
-    `SELECT u.id, u.full_name, u.email
+    `SELECT u.id, u.full_name, u.email, u.avatar_storage_key
        FROM student_applications sa
        JOIN users u ON u.id = sa.student_id
       WHERE sa.instructor_id = $1
@@ -307,13 +310,15 @@ async function getInstructorWorkload(instructorId) {
       id: profile.id,
       name: profile.full_name,
       email: profile.email,
+      avatarUrl: profile.avatar_url,
       domain: profile.domain_name,
-      status: 'active',
+      status: profile.account_status === 'active' ? 'active' : 'blocked',
     },
     students: rows.map((student) => ({
       id: student.id,
       name: student.full_name,
       email: student.email,
+      avatarUrl: student.avatar_storage_key ? `/api/auth/avatar/${student.id}?v=${encodeURIComponent(student.avatar_storage_key)}` : null,
       projects: tasksByStudent.get(student.id) || [],
     })),
   };

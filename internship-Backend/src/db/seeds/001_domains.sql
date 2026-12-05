@@ -3,6 +3,7 @@ INSERT INTO domains (name) VALUES
   ('Artificial Intelligence'),
   ('Cyber Security'),
   ('Game Development'),
+  ('Gen AI'),
   ('AI Agents'),
   ('Digital Marketing'),
   ('Graphics')

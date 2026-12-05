@@ -234,7 +234,7 @@ export default function Reports() {
                         <tr key={i.id}>
                           <td>
                             <div className="rp-person">
-                              <Avatar name={i.name || "Instructor"} size="sm" />
+                              <Avatar name={i.name || "Instructor"} src={i.avatarUrl} size="sm" />
                               <span><b>{i.name || "Instructor"}</b><small>{i.domain || "No domain"}</small></span>
                             </div>
                           </td>

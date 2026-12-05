@@ -12,6 +12,9 @@ const taskV = require('../validators/studentProjectTask.validator');
 router.use(authenticate, authorizeRole('instructor'));
 
 router.get('/dashboard', ctrl.dashboard);
+router.get('/profile', ctrl.getOwnProfile);
+router.patch('/profile', ctrl.updateOwnProfile);
+router.patch('/students/:id/profile', validate(v.idParam, 'params'), ctrl.updateStudentProfile);
 router.get('/students', validate(v.instructorStudents, 'query'), ctrl.listStudents);
 router.get('/students/:id', validate(v.idParam, 'params'), ctrl.getStudent);
 router.patch('/students/:id/decision', validate(v.idParam, 'params'), validate(v.studentDecision), ctrl.decideStudent);

@@ -240,7 +240,7 @@ export default function Overview() {
             <strong>{fmt(enrolled)}</strong>
             <b>Enrolled students</b>
             <p>
-              Across {fmt(domainCount)} active domains Â· {fmt(totalApplicants)} total applicants
+              Across {fmt(domainCount)} active domains · {fmt(totalApplicants)} total applicants
             </p>
             <div className="mo-hero-actions">
               <button type="button" onClick={() => nav("/manager/reports")}>
@@ -273,7 +273,7 @@ export default function Overview() {
               color="blue"
               value={totalApplicants}
               label="Students"
-              note={`${fmt(totals.enrolled)} enrolled Â· ${fmt(totals.blocked)} blocked`}
+              note={`${fmt(totals.enrolled)} enrolled · ${fmt(totals.blocked)} blocked`}
             />
             <Metric
               icon={<FiUserCheck />}
@@ -349,7 +349,7 @@ export default function Overview() {
           </div>
 
           {loading ? (
-            <div className="mo-empty">Loading student recordsâ€¦</div>
+            <div className="mo-empty">Loading student records…</div>
           ) : showMonthlyTrend ? (
             <>
               <div className="mo-trend-legend">
@@ -415,7 +415,7 @@ export default function Overview() {
           </div>
           <small>
             {taskSummary
-              ? `${fmt(taskSummary.totalTasks)} project tasks Â· ${fmt(taskSummary.overdueTasks)} overdue Â· ${fmt(taskSummary.updatesThisWeek)} updates this week`
+              ? `${fmt(taskSummary.totalTasks)} project tasks · ${fmt(taskSummary.overdueTasks)} overdue · ${fmt(taskSummary.updatesThisWeek)} updates this week`
               : `${activeRate}% enrollment rate across domains`}
           </small>
                               {trend.hasSpark && (
@@ -448,7 +448,7 @@ export default function Overview() {
                   <span>
                     <b>{item.title || item.body || "Update"}</b>
                     <small>
-                      {[item.body, relativeTime(item.createdAt)].filter(Boolean).join(" Â· ")}
+                      {[item.body, relativeTime(item.createdAt)].filter(Boolean).join(" · ")}
                     </small>
                   </span>
                   <FiArrowUpRight className="mo-activity-arrow" />

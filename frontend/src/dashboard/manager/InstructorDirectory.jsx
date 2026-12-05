@@ -20,7 +20,7 @@ export default function InstructorDirectory() {
             to={`/manager/instructors/${encodeURIComponent(instructor.id)}`}
             aria-label={`View performance summary for ${instructor.name || "instructor"}`}
           >
-            <Avatar name={instructor.name || "Instructor"} size="sm" />
+            <Avatar name={instructor.name || "Instructor"} src={instructor.avatarUrl} size="sm" />
             <span><b>{instructor.name || "Instructor"}</b><small>{instructor.domain || "No domain assigned"}</small></span>
             <em><FiUsers /> {instructor.studentsCount ?? 0}</em>
             <FiArrowRight className="mo-instructor-arrow" />

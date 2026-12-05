@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useParams } from "react-router-dom";
-import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity } from "react-icons/fi";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { FiArrowLeft, FiBookOpen, FiCalendar, FiClock, FiUser, FiX, FiMail, FiActivity, FiMessageCircle } from "react-icons/fi";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
+import { Avatar } from "./shared/index";
 import DashboardLayout from "./DashboardLayout";
 import "./instructor-dashboard.css";
+import "./instructor-student-profile.css";
 
 const dashboardLinks = [
   { id: "overview", to: "/instructor", label: "Instructor dashboard", icon: FiArrowLeft },
@@ -14,6 +16,7 @@ const dashboardLinks = [
 export default function InstructorStudentProfile() {
   const { id } = useParams();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -47,6 +50,7 @@ export default function InstructorStudentProfile() {
   const progressPercent = studentTasks.length ? Math.round(studentTasks.reduce((total, task) => total + Number(task.progress || 0), 0) / studentTasks.length) : 0;
   const joinedAt = student?.appliedAt || student?.createdAt;
   const joinedDays = joinedAt ? Math.max(0, Math.floor((Date.now() - new Date(joinedAt).getTime()) / 86400000)) : null;
+  const messageStudent = () => navigate("/instructor", { state: { messageTargetId: student.id, messageTargetName: student.name } });
 
   return (
     <DashboardLayout
@@ -71,13 +75,10 @@ export default function InstructorStudentProfile() {
           </section>
         ) : (
           <>
-            <section className="panel id-panel">
-              <span className="id-kicker">[ STUDENT PROFILE ]</span>
-              <h2 className="id-overview-title">{student.name}</h2>
-              <p>{student.email}</p>
-              <p>{student.domain || "Domain unavailable"}</p>
-              <span className={`id-badge ${student.status}`}>{student.status}</span>
-              <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> More details</button>
+            <section className="panel id-panel sp-hero">
+              <Avatar name={student.name} src={student.avatarUrl || student.avatar_url} size="xl" />
+              <div className="sp-identity"><span className="id-kicker">[ STUDENT PROFILE ]</span><h1>Student: {student.name}</h1><p className="sp-domain"><b>Domain:</b> {student.domain || "Domain unavailable"}</p><p><b>Email:</b> {student.email || "Not provided"}</p><span className={`id-badge ${student.status}`}>{String(student.status || "Active").replaceAll("-", " ")}</span></div>
+              <div className="sp-actions"><button type="button" className="sp-message" onClick={messageStudent}><FiMessageCircle /> Message student</button><button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> Personal details</button></div>
             </section>
 
             <section className="panel id-panel id-student-progress-overview">

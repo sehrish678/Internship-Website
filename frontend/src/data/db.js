@@ -131,6 +131,7 @@ export async function listDomains() {
 export const DOMAINS = [
   "Web Development",
   "Game Development",
+  "Gen AI",
   "AI Agents",
   "Artificial Intelligence",
   "Cyber Security",
@@ -259,6 +260,62 @@ export async function getUser() {
   }
 }
 
+export async function updateAccountProfile(actor, payload) {
+  if (!actor || !['student', 'instructor'].includes(actor.role)) throw new Error('This account cannot update profile details.');
+  if (actor.preview) return { ...actor, ...(actor.role === 'instructor' ? { name: payload.fullName ?? actor.name } : {}), email: payload.email ?? actor.email };
+  const result = await request('/auth/profile', { method: 'PATCH', body: JSON.stringify(payload) });
+  return result.user ?? result;
+}
+
+export async function changeAccountPassword(actor, currentPassword, newPassword) {
+  if (!actor || !['student', 'instructor', 'manager'].includes(actor.role)) throw new Error('This account cannot change its password here.');
+  if (actor.preview) return { ok: true };
+  return request('/auth/password', { method: 'PATCH', body: JSON.stringify({ currentPassword, newPassword }) });
+}
+
+// Keep the existing manager Settings screen working through the same password API.
+export async function changePassword(actor, currentPassword, newPassword) {
+  return changeAccountPassword(actor, currentPassword, newPassword);
+}
+
+export async function uploadProfilePicture(actor, file) {
+  if (!actor?.id || !file) throw new Error('Choose an image to upload.');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Use a JPG, PNG, or WebP image.');
+  if (file.size > 2 * 1024 * 1024) throw new Error('The image must be 2 MB or smaller.');
+  if (actor.preview) return { avatarUrl: URL.createObjectURL(file) };
+  const form = new FormData();
+  form.append('avatar', file);
+  const result = await request('/auth/avatar', { method: 'PATCH', body: form });
+  return { ...result, avatarUrl: result.avatarUrl ? resolveApiUrl(result.avatarUrl) : null };
+}
+
+export function profilePictureUrl(user) {
+  return user?.avatarUrl ? resolveApiUrl(user.avatarUrl) : null;
+}
+
+export async function updateInstructorProfile(actor, payload) {
+  if (actor?.role !== 'instructor') throw new Error('Only instructors can update these details.');
+  if (actor.preview) return { profile: payload };
+  return request('/instructor/profile', { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function getInstructorOwnProfile(actor) {
+  if (actor?.role !== 'instructor') throw new Error('Only instructors can view these details.');
+  if (actor.preview) return { fullName: actor.name, email: actor.email, domain: actor.domain, contactNumber: '', qualifications: '' };
+  const result = await request('/instructor/profile');
+  return result.profile ?? result;
+}
+
+export async function updateInstructorStudentProfile(actor, studentId, payload) {
+  if (actor?.role !== 'instructor') throw new Error('Only instructors can update student details.');
+  if (actor.preview) return { student: { ...payload, id: studentId } };
+  return request(`/instructor/students/${encodeURIComponent(studentId)}/profile`, { method: 'PATCH', body: JSON.stringify(payload) });
+}
+
+export async function listInstructorStudents(actor) {
+  return listStudents(actor, { status: 'selected' });
+}
+
 export async function emailExists() {
   // The backend has no public email-existence endpoint.
   // Duplicate emails are detected safely during registration.
@@ -286,7 +343,7 @@ export async function listDemoAccounts() {
 // MOCK dashboard data. Stored locally until a real dashboard API is available.
 const MOCK_KEY = "synapse.dashboard.mock.v1";
 const wait = () => new Promise((resolve) => setTimeout(resolve, 120));
-const domains = ["Web Development", "Game Development", "AI Agents", "Artificial Intelligence", "Cyber Security", "Digital Marketing", "Graphics"];
+const domains = ["Web Development", "Game Development", "Gen AI", "AI Agents", "Artificial Intelligence", "Cyber Security", "Digital Marketing", "Graphics"];
 const MOCK_STUDENTS = Array.from({ length: 16 }, (_, index) => ({
   id: `mock-student-${String(index + 1).padStart(2, "0")}`,
   name: `Learner ${String(index + 1).padStart(2, "0")}`,
@@ -297,15 +354,18 @@ const MOCK_STUDENTS = Array.from({ length: 16 }, (_, index) => ({
   requestedAt: new Date(Date.now() - (index + 1) * 86400000 * 3).toISOString(),
 }));
 const MOCK_INSTRUCTOR_NAMES = ["Ayesha Khan", "Hamza Ali", "Sara Ahmed", "Mariam Noor", "Usman Tariq", "Bilal Ahmed", "Noor Fatima"];
-const MOCK_INSTRUCTORS = domains.map((domain, index) => ({
-  id: `mock-instructor-${index + 1}`,
-  name: MOCK_INSTRUCTOR_NAMES[index],
-  email: `${MOCK_INSTRUCTOR_NAMES[index].toLowerCase().replaceAll(" ", ".")}@example.test`,
-  role: "instructor",
-  domain,
-  status: "active",
-  requestedAt: new Date(Date.now() - 150 * 86400000).toISOString(),
-}));
+const MOCK_INSTRUCTORS = domains.map((domain, index) => {
+  const name = MOCK_INSTRUCTOR_NAMES[index] || `Instructor ${index + 1}`;
+  return {
+    id: `mock-instructor-${index + 1}`,
+    name,
+    email: `${name.toLowerCase().replaceAll(" ", ".")}@example.test`,
+    role: "instructor",
+    domain,
+    status: "active",
+    requestedAt: new Date(Date.now() - 150 * 86400000).toISOString(),
+  };
+});
 const SEED_HISTORY=MOCK_STUDENTS.flatMap((student,index)=>[
   {id:`history-${index}-4`,entityId:student.id,domain:student.domain,type:"student-status",who:"MOCK seed",from:null,to:"pending",timestamp:new Date(Date.now()-110*86400000).toISOString()},
   ...(["enrolled","rejected","blocked"].includes(student.status)?[{id:`history-${index}-3`,entityId:student.id,domain:student.domain,type:"student-status",who:"MOCK seed",from:"pending",to:student.status,timestamp:new Date(Date.now()-[88,58,28,4][index%4]*86400000).toISOString()}]:[]),
@@ -835,6 +895,7 @@ export async function listStudents(actor, filters = {}) {
     applicationId: item.applicationId ?? item.application_id,
     name: item.fullName ?? item.full_name ?? "",
     email: item.email ?? "",
+    avatarUrl: item.avatarUrl ?? item.avatar_url ?? (item.avatarStorageKey || item.avatar_storage_key ? resolveApiUrl(`/auth/avatar/${item.studentId ?? item.student_id}?v=${encodeURIComponent(item.avatarStorageKey ?? item.avatar_storage_key)}`) : null),
     contactNumber: item.contactNumber ?? item.contact_number ?? "",
     domainId: item.domainId ?? item.domain_id,
     domain: item.domainName ?? item.domain_name ?? "",
@@ -927,6 +988,7 @@ export async function listInstructors(actor) {
     id: item.instructor_id ?? item.instructorId,
     applicationId: item.applicationId ?? item.application_id ?? item.id,
     name: item.full_name ?? item.fullName ?? "",
+    avatarUrl: item.avatarUrl ?? item.avatar_url ?? (item.avatarStorageKey || item.avatar_storage_key ? resolveApiUrl(`/auth/avatar/${item.instructorId ?? item.instructor_id ?? item.id}?v=${encodeURIComponent(item.avatarStorageKey ?? item.avatar_storage_key)}`) : null),
     email: item.email ?? "",
     role: "instructor",
     domain: item.domain_name ?? item.domainName ?? "",
@@ -948,6 +1010,7 @@ export async function listInstructors(actor) {
       applicationId: existing?.applicationId ?? item.applicationId ?? item.application_id,
       name: existing?.name || item.full_name || item.fullName || "",
       email: existing?.email || item.email || "",
+      avatarUrl: existing?.avatarUrl || item.avatarUrl || item.avatar_url || (item.avatarStorageKey || item.avatar_storage_key ? resolveApiUrl(`/auth/avatar/${id}?v=${encodeURIComponent(item.avatarStorageKey ?? item.avatar_storage_key)}`) : null),
       role: "instructor",
       domain: existing?.domain || item.domain_name || item.domainName || "",
       studentsCount: Number(item.students_count ?? item.studentsCount ?? 0),
@@ -997,6 +1060,7 @@ export async function getInstructorProfile(instructorId, actor) {
     ...instructor,
     id: instructor.id ?? instructor.instructorId ?? instructor.instructor_id,
     fullName: instructor.fullName ?? instructor.full_name ?? "",
+    avatarUrl: instructor.avatarUrl ?? instructor.avatar_url ?? (instructor.avatarStorageKey || instructor.avatar_storage_key ? resolveApiUrl(`/auth/avatar/${instructor.id ?? instructor.instructorId ?? instructor.instructor_id}?v=${encodeURIComponent(instructor.avatarStorageKey ?? instructor.avatar_storage_key)}`) : null),
     accountStatus: instructor.accountStatus ?? instructor.account_status ?? "",
     applicationId: instructor.applicationId ?? instructor.application_id,
     applicationStatus: instructor.applicationStatus ?? instructor.application_status,
@@ -1205,6 +1269,10 @@ export async function getStudentDetails(id, actor) {
     id: student.id ?? student.studentId ?? student.student_id,
     name: student.name ?? student.fullName ?? student.full_name ?? "",
     email: student.email ?? "",
+    avatarUrl: student.avatarUrl ?? student.avatar_url ?? (student.avatarStorageKey || student.avatar_storage_key ? resolveApiUrl(`/auth/avatar/${student.id ?? student.studentId ?? student.student_id}?v=${encodeURIComponent(student.avatarStorageKey ?? student.avatar_storage_key)}`) : null),
+    fatherName: student.fatherName ?? student.father_name ?? "",
+    contactNumber: student.contactNumber ?? student.contact_number ?? "",
+    education: student.education ?? "",
     domain: student.domain ?? student.domainName ?? student.domain_name ?? "",
     status:
       student.status === "selected"

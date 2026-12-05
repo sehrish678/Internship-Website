@@ -3,6 +3,7 @@ import { FiLogOut, FiMenu, FiBell, FiSearch, FiChevronDown } from "react-icons/f
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import * as db from "../data/db";
+import { Avatar } from "./shared/index";
 import "./DashboardLayout.css";
 import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
@@ -186,7 +187,7 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
 
         {/* User Card at bottom of sidebar (Matching Image 1 & Image 2) */}
         <div className="dl-sidebar-user">
-          <div className="dl-sidebar-avatar">{initials}<span className="dl-sidebar-online-dot" /></div>
+          <div className="dl-sidebar-avatar"><Avatar name={displayName} src={db.profilePictureUrl(user)} size="sm" className="dl-sidebar-avatar-inner" /><span className="dl-sidebar-online-dot" /></div>
           <div className="dl-sidebar-user-info">
             <b>{displayName}</b>
             <small>{displayHandle}</small>
@@ -254,8 +255,8 @@ export default function DashboardLayout({ links, title, subtitle, children, onSe
                 </div>
               )}
             </div>
-            {isManager && <button type="button" className="dl-manager-profile" onClick={() => navigate("/manager/settings")} aria-label="Open manager profile and settings"><span>{initials}</span><b>{initials}</b><FiChevronDown /></button>}
-            {isInstructor && <div className="dl-manager-profile" aria-label={`${displayName}, instructor profile`}><span>{initials}</span><b>{initials}</b><FiChevronDown /></div>}
+            {isManager && <button type="button" className="dl-manager-profile" onClick={() => navigate("/manager/settings")} aria-label="Open manager profile and settings"><span><Avatar name={displayName} src={db.profilePictureUrl(user)} size="sm" /></span><b>{initials}</b><FiChevronDown /></button>}
+            {isInstructor && <div className="dl-manager-profile" aria-label={`${displayName}, instructor profile`}><span><Avatar name={displayName} src={db.profilePictureUrl(user)} size="sm" /></span><b>{initials}</b><FiChevronDown /></div>}
           </div>
         </header>
         {children}

@@ -3,3 +3,9 @@ instructor ki profile open hogi details k liye separate page hoga or usi k neech
 show ho jaye k kitna kaam kiya or uki agar profile details delkhni hon to alag se page ho usky liye bhi students ka ye bhi show hona chahiye k wo kab se join kr chuka hai or usne kitny projects pr kaam krliya hua hai and all that 
 or instructor waley dashbaord pr humein 2 trah k notifications show hon k green or re color agar red pr click krey to usme humein sirf deadline waley show honge or agar green pr krey ga to usme humein wo tasks show hon ge jo in progrress hain or submitted hain 
 agar instrutor chahey to dedadlinekhud extend kr skta hai tassk creat student krey ga pr uski deadline instructor khud edit kry ga student nhi kr skta 
+   
+
+
+
+profile of student in instructor doesnot look good make it look good 
+here we have added random profile in every profile of manager instrctor and student ,add this optipon in settings as well to uppload profile picture if profile pictire is not uploaded use the whatapp like paeaceholder like in the refrence image   also add one other domain while we log in Gen Ai add both frontend and backend for  all of this.

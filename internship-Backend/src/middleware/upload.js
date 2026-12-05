@@ -8,6 +8,12 @@ const ApiError = require('../utils/ApiError');
 const { removeFile, sanitizeFilename } = require('../utils/files');
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const AVATAR_TYPES = {
+  '.png': ['image/png'],
+  '.jpg': ['image/jpeg'],
+  '.jpeg': ['image/jpeg'],
+  '.webp': ['image/webp'],
+};
 
 // Explicit allowlists: extension -> accepted MIME types.
 const CV_TYPES = { '.pdf': ['application/pdf'], '.doc': ['application/msword'], '.docx': [DOCX] };
@@ -24,6 +30,7 @@ const SUBMISSION_TYPES = {
 // First bytes of each format. The extension and the browser-supplied MIME type are not trusted alone.
 const ZIP = [Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from([0x50, 0x4b, 0x05, 0x06])];
 const JPEG = [Buffer.from([0xff, 0xd8, 0xff])];
+const WEBP = [Buffer.from('RIFF')];
 const SIGNATURES = {
   '.pdf': [Buffer.from('%PDF-')],
   '.docx': ZIP,
@@ -32,6 +39,7 @@ const SIGNATURES = {
   '.png': [Buffer.from([0x89, 0x50, 0x4e, 0x47])],
   '.jpg': JPEG,
   '.jpeg': JPEG,
+  '.webp': WEBP,
 };
 
 function verifyContent() {
@@ -45,7 +53,9 @@ function verifyContent() {
       await handle.close();
       const head = buffer.subarray(0, bytesRead);
       const signatures = SIGNATURES[ext];
-      const ok = signatures ? signatures.some((sig) => head.subarray(0, sig.length).equals(sig)) : !head.includes(0); // .txt: no binary bytes
+      const ok = ext === '.webp'
+        ? head.subarray(0, 4).equals(Buffer.from('RIFF')) && head.subarray(8, 12).equals(Buffer.from('WEBP'))
+        : signatures ? signatures.some((sig) => head.subarray(0, sig.length).equals(sig)) : !head.includes(0); // .txt: no binary bytes
       if (!ok || bytesRead === 0) {
         await removeFile(req.file.path);
         return next(new ApiError(422, 'File content does not match its type', { code: 'INVALID_FILE_CONTENT', errors: [{ field: req.file.fieldname, message: 'The file is corrupt or not the type it claims to be' }] }));
@@ -83,5 +93,6 @@ function singleUpload({ subdir, field, allowed, maxMb }) {
 const uploadCv = singleUpload({ subdir: 'cvs', field: 'cv', allowed: CV_TYPES, maxMb: env.MAX_CV_MB });
 const uploadSubmissionFile = singleUpload({ subdir: 'submissions', field: 'file', allowed: SUBMISSION_TYPES, maxMb: env.MAX_UPLOAD_MB });
 const uploadEvidenceFile = singleUpload({ subdir: 'updates', field: 'evidence', allowed: SUBMISSION_TYPES, maxMb: env.MAX_UPLOAD_MB });
+const uploadAvatar = singleUpload({ subdir: 'avatars', field: 'avatar', allowed: AVATAR_TYPES, maxMb: 2 });
 
-module.exports = { uploadCv, uploadSubmissionFile, uploadEvidenceFile };
+module.exports = { uploadCv, uploadSubmissionFile, uploadEvidenceFile, uploadAvatar };

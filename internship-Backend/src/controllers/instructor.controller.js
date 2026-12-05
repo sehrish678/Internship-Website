@@ -6,6 +6,9 @@ const studentProjectTaskService = require('../services/studentProjectTask.servic
 const leaveService = require('../services/leave.service');
 
 exports.dashboard = asyncHandler(async (req, res) => sendSuccess(res, await service.getDashboard(req.user.id)));
+exports.getOwnProfile = asyncHandler(async (req, res) => sendSuccess(res, { profile: await service.getOwnProfile(req.user.id) }));
+exports.updateOwnProfile = asyncHandler(async (req, res) => sendSuccess(res, { profile: await service.updateOwnProfile(req.user.id, req.body) }, 'Profile updated'));
+exports.updateStudentProfile = asyncHandler(async (req, res) => sendSuccess(res, { student: await service.updateStudentProfile(req.user.id, req.params.id, req.body) }, 'Student details updated'));
 exports.listStudents = asyncHandler(async (req, res) => sendSuccess(res, await service.listStudents(req.user.id, req.query)));
 exports.getStudent = asyncHandler(async (req, res) =>
   sendSuccess(res, { student: await service.getStudent(req.user.id, req.params.id) }));

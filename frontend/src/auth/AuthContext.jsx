@@ -177,6 +177,13 @@ async function restoreSession() {
     return current;
   };
 
+  const updateUser = (patch) => {
+    if (!user) return;
+    const next = { ...user, ...patch };
+    setUser(next);
+    saveUser(next, Boolean(localStorage.getItem("synapse.session")));
+  };
+
   const acceptSignup = () => {
     // New accounts are not automatically signed in.
     // Students and instructors must use the real backend login flow.
@@ -201,6 +208,7 @@ async function restoreSession() {
         login,
         signOut,
         refreshUser,
+        updateUser,
         acceptSignup,
         signup,
       }}

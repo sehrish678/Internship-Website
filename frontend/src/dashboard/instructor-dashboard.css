@@ -2260,7 +2260,16 @@
 }
 
 .dl-instructor .id-student-profile-page h2 {
-  color: #18345f;
+  color: #12233f !important;
+  -webkit-text-fill-color: #12233f;
+}
+
+.dl-instructor .id-student-profile-page > section.panel:first-of-type .id-overview-title {
+  color: #12233f !important;
+  -webkit-text-fill-color: #12233f;
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 750;
+  line-height: 1.2;
 }
 
 .dl-instructor .id-student-profile-page p {
@@ -4473,6 +4482,12 @@
 .rq-detail-head { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #e1eaf6; }
 .rq-detail-id { flex: 1; min-width: 0; }
 .rq-detail-id h3 { margin: 0; color: #142b55; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.dl-instructor .rq-detail .rq-detail-head .rq-detail-id h3 {
+  color: #142b55 !important;
+  -webkit-text-fill-color: #142b55 !important;
+  background: none !important;
+  opacity: 1 !important;
+}
 .rq-detail-id p { margin: 3px 0 0; color: #647b99; font-size: 13px; overflow-wrap: anywhere; }
 
 .rq-section { padding: 18px 0; border-bottom: 1px solid #edf2fa; }

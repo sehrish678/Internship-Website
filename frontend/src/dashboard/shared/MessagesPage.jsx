@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FiArrowLeft, FiMessageCircle, FiSearch, FiSend, FiZap } from "react-icons/fi";
 import * as db from "../../data/db";
-import Avatar, { getAvatarFor } from "./Avatar";
+import Avatar from "./Avatar";
 import "./MessagesPage.css";
 
 const fmtTime = (iso) => {
@@ -48,7 +48,7 @@ function ThreadItem({ thread, isActive, onClick }) {
     >
       <span className="chat-thread-avatar" aria-hidden="true">
         <Avatar
-          src={getAvatarFor(thread.otherId || thread.otherName)}
+          src={thread.avatarUrl}
           name={thread.otherName}
           size="sm"
         />
@@ -345,7 +345,7 @@ export default function MessagesPage({ user, onOpenLeaveForm, preOpenUserId, pre
               </button>
               <div className="chat-thread-header-profile">
                 <Avatar
-                  src={getAvatarFor(activeThread?.otherId || activeThread?.otherName)}
+                  src={activeThread?.avatarUrl}
                   name={activeThread?.otherName || "User"}
                   size="md"
                 />

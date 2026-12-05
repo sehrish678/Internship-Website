@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FiUser, FiBell, FiLock, FiSliders } from "react-icons/fi";
 import { useAuth } from "../../auth/AuthContext";
 import * as db from "../../data/db";
-import { Avatar } from "../shared/index";
+import ProfilePictureSettings from "../ProfilePictureSettings";
 import "./manager.css";
 
 const KEY = "manager-settings-v1";
@@ -118,13 +118,7 @@ export default function ManagerSettings() {
             <>
               <h2>Profile</h2>
               <p className="st-lead">Your details as they appear to instructors.</p>
-              <div className="st-profile">
-                <Avatar name={user?.name || "Manager"} size="lg" />
-                <div>
-                  <b>{user?.name || "Manager"}</b>
-                  <small>{user?.email}</small>
-                </div>
-              </div>
+              <ProfilePictureSettings />
               <Row title="Full name" hint="Managed by your administrator">
                 <input className="st-input" value={user?.name || ""} readOnly />
               </Row>
