@@ -4648,6 +4648,16 @@
   background: linear-gradient(135deg, #08718d, #175ea9);
 }
 
+.dl-instructor .id-student-profile-page .id-student-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dl-instructor .id-student-profile-page .id-student-profile-actions button {
+  margin-top: 1rem;
+}
+
 .dl-instructor .id-student-profile-page .id-current-month-performance .id-student-profile-details > div {
   border-color: rgba(91, 174, 231, .38);
   background: linear-gradient(145deg, #080f1b, #101c30);

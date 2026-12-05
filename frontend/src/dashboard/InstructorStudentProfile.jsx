@@ -15,8 +15,8 @@ const dashboardLinks = [
 
 export default function InstructorStudentProfile() {
   const { id } = useParams();
-  const { user } = useAuth();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -78,7 +78,10 @@ export default function InstructorStudentProfile() {
             <section className="panel id-panel sp-hero">
               <Avatar name={student.name} src={student.avatarUrl || student.avatar_url} size="xl" />
               <div className="sp-identity"><span className="id-kicker">[ STUDENT PROFILE ]</span><h1>Student: {student.name}</h1><p className="sp-domain"><b>Domain:</b> {student.domain || "Domain unavailable"}</p><p><b>Email:</b> {student.email || "Not provided"}</p><span className={`id-badge ${student.status}`}>{String(student.status || "Active").replaceAll("-", " ")}</span></div>
-              <div className="sp-actions"><button type="button" className="sp-message" onClick={messageStudent}><FiMessageCircle /> Message student</button><button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> Personal details</button></div>
+              <div className="sp-actions">
+                {student.status === "enrolled" && <button type="button" className="sp-message" onClick={messageStudent}><FiMessageCircle /> Message student</button>}
+                <button type="button" className="id-student-more-button" onClick={() => setDetailsOpen(true)}><FiUser /> Personal details</button>
+              </div>
             </section>
 
             <section className="panel id-panel id-student-progress-overview">
