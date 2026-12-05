@@ -38,7 +38,7 @@ Base URL (development): `http://localhost:5000/api`. JSON in and out (`Content-T
 
 ### Error codes
 
-`VALIDATION_ERROR`, `INVALID_JSON`, `ROUTE_NOT_FOUND`, `AUTH_REQUIRED`, `INVALID_TOKEN`, `CSRF_FAILED`, `INVALID_CREDENTIALS`, `ACCOUNT_DEACTIVATED`, `FORBIDDEN_ROLE`, `INSTRUCTOR_NOT_APPROVED`, `NOT_ENROLLED`, `ENROLLMENT_PENDING`, `APPLICATION_REJECTED`, `STUDENT_BLOCKED`, `EMAIL_ALREADY_REGISTERED`, `INVALID_DOMAIN`, `CV_REQUIRED`, `INVALID_FILE_TYPE`, `INVALID_FILE_CONTENT`, `FILE_TOO_LARGE`, `ALREADY_DECIDED`, `APPLICATION_NOT_FOUND`, `STUDENT_NOT_FOUND`, `INSTRUCTOR_NOT_FOUND`, `NOT_SELECTED`, `ALREADY_BLOCKED`, `NOT_BLOCKED`, `DOMAIN_NOT_AUTHORIZED`, `DOMAIN_REQUIRED`, `NO_DOMAIN_ASSIGNMENT`, `CLASS_NOT_FOUND`, `CLASS_NOT_AUTHORIZED`, `CLASS_CANCELLED`, `CLASS_ENDED`, `CHECKIN_NOT_OPEN`, `ALREADY_CHECKED_IN`, `NOT_CHECKED_IN`, `ALREADY_CHECKED_OUT`, `CHECKOUT_WINDOW_CLOSED`, `ATTENDANCE_NOT_FOUND`, `TASK_NOT_FOUND`, `SUBMISSION_CONTENT_REQUIRED`, `ALREADY_REVIEWED`, `NOT_LATEST_SUBMISSION`, `MARKS_EXCEED_MAX`, `SUBMISSION_NOT_FOUND`, `NOT_A_FILE_SUBMISSION`, `FILE_NOT_FOUND`, `RATE_LIMITED`, `DUPLICATE_RECORD`, `INVALID_VALUE`, `INTERNAL_ERROR`.
+`VALIDATION_ERROR`, `INVALID_JSON`, `ROUTE_NOT_FOUND`, `AUTH_REQUIRED`, `INVALID_TOKEN`, `CSRF_FAILED`, `INVALID_CREDENTIALS`, `ACCOUNT_DEACTIVATED`, `FORBIDDEN_ROLE`, `INSTRUCTOR_NOT_APPROVED`, `NOT_ENROLLED`, `ENROLLMENT_PENDING`, `APPLICATION_REJECTED`, `STUDENT_BLOCKED`, `EMAIL_ALREADY_REGISTERED`, `INVALID_DOMAIN`, `INVALID_FILE_TYPE`, `INVALID_FILE_CONTENT`, `FILE_TOO_LARGE`, `ALREADY_DECIDED`, `APPLICATION_NOT_FOUND`, `STUDENT_NOT_FOUND`, `INSTRUCTOR_NOT_FOUND`, `NOT_SELECTED`, `ALREADY_BLOCKED`, `NOT_BLOCKED`, `DOMAIN_NOT_AUTHORIZED`, `DOMAIN_REQUIRED`, `NO_DOMAIN_ASSIGNMENT`, `CLASS_NOT_FOUND`, `CLASS_NOT_AUTHORIZED`, `CLASS_CANCELLED`, `CLASS_ENDED`, `CHECKIN_NOT_OPEN`, `ALREADY_CHECKED_IN`, `NOT_CHECKED_IN`, `ALREADY_CHECKED_OUT`, `CHECKOUT_WINDOW_CLOSED`, `ATTENDANCE_NOT_FOUND`, `TASK_NOT_FOUND`, `SUBMISSION_CONTENT_REQUIRED`, `ALREADY_REVIEWED`, `NOT_LATEST_SUBMISSION`, `MARKS_EXCEED_MAX`, `SUBMISSION_NOT_FOUND`, `NOT_A_FILE_SUBMISSION`, `FILE_NOT_FOUND`, `RATE_LIMITED`, `DUPLICATE_RECORD`, `INVALID_VALUE`, `INTERNAL_ERROR`.
 
 ## Authentication flow
 
@@ -73,7 +73,7 @@ Base URL (development): `http://localhost:5000/api`. JSON in and out (`Content-T
 | `GET /health/db` | public | none | `{ database: "connected" }`; 500 if the database is down |
 | `GET /domains` | public | none | `{ domains: [{ id, name }] }` |
 | `POST /auth/register/student` | public | JSON: `fullName`, `fatherName`, `contactNumber`, `email`, `password`, `confirmPassword`, `domainId`, optional `education` | 201 `{ user, application: { id, status: "pending", domainId } }`; 409 `EMAIL_ALREADY_REGISTERED`; 422 |
-| `POST /auth/register/instructor` | public | **multipart/form-data**: same fields (+ optional `qualifications`) and file field **`cv`** (PDF/DOC/DOCX, max 5 MB) | 201 `{ user, application }` (status pending); 409; 413; 422 `CV_REQUIRED` / `INVALID_FILE_TYPE` / `INVALID_FILE_CONTENT` |
+| `POST /auth/register/instructor` | public | **multipart/form-data**: same fields, optional `qualifications`, and optional file field **`cv`** (PDF/DOC/DOCX, max 5 MB) | 201 `{ user, application }` (status pending); 409; 413; 422 `INVALID_FILE_TYPE` / `INVALID_FILE_CONTENT` |
 | `POST /auth/login` | public | `{ email, password }` | 200 (see above); 401 `INVALID_CREDENTIALS`; 403 `ACCOUNT_DEACTIVATED`; 429 |
 | `POST /auth/logout` | any | none | 200; clears cookies and revokes tokens |
 | `GET /auth/me` | any logged-in | none | `{ user }`; 401 |
@@ -104,7 +104,7 @@ Password rule: 8-128 chars with lowercase, uppercase and a digit. `contactNumber
 |---|---|---|
 | `GET /instructor/dashboard` | none | `{ students: { totalApplications, pending, selected, unblocked, rejected, blocked }, domains: [], todayAttendance, missingWorkCount, currentMonthPerformance }` |
 | `GET /instructor/students` | `status` = `pending` (default) \| `selected` (selected **and not blocked**) \| `rejected` \| `blocked` \| `all`; `search`, paging | paginated `{ applicationId, studentId, fullName, email, contactNumber, domainId, domainName, status, accessStatus, decidedAt, appliedAt }` |
-| `GET /instructor/students/:id` | none | `{ student: { …, fatherName, education, decisionReason, blockedAt, history: [], currentMonthPerformance } }`; 404 if not in your domain/students |
+| `GET /instructor/students/:id` | none | `{ student: { …, fatherName, education, decisionReason, blockedAt, history: [], currentMonthPerformance, tasks: [{ …, updates: [] }], leaves: [] } }`; 404 if not in your domain/students |
 | `PATCH /instructor/students/:id/decision` | `{ decision: "select"\|"reject", reason? }` | `{ student: { studentId, status, accessStatus } }`; 404; 409 `ALREADY_DECIDED` |
 | `PATCH /instructor/students/:id/block` | `{ blocked: true\|false, reason? }` | `{ student: { studentId, status: "selected", accessStatus } }`; 409 `NOT_SELECTED` / `ALREADY_BLOCKED` / `NOT_BLOCKED` |
 | `GET /instructor/performance` | same as `/reports/monthly` | monthly report for **your** students |
@@ -119,10 +119,19 @@ Visibility rules: pending applications of your assigned domains are visible to e
 | `GET /student/application` | no | `{ application: { id, status, accessStatus, decidedAt, appliedAt, domain, instructor (only when selected), history } }` |
 | `GET /student/classes` | yes | paginated classes with own `attendanceStatus`, `checkedInAt`, `checkedOutAt` |
 | `GET /student/tasks` | yes | paginated tasks (below); filters `workStatus`, `status` (open/closed), `today=true` |
+| `GET /student/project-tasks` | no | `{ tasks: [...] }` containing the student's own project tasks, updates and submission metadata |
+| `POST /student/project-tasks` | no | `{ title, details, deadline }`; domain and owner are derived from the authenticated student's application/session; 201 `{ task }` |
+| `PATCH /student/project-tasks/:id` | no | any of `title`, `details`, `deadline`; submitted tasks cannot be edited |
+| `DELETE /student/project-tasks/:id` | no | deletes an unsubmitted task and its daily updates |
+| `POST /student/project-tasks/:id/updates` | no | `{ date, work, hours, progress }`; appends a daily update and updates task progress |
+| `POST /student/project-tasks/:id/submission` | no | multipart file field `file` using the submission allowlist; marks the personal task submitted |
+| `GET /student/leave-requests` | no | `{ leaves: [...] }` for the authenticated student |
+| `POST /student/leave-requests` | active enrollment | `{ from, to, reason, clientRequestId? }`; stores a pending request and notifies the assigned instructor |
 | `GET /student/feedback` | yes | paginated `{ id, marks, maxMarks, comments, reviewedAt, taskId, taskTitle, submissionId, instructorName }` |
 | `GET /student/performance` | yes | `?period=weekly\|monthly&count=6` -> `{ studentId, period, points: [{ label, from, to, tasks, attendance }] }` |
 
 "Needs enrollment" = application selected and not blocked; otherwise 403 with `NOT_ENROLLED`, `ENROLLMENT_PENDING`, `APPLICATION_REJECTED` or `STUDENT_BLOCKED`.
+Personal project-task routes are student-only and always scope access to `req.user.id`; the owner is never accepted from request data. Project tasks are separate from instructor-assigned tasks at `/student/tasks` and `/tasks`.
 
 ## Attendance
 

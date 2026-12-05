@@ -1,100 +1,231 @@
-/* Same base as the hero: near-black with a faint violet and orange haze */
 .director {
-  position: relative; overflow: hidden; padding: 96px 0; color: #f5f8fc;
+  position: relative;
+  overflow: hidden;
+  padding: 64px 0;
+  color: #f5f8fc;
   background:
-    radial-gradient(ellipse at 18% 55%, rgba(168, 85, 247, 0.10), transparent 50%),
-    radial-gradient(ellipse at 88% 62%, rgba(255, 106, 0, 0.09), transparent 46%),
-    #08090d;
-}
-.director .container { position: relative; z-index: 1; }
-
-/* ----- The card ----- */
-.dm-card {
-  position: relative; overflow: hidden;
-  display: grid; grid-template-columns: minmax(280px, 0.8fr) 1.6fr;
-  border-radius: 26px;
-  background: linear-gradient(160deg, rgba(15, 16, 23, 0.92), rgba(8, 9, 13, 0.95));
-  backdrop-filter: blur(8px);
-  /* two faint colours instead of one heavy orange */
-  box-shadow:
-    0 40px 120px -40px rgba(168, 85, 247, 0.35),
-    0 24px 80px -34px rgba(255, 106, 0, 0.28);
-}
-/* Thin gradient border (a gradient drawn on the edge only, using a mask) */
-.dm-card::before {
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  border-radius: inherit; padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 106, 0, 0.7), rgba(255, 77, 109, 0.35) 40%, rgba(168, 85, 247, 0.5) 75%, rgba(34, 211, 238, 0.35));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+    radial-gradient(circle at 88% 85%, rgba(59, 130, 246, .22), transparent 38%),
+    radial-gradient(circle at 8% 10%, rgba(90, 162, 250, .35), transparent 42%),
+    linear-gradient(135deg, #1b1558 0%, #2a2199 45%, #0f43a8 100%);
 }
 
-/* ----- Photo: toned into the palette ----- */
-.dm-photo { position: relative; isolation: isolate; min-height: 470px; }
-.dm-photo img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center 28%;
-  filter: none;
-}
-/* Keep the photo natural while blending its edges into the dark card. */
-.dm-photo::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background:
-    linear-gradient(to right, transparent 68%, rgba(10, 11, 16, 0.88) 100%),
-    linear-gradient(to top, rgba(8, 9, 13, 0.56), transparent 32%);
-}
-.dm-tag {
-  position: absolute; z-index: 4; left: 22px; bottom: 22px; padding: 12px 18px;
-  background: rgba(8, 9, 13, 0.8); backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px;
-}
-.dm-tag small { display: block; margin-bottom: 6px; font: 500 10px/1 var(--font-mono, monospace); letter-spacing: 0.16em; text-transform: uppercase; color: #ff8a3d; }
-.dm-tag strong { font-size: 15px; font-weight: 500; color: #f5f8fc; }
-
-/* ----- Message: same type as the hero ----- */
-.dm-body { position: relative; min-width: 0; padding: 54px 58px; display: flex; flex-direction: column; justify-content: center; }
-
-.dm-kicker { display: block; margin-bottom: 22px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: 0.16em; text-transform: uppercase; color: #aaa5b2; }
-
-.dm-body h2 { font-family: "Inter", sans-serif; font-weight: 300; font-size: clamp(32px, 3.8vw, 54px); line-height: 1.08; letter-spacing: -0.04em; color: #f5f8fc; }
-.dm-lead { display: block; }
-.dm-body h2 em {
-  display: block; font-style: normal;
-  background: linear-gradient(95deg, #ff6a00, #ff4d6d);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+.director::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .18;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .10) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
-.dm-sub { max-width: 520px; margin-top: 18px; font-size: 15px; line-height: 1.75; color: #aaa5b2; }
-
-/* Quote: thin orange-to-pink line on the left and a faint quote mark above */
-.dm-quote {
-  position: relative; margin: 34px 0 30px; padding: 2px 0 2px 28px;
-  font-size: clamp(18px, 1.9vw, 23px); line-height: 1.6; font-weight: 300; color: #f5f8fc;
-  background: linear-gradient(to bottom, #ff6a00, #ff4d6d) left top / 2px 100% no-repeat;
-}
-.dm-quote::before {
-  content: "\201C"; position: absolute; left: 12px; top: -26px; pointer-events: none;
-  font: 700 84px/1 "Inter", sans-serif; color: #ff6a00; opacity: 0.35;
+.director .container {
+  position: relative;
+  z-index: 1;
 }
 
-.dm-foot {
-  display: grid; grid-template-columns: minmax(170px, 0.7fr) 1.4fr; gap: 32px; align-items: center;
-  padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.09);
+/* outer box: card with subtle gradient */
+.director .dm-layout {
+  --dm-radius: var(--radius-lg, 20px);
+  --photo-w: 360px;
+  --overlap: 80px;
+  --bar: var(--blue-main, #1C5379);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--photo-w) minmax(0, 1fr);
+  align-items: stretch;
+  padding: 28px 0 28px 28px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, rgba(74, 153, 185, 0.22));
+  border-radius: var(--dm-radius);
+  background: var(--gradient-card, linear-gradient(135deg, #0B1C32, #10304D));
+  box-shadow: 0 34px 90px -38px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(74, 153, 185, 0.06);
 }
-.dm-who { padding-left: 18px; border-left: 2px solid #ff6a00; }
-.dm-who strong { display: block; font-size: 16px; font-weight: 500; color: #f5f8fc; }
-.dm-who span { display: block; margin-top: 5px; font: 11px/1.4 var(--font-mono, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: #908b98; }
-.dm-bio { font-size: 14px; line-height: 1.75; color: #aaa5b2; }
 
-.dm-cta { align-self: flex-start; margin-top: 30px; min-height: 42px; padding: 10px 22px; border-radius: 28px; font-size: 12.5px; font-weight: 600; }
+/* photo: top + bottom bars */
+.director .dm-photo-wrap {
+  position: relative;
+  min-height: 440px;
+  margin: 0;
+  padding: 0;
+  border-top: 8px solid var(--bar);
+  border-bottom: 8px solid var(--bar);
+}
 
-/* ----- Responsive ----- */
+.director .dm-photo {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--blue-deep, #103A5F);
+  border: 0;
+  border-radius: 0 !important;
+  transform: none;
+}
+
+.director .dm-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 26%;
+  border-radius: 0 !important;
+  filter: saturate(.92) contrast(1.06) brightness(.94);
+}
+
+.director .dm-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(3, 11, 28, 0.6));
+}
+
+.director .dm-photo-shadow {
+  display: none;
+}
+
+/* body */
+.director .dm-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 36px 0 12px 0;
+}
+
+/* strip: photo pe overlap se shuru, box ke right edge tak */
+.director .dm-title-band {
+  order: 0;
+  position: relative;
+  margin: 0 0 40px calc(var(--overlap) * -1);
+  padding: 0 32px 0 calc(var(--overlap) + 40px);
+  background: transparent;
+  border-top: none;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+.director .dm-eyebrow {
+  display: block;
+  color: #8B5CF6;
+  font: 700 clamp(16px, 1.8vw, 22px)/1.2 var(--font-body, sans-serif);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.director .dm-eyebrow::before {
+  display: none;
+}
+
+/* content spacing */
+.director .dm-body .dm-quote,
+.director .dm-sub,
+.director .dm-byline {
+  margin-left: 40px;
+  margin-right: 52px;
+}
+
+/* quote + quote mark */
+.director .dm-body .dm-quote {
+  order: 1;
+  position: relative;
+  max-width: 640px;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 64px 0 0;
+  border: 0;
+  border-left: 0;
+  background: none;
+  color: var(--text-primary, #F1F7FC);
+  font: 600 clamp(24px, 2.8vw, 38px)/1.16 var(--font-display, sans-serif);
+  letter-spacing: -.03em;
+}
+
+.director .dm-body .dm-quote::before {
+  content: "\201C";
+  display: block;
+  position: absolute;
+  top: -6px;
+  left: -4px;
+  width: auto;
+  height: auto;
+  background: none;
+  border: 0;
+  font: 700 110px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+  color: var(--cyan, #4A99B9);
+  opacity: .9;
+  pointer-events: none;
+}
+
+.director .dm-body .dm-quote::after {
+  display: none;
+  content: none;
+}
+
+.director .dm-sub {
+  order: 2;
+  max-width: 620px;
+  margin-top: 18px;
+  margin-bottom: 0;
+  color: var(--text-secondary, #B7C8D8);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.director .dm-byline {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 36px;
+  margin-bottom: 0;
+}
+
+.director .dm-byline strong {
+  color: var(--text-primary, #F1F7FC);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.director .dm-byline span {
+  color: var(--text-secondary, #B7C8D8);
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+
 @media (max-width: 900px) {
-  .director { padding: 64px 0; }
-  .dm-card { grid-template-columns: 1fr; }
-  .dm-photo { min-height: 0; height: 360px; }
-  .dm-photo::after { background: linear-gradient(to top, rgba(8, 9, 13, 0.62), transparent 38%); }
-  .dm-body { padding: 36px 24px; }
-  .dm-foot { grid-template-columns: 1fr; gap: 18px; }
+  .director { padding: 72px 0; }
+  .director .dm-layout {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+  .director .dm-photo-wrap { min-height: 360px; }
+  .director .dm-body { padding: 28px 0 8px; }
+  .director .dm-title-band {
+    margin: 0 -24px 28px -24px;
+    padding: 16px 24px;
+  }
+  .director .dm-body .dm-quote,
+  .director .dm-sub,
+  .director .dm-byline {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .director { padding: 54px 0; }
+  .director .dm-layout { padding: 16px; }
+  .director .dm-photo-wrap { min-height: 290px; }
+  .director .dm-title-band { margin-left: -16px; margin-right: -16px; }
+  .director .dm-eyebrow { font-size: 16px; }
+  .director .dm-body .dm-quote { padding-top: 52px; }
+  .director .dm-body .dm-quote::before { font-size: 84px; }
+  .director .dm-byline strong { font-size: 19px; }
 }

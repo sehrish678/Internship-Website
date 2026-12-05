@@ -8,6 +8,7 @@ import App from "./App.jsx";
 import "./theme.css";
 import "./components/glow.css";
 import "./atmosphere.css";
+import "./theme-contrast.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

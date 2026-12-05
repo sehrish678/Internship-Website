@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../auth/AuthContext";
 import { listDomains } from "../data/db";
 import "./Auth.css";
+import ncaiLogo from "../assets/WhatsApp Image 2026-11-02 at 3.02.52 PM.jpeg";
 
 const passwordScore = (value) =>
   [
@@ -38,7 +39,6 @@ export default function Signup() {
     education: "",
   });
 
-  const [cv, setCv] = useState(null);
   const [domains, setDomains] = useState([]);
   const [domainsLoading, setDomainsLoading] = useState(true);
   const [domainError, setDomainError] = useState("");
@@ -56,7 +56,6 @@ export default function Signup() {
     password: useRef(null),
     confirm: useRef(null),
     domainId: useRef(null),
-    cv: useRef(null),
   };
 
   useEffect(() => {
@@ -206,23 +205,6 @@ export default function Signup() {
       if (message) nextErrors[key] = message;
     });
 
-    if (role === "instructor" && !cv) {
-      nextErrors.cv = "Please upload your CV (PDF, DOC, or DOCX).";
-    }
-
-    if (
-      cv &&
-      !["application/pdf", "application/msword",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      ].includes(cv.type)
-    ) {
-      nextErrors.cv = "Only PDF, DOC, and DOCX files are allowed.";
-    }
-
-    if (cv && cv.size > 5 * 1024 * 1024) {
-      nextErrors.cv = "The CV must not exceed 5 MB.";
-    }
-
     setErrors(nextErrors);
 
     const firstError = Object.keys(nextErrors)[0];
@@ -247,7 +229,6 @@ export default function Signup() {
         ...values,
         email: values.email.trim().toLowerCase(),
         role,
-        cv,
       });
 
       if (!response.ok) {
@@ -323,8 +304,8 @@ export default function Signup() {
 
   if (result) {
     return (
-      <main className="auth-page atmo atmo-ember">
-        <section className="result-card panel panel-xl glow-orange">
+      <main className="auth-page atmo atmo-blue">
+        <section className="result-card panel panel-xl glow-blue">
           <span className="auth-eyebrow">APPLICATION SUBMITTED</span>
 
           <div className="auth-mark">
@@ -340,7 +321,7 @@ export default function Signup() {
           <p>
             {role === "student"
               ? `Your request for ${selectedDomain?.name || "your selected domain"} has been submitted. Your application must be reviewed before you can access the student dashboard.`
-              : "Your instructor application and CV have been submitted. You can sign in after the manager approves your account."}
+              : "Your instructor application has been submitted. You can sign in after the manager approves your account."}
           </p>
 
           <button
@@ -355,13 +336,13 @@ export default function Signup() {
   }
 
   return (
-    <main className="auth-page atmo atmo-ember">
+    <main className="auth-page atmo atmo-blue">
       <Link to="/" className="auth-home">
-        <span className="auth-orb" />
-        Synapse Labs
+        <img src={ncaiLogo} alt="NCAI logo" className="auth-logo-img" />
+        <span>NCAI</span>
       </Link>
 
-      <section className="signup-card panel panel-xl glow-orange auth-enter">
+      <section className="signup-card panel panel-xl glow-blue auth-enter">
         <span className="auth-eyebrow">CREATE YOUR ACCOUNT</span>
 
         <div className="step-head">
@@ -541,29 +522,6 @@ export default function Signup() {
                   </div>
                 </div>
 
-                <div className="auth-field">
-                  <label className="auth-label" htmlFor="signup-cv">
-                    Upload CV (PDF, DOC, DOCX) *
-                  </label>
-                  <div className={`auth-input ${errors.cv ? "invalid" : ""}`}>
-                    <input
-                      ref={refs.cv}
-                      id="signup-cv"
-                      type="file"
-                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      onChange={(event) => {
-                        setCv(event.target.files?.[0] || null);
-                        setErrors((old) => ({ ...old, cv: "" }));
-                      }}
-                      aria-invalid={!!errors.cv}
-                    />
-                  </div>
-
-                  {cv && <small>{cv.name}</small>}
-                  {errors.cv && (
-                    <small className="field-error">{errors.cv}</small>
-                  )}
-                </div>
               </>
             )}
 

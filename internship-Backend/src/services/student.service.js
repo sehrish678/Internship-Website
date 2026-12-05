@@ -6,6 +6,7 @@ const { getEnrollmentOrThrow } = require('./access.service');
 const attendanceService = require('./attendance.service');
 const taskService = require('./task.service');
 const reportService = require('./report.service');
+const leaveService = require('./leave.service');
 
 async function getApplication(studentId) {
   const { rows } = await query(
@@ -42,7 +43,7 @@ async function getDashboard(studentId) {
   const enrollment = await getEnrollmentOrThrow(studentId);
   const { from, to } = monthBounds();
   const previous = addMonths(from, -1);
-  const [upcoming, attendance, workCounts, today, feedback, thisMonth, lastMonth] = await Promise.all([
+  const [upcoming, attendance, workCounts, today, feedback, thisMonth, lastMonth, leaveSummary] = await Promise.all([
     attendanceService.listClasses({ id: studentId, role: 'student' }, { upcoming: true, page: 1, limit: 5 }),
     attendanceService.getStudentSummary(studentId, enrollment),
     taskService.getStudentWorkCounts(studentId, enrollment),
@@ -50,6 +51,7 @@ async function getDashboard(studentId) {
     getFeedback(studentId, { page: 1, limit: 5 }),
     reportService.monthlyStats(from, to, { studentId }),
     reportService.monthlyStats(previous.from, previous.to, { studentId }),
+    leaveService.getStudentLeaveSummary(studentId),
   ]);
   const current = thisMonth.rows[0] || null;
   return {
@@ -60,6 +62,7 @@ async function getDashboard(studentId) {
     workStatus: workCounts,
     todayTasks: today.items,
     recentFeedback: feedback.items,
+    leaveBalance: leaveSummary.balance,
     performance: { month: current, previousMonth: lastMonth.rows[0] || null },
   };
 }

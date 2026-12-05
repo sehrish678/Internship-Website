@@ -11,6 +11,9 @@ function toPage(rows, { page, limit }, mapRow) {
 }
 
 const offsetOf = ({ page, limit }) => (page - 1) * limit;
-const likePattern = (s) => `%${String(s).replace(/[\\%_]/g, '\\$&')}%`;
+const likePattern = (s) => {
+  if (typeof s !== 'string' || !s.trim()) return null;
+  return `%${s.trim().replace(/[\\%_]/g, '\\$&')}%`;
+};
 
 module.exports = { toPage, offsetOf, likePattern };

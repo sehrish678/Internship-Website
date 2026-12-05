@@ -6,7 +6,7 @@ const ApiError = require('../utils/ApiError');
 const ctrl = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/authenticate');
 const validate = require('../middleware/validateRequest');
-const { uploadCv } = require('../middleware/upload');
+const { uploadCv, uploadAvatar } = require('../middleware/upload');
 const v = require('../validators/auth.validator');
 
 const authLimiter = rateLimit({
@@ -22,5 +22,9 @@ router.post('/register/instructor', authLimiter, ...uploadCv, validate(v.registe
 router.post('/login', authLimiter, validate(v.login), ctrl.login);
 router.post('/logout', ctrl.logout);
 router.get('/me', authenticate, ctrl.me);
+router.patch('/profile', authenticate, ctrl.updateProfile);
+router.patch('/password', authenticate, ctrl.changePassword);
+router.patch('/avatar', authenticate, ...uploadAvatar, ctrl.uploadAvatar);
+router.get('/avatar/:id', authenticate, ctrl.avatar);
 
 module.exports = router;

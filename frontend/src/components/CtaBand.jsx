@@ -1,52 +1,55 @@
+import { FiArrowRight, FiMail } from "react-icons/fi";
 import { Link } from "react-router-dom";
-import { FiArrowRight, FiLayers, FiTool, FiZap } from "react-icons/fi";
 import "./CtaBand.css";
 
-const chips = [
-  { icon: FiZap, label: "Free training" },
-  { icon: FiLayers, label: "Live workshops" },
-  { icon: FiTool, label: "Hands-on projects" },
-];
+const audiences = ["Students", "Researchers", "Industry Partners"];
 
 export default function CtaBand() {
   return (
-    <section className="cta atmo atmo-ember" id="get-started">
-      <div className="cta-art" aria-hidden="true">
-        <span className="cta-haze" />
-        <svg className="cta-lines" viewBox="0 0 1000 500" preserveAspectRatio="none">
-          <line x1="0" y1="500" x2="620" y2="0" />
-          <line x1="180" y1="500" x2="800" y2="0" />
-          <line x1="560" y1="0" x2="1000" y2="360" />
-        </svg>
-        <span className="cta-ring cta-ring-one" />
-        <span className="cta-ring cta-ring-two" />
+    <section className="community-cta-section" id="community" aria-labelledby="cta-title">
+      <div className="cta-glow-purple" aria-hidden="true" />
+      <div className="cta-glow-green" aria-hidden="true" />
+
+      <div className="container cta-container-relative">
+        <div className="community-cta-card reveal">
+          <div className="cta-isometric-visual" aria-hidden="true">
+            <div className="iso-layer layer-1" />
+            <div className="iso-layer layer-2" />
+            <div className="iso-layer layer-3" />
+            <div className="iso-glow" />
+          </div>
+
+          <div className="cta-center-copy">
+            <h2 className="cta-headline" id="cta-title">
+              Be a Part of Our <span className="hl-cta-green">AI Community</span>
+            </h2>
+            <p className="cta-subheadline">Collaborate, contribute and grow with us.</p>
+
+            <ul className="cta-audience" aria-label="Who can join">
+              {audiences.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="cta-action-side">
+            <Link to="/login" className="btn btn-join-community">
+              Join Us <FiArrowRight className="btn-join-arrow" aria-hidden="true" />
+            </Link>
+            <a href="#contact" className="cta-secondary-link">
+              <FiMail aria-hidden="true" /> Contact us
+            </a>
+          </div>
+        </div>
       </div>
 
-      <div className="container cta-inner">
-        <div className="cta-orb" aria-hidden="true">
-          <span className="cta-globe-surface" />
-          <span className="cta-globe-grid" />
-          <span className="cta-continent cta-continent-one" />
-          <span className="cta-continent cta-continent-two" />
-          <span className="cta-orbit cta-orbit-one"><i /></span>
-          <span className="cta-orbit cta-orbit-two"><i /></span>
-          <span className="cta-node cta-node-one" />
-          <span className="cta-node cta-node-two" />
-          <span className="cta-node cta-node-three" />
-          <i className="cta-flare" />
-        </div>
-        <span className="eyebrow">Start today</span>
-        <h2>Ready to build with <em>intelligence?</em></h2>
-        <p>Explore practical AI training, workshops, and projects designed to help you get started.</p>
-        <div className="cta-actions">
-          <Link to="/login" className="btn btn-primary">Start free <FiArrowRight aria-hidden="true" /></Link>
-          <a href="#programs" className="btn btn-glass">See programs</a>
-        </div>
-        <ul className="cta-chips">
-          {chips.map(({ icon: Icon, label }) => (
-            <li key={label}><span><Icon aria-hidden="true" /></span>{label}</li>
-          ))}
-        </ul>
+      <div className="cta-wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 180" preserveAspectRatio="none" className="cta-wave-svg">
+          <path
+            d="M0,70 C380,170 640,15 960,95 C1180,155 1360,55 1440,65 L1440,180 L0,180 Z"
+            fill="#05060F"
+          />
+        </svg>
       </div>
     </section>
   );

@@ -31,6 +31,12 @@ describe('task creation', () => {
     const res = await request(app).post('/api/tasks').set(auth(instr.token)).send({ title: 'Build a page', description: 'HTML + CSS', deadline, maxMarks: 10 });
     expect(res.status).toBe(201);
     openTask = res.body.data.task;
+    expect(openTask).toMatchObject({ instructorId: instr.user.id, maxMarks: 10 });
+
+    const ownTasks = await request(app).get('/api/tasks').set(auth(instr.token));
+    const otherTasks = await request(app).get('/api/tasks').set(auth(otherInstr.token));
+    expect(ownTasks.body.data.items.map((task) => task.id)).toContain(openTask.id);
+    expect(otherTasks.body.data.items.map((task) => task.id)).not.toContain(openTask.id);
 
     const past = await request(app).post('/api/tasks').set(auth(instr.token)).send({ title: 'x', description: 'y', deadline: new Date(Date.now() - 1000).toISOString() });
     expect(past.status).toBe(422);
@@ -120,6 +126,143 @@ describe('submission validation', () => {
   });
 });
 
+describe('student personal project tasks', () => {
+  test('persists tasks, updates, deadline history and file submissions for their owner only', async () => {
+    const deadline = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const created = await request(app)
+      .post('/api/student/project-tasks')
+      .set(auth(s1.token))
+      .send({
+        studentId: s2.id,
+        title: 'Personal project',
+        details: 'Build a dashboard',
+        deadline,
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.data.task).toMatchObject({
+      studentId: s1.id,
+      title: 'Personal project',
+      details: 'Build a dashboard',
+      deadline,
+      domain: 'Web Development',
+      progress: 0,
+      status: 'todo',
+      files: [],
+      updates: [],
+    });
+    const taskId = created.body.data.task.id;
+
+    const ownList = await request(app).get('/api/student/project-tasks').set(auth(s1.token));
+    const otherList = await request(app).get('/api/student/project-tasks').set(auth(s2.token));
+    expect(ownList.body.data.tasks.map((task) => task.id)).toContain(taskId);
+    expect(otherList.body.data.tasks.map((task) => task.id)).not.toContain(taskId);
+
+    const edited = await request(app)
+      .patch(`/api/student/project-tasks/${taskId}`)
+      .set(auth(s1.token))
+      .send({ studentId: s2.id, deadline: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10) });
+    expect(edited.status).toBe(200);
+    expect(edited.body.data.task.studentId).toBe(s1.id);
+    expect(edited.body.data.task.deadlineHistory).toHaveLength(1);
+
+    const update = await request(app)
+      .post(`/api/student/project-tasks/${taskId}/updates`)
+      .set(auth(s1.token))
+      .send({ date: new Date().toISOString().slice(0, 10), work: 'Finished the first screen', hours: 1.5, progress: 55 });
+    expect(update.status).toBe(200);
+    expect(update.body.data.task).toMatchObject({ progress: 55, status: 'in progress' });
+    expect(update.body.data.task.updates).toHaveLength(1);
+
+    const profile = await request(app).get(`/api/instructor/students/${s1.id}`).set(auth(instr.token));
+    expect(profile.status).toBe(200);
+    expect(profile.body.data.student.tasks).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        id: taskId,
+        progress: 55,
+        updates: [expect.objectContaining({ work: 'Finished the first screen', progress: 55 })],
+      }),
+    ]));
+    expect((await request(app).get(`/api/instructor/students/${s1.id}`).set(auth(otherInstr.token))).status).toBe(404);
+
+    expect((await request(app).patch(`/api/student/project-tasks/${taskId}`).set(auth(s2.token)).send({ title: 'Intrusion' })).status).toBe(404);
+    expect((await request(app).delete(`/api/student/project-tasks/${taskId}`).set(auth(s2.token))).status).toBe(404);
+
+    const submitted = await request(app)
+      .post(`/api/student/project-tasks/${taskId}/submission`)
+      .set(auth(s1.token))
+      .attach('file', PDF, { filename: 'project.pdf', contentType: 'application/pdf' });
+    expect(submitted.status).toBe(201);
+    expect(submitted.body.data.task).toMatchObject({
+      studentId: s1.id,
+      status: 'submitted',
+      progress: 100,
+      files: [{ name: 'project.pdf', type: 'application/pdf' }],
+    });
+    expect((await request(app).patch(`/api/student/project-tasks/${taskId}`).set(auth(s1.token)).send({ title: 'No longer editable' })).status).toBe(409);
+    expect((await request(app).delete(`/api/student/project-tasks/${taskId}`).set(auth(s1.token))).status).toBe(409);
+    expect((await request(app).get('/api/student/project-tasks').set(auth(s1.token))).body.data.tasks)
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: taskId, status: 'submitted' })]));
+  });
+});
+
+describe('student leave requests', () => {
+  test('leave requests persist, notify the assigned instructor, and appear on the student profile', async () => {
+    const from = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const to = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+    const clientRequestId = 'c65c49d9-08ba-4ec1-9e20-4ae3b94203f1';
+    const body = { from, to, reason: 'Medical appointment and recovery', clientRequestId };
+
+    const created = await request(app).post('/api/student/leave-requests').set(auth(s1.token)).send(body);
+    expect(created.status).toBe(201);
+    expect(created.body.data.leave).toMatchObject({
+      studentId: s1.id,
+      instructorId: instr.user.id,
+      fromDate: from,
+      toDate: to,
+      status: 'pending',
+    });
+
+    const duplicate = await request(app).post('/api/student/leave-requests').set(auth(s1.token)).send(body);
+    expect(duplicate.status).toBe(201);
+    expect(duplicate.body.data.leave.id).toBe(created.body.data.leave.id);
+
+    const studentLeaves = await request(app).get('/api/student/leave-requests').set(auth(s1.token));
+    expect(studentLeaves.body.data.leaves).toEqual([
+      expect.objectContaining({ id: created.body.data.leave.id, reason: body.reason }),
+    ]);
+
+    const profile = await request(app).get(`/api/instructor/students/${s1.id}`).set(auth(instr.token));
+    expect(profile.body.data.student.leaves).toEqual([
+      expect.objectContaining({
+        id: created.body.data.leave.id,
+        fromDate: from,
+        toDate: to,
+        reason: body.reason,
+        status: 'pending',
+      }),
+    ]);
+
+    const notifications = await request(app).get('/api/notifications').set(auth(instr.token));
+    expect(notifications.body.data.notifications).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        kind: 'student-leave-request',
+        studentId: s1.id,
+        title: 'New leave request',
+      }),
+    ]));
+    expect((await request(app).get(`/api/instructor/students/${s1.id}`).set(auth(otherInstr.token))).status).toBe(404);
+  });
+
+  test('leave request requires valid dates, a reason, and an active enrollment', async () => {
+    const future = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const invalid = await request(app).post('/api/student/leave-requests').set(auth(s1.token))
+      .send({ from: future, to: '2020-01-01', reason: 'A valid reason' });
+    expect(invalid.status).toBe(422);
+    expect((await request(app).post('/api/student/leave-requests').set(auth(manager.token))
+      .send({ from: future, to: future, reason: 'A valid reason' })).status).toBe(403);
+  });
+});
+
 describe('review, feedback and privacy', () => {
   test('only the task instructor can review; marks are bounded', async () => {
     const path = `/api/tasks/submissions/${reviewedSubmissionId}/feedback`;
@@ -163,6 +306,8 @@ describe('review, feedback and privacy', () => {
     expect(res.body.data.items.every((s) => s.studentId === s2.id)).toBe(true);
     const all = await request(app).get(`/api/tasks/${openTask.id}/submissions`).set(auth(instr.token));
     expect(all.body.data.pagination.total).toBe(2);
+    const otherInstructor = await request(app).get(`/api/tasks/${openTask.id}/submissions`).set(auth(otherInstr.token));
+    expect(otherInstructor.body.data.pagination.total).toBe(0);
   });
 });
 
