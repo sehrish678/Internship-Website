@@ -880,7 +880,7 @@ function KpiMetricsWidget({ studentsCount, tasksCount, completedCount, pendingCo
 function InstructorOverview({ user, students, tasks, studentTasks = [], pendingProgressUpdates = [], overdueCount, onNavigate, onOpenEnrollmentRequest, onOpenProgressRequest, onOpenStudent, onMessageStudent, onChangeStatus }) {
   const pendingStudents = students.filter((student) => student.status === "pending");
   const activeStudents = students.filter((student) => student.status === "enrolled").length;
-  const submittedTasks = tasks.filter((task) => task.status === "submitted");
+  const submittedTasks = pendingProgressUpdates;
   const completedStudentTasks = studentTasks.filter((task) => String(task.status).toLowerCase() === "completed" || Number(task.progress) >= 100);
   const studentTaskCompletion = studentTasks.length ? Math.round(completedStudentTasks.length / studentTasks.length * 100) : 0;
   const upcoming = [...studentTasks].filter((task) => String(task.status).toLowerCase() !== "completed" && Number(task.progress) < 100 && task.deadline).sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).slice(0, 3);
@@ -907,7 +907,7 @@ function InstructorOverview({ user, students, tasks, studentTasks = [], pendingP
     onNavigate={onNavigate}
   />
   <p className="id-ref-roster-note">{domain}</p>
-    </article>      <article className="id-ref-submissions"><header><h3>Pending Submissions</h3><button onClick={() => onNavigate("tasks")}>View all <FiArrowUpRight /></button></header><div className="id-ref-submission-count"><span><FiFileText /></span><b>{submittedTasks.length}</b><small>Awaiting review</small></div><div className="id-ref-submission-list">{submittedTasks.slice(0,3).map((task,index)=><div key={task.id}><Avatar name={task.studentName || "Student"} size="sm"/><span><b>{task.studentName || "Student"}</b><small>{task.title || "Assignment"}</small></span><button type="button" className="id-chat-student-link" onClick={() => onMessageStudent({ id: task.studentId, name: task.studentName })} aria-label={`Message ${task.studentName || "student"}`}>Message</button><time>{index+1}h ago</time></div>)}{!submittedTasks.length&&<p className="id-ref-empty-state"><FiFileText /><b>All caught up</b><span>No new submissions to review.</span></p>}</div></article>
+    </article>      <article className="id-ref-submissions"><header><h3>Pending Reviews</h3><button onClick={() => onNavigate("daily-updates")}>View all <FiArrowUpRight /></button></header><div className="id-ref-submission-count"><span><FiFileText /></span><b>{submittedTasks.length}</b><small>Awaiting review</small></div><div className="id-ref-submission-list">{submittedTasks.slice(0,3).map((update,index)=><div key={update.id}><Avatar name={update.studentName || "Student"} size="sm"/><span><b>{update.studentName || "Student"}</b><small>{update.taskTitle || "Daily update"}</small></span><button type="button" className="id-chat-student-link" onClick={() => onOpenProgressRequest(update.id)}>Review</button><time>{update.date || "Pending"}</time></div>)}{!submittedTasks.length&&<p className="id-ref-empty-state"><FiFileText /><b>All caught up</b><span>No new submissions to review.</span></p>}</div></article>
     </div>
 
 
