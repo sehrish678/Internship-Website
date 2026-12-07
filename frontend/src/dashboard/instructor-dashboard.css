@@ -2698,6 +2698,13 @@
   box-shadow: 0 12px 32px rgba(23, 70, 128, 0.2);
 }
 
+/* Let the welcome header reach the full content column width. */
+.dl-instructor .dl-main .dl-top {
+  width: calc(100% + 2 * clamp(16px, 2vw, 28px));
+  margin-inline: calc(-1 * clamp(16px, 2vw, 28px));
+  padding-inline: clamp(20px, 1.6vw, 30px) !important;
+}
+
 .dl-instructor .dl-top::after {
   background: linear-gradient(90deg, #1b9bf0, #8d56ea 58%, #23c69b);
 }
