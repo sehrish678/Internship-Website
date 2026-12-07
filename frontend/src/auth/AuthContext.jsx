@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -9,28 +8,35 @@ import * as db from "../data/db";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
+const PREVIEW_MODE_KEY = "synapse.dashboard-preview";
 
 function previewUserForPath() {
+  try {
+    if (sessionStorage.getItem(PREVIEW_MODE_KEY) !== "true") return null;
+  } catch {
+    return null;
+  }
+
   const path = window.location.pathname;
 
-  if (path === "/student") {
+  if (path === "/student" || path.startsWith("/student/")) {
     return {
-      id: "mock-student-02",
-      name: "Learner 02",
-      email: "learner02@example.test",
+      id: "mock-student-06",
+      name: "Learner 06",
+      email: "learner06@example.test",
       role: "student",
       status: "enrolled",
       accountStatus: "active",
-      domain: "Game Development",
+      domain: "Web Development",
       preview: true,
     };
   }
 
-  if (path === "/instructor") {
+  if (path === "/instructor" || path.startsWith("/instructor/")) {
     return {
-      id: "mock-instructor-01",
-      name: "Instructor 01",
-      email: "instructor1@example.test",
+      id: "mock-instructor-1",
+      name: "Ayesha Khan",
+      email: "ayesha.khan@example.test",
       role: "instructor",
       status: "active",
       accountStatus: "active",
@@ -39,7 +45,7 @@ function previewUserForPath() {
     };
   }
 
-  if (path === "/manager") {
+  if (path === "/manager" || path.startsWith("/manager/")) {
     return {
       id: "mock-manager-01",
       name: "Manager 01",
@@ -52,6 +58,10 @@ function previewUserForPath() {
   }
 
   return null;
+}
+
+export function enableDashboardPreview() {
+  sessionStorage.setItem(PREVIEW_MODE_KEY, "true");
 }
 
 function readSavedUser() {
@@ -81,28 +91,40 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let alive = true;
 
-    async function restoreSession() {
-      try {
-        const current = await db.getUser();
+    
+async function restoreSession() {
+  try {
+    const current = await db.getUser();
 
-        if (!alive) return;
+    if (!alive) return;
 
-        if (current) {
-          setUser(current);
-          saveUser(current, Boolean(localStorage.getItem("synapse.session")));
-        } else if (previewUserForPath()) {
-          setUser(previewUserForPath());
-        } else {
-          localStorage.removeItem("synapse.session");
-          sessionStorage.removeItem("synapse.session");
-          setUser(null);
-        }
-      } catch {
-        // Keep the existing screen usable if the API is temporarily offline.
-      } finally {
-        if (alive) setAuthLoading(false);
-      }
+    if (current) {
+      setUser(current);
+      saveUser(
+        current,
+        Boolean(localStorage.getItem("synapse.session"))
+      );
+    } else if (user?.preview && !readSavedUser()) {
+      // Keep the preview user when no live backend session cookie exists.
+    } else {
+      localStorage.removeItem("synapse.session");
+      sessionStorage.removeItem("synapse.session");
+      setUser(null);
     }
+  } catch (error) {
+    if (!alive) return;
+
+    if (user?.preview && !readSavedUser()) {
+      return;
+    }
+    console.error("Session restoration failed:", error);
+    setUser(null);
+    localStorage.removeItem("synapse.session");
+    sessionStorage.removeItem("synapse.session");
+  } finally {
+    if (alive) setAuthLoading(false);
+  }
+}
 
     restoreSession();
 
@@ -155,6 +177,13 @@ export function AuthProvider({ children }) {
     return current;
   };
 
+  const updateUser = (patch) => {
+    if (!user) return;
+    const next = { ...user, ...patch };
+    setUser(next);
+    saveUser(next, Boolean(localStorage.getItem("synapse.session")));
+  };
+
   const acceptSignup = () => {
     // New accounts are not automatically signed in.
     // Students and instructors must use the real backend login flow.
@@ -166,6 +195,7 @@ export function AuthProvider({ children }) {
     } finally {
       localStorage.removeItem("synapse.session");
       sessionStorage.removeItem("synapse.session");
+      sessionStorage.removeItem(PREVIEW_MODE_KEY);
       setUser(null);
     }
   };
@@ -178,6 +208,7 @@ export function AuthProvider({ children }) {
         login,
         signOut,
         refreshUser,
+        updateUser,
         acceptSignup,
         signup,
       }}

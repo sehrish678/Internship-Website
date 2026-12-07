@@ -71,6 +71,30 @@ describe('instructor applications and manager-only permissions', () => {
     expect((await request(app).get(`/api/manager/instructor-applications/${item.id}/cv`)).status).toBe(401);
   });
 
+  test('manager can open an instructor profile by instructor ID', async () => {
+    const res = await request(app)
+      .get(`/api/manager/instructors/${webInstr.user.id}`)
+      .set(auth(manager.token));
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.instructor).toMatchObject({
+      id: webInstr.user.id,
+      fullName: 'Ivy Instructor',
+      email: webInstr.email,
+      fatherName: 'Father Instructor',
+      contactNumber: '+923001234567',
+      domainName: 'Web Development',
+      accountStatus: 'active',
+      applicationStatus: 'approved',
+    });
+    expect(res.body.data.instructor.cvDownloadPath).toContain('/api/manager/instructor-applications/');
+    expect((await request(app).get(`/api/manager/instructors/${webInstr.user.id}`)).status).toBe(401);
+    expect((await request(app).get(`/api/manager/instructors/${webInstr.user.id}`).set(auth(webInstr.token))).status).toBe(403);
+    expect((await request(app)
+      .get('/api/manager/instructors/11111111-1111-4111-8111-111111111111')
+      .set(auth(manager.token))).status).toBe(404);
+  });
+
   test('instructors and students cannot use manager endpoints', async () => {
     for (const token of [webInstr.token, s1.token]) {
       expect((await request(app).get('/api/manager/dashboard').set(auth(token))).status).toBe(403);

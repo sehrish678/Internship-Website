@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import useReducedMotion from "../hooks/useReducedMotion";
 import "./HeroBackground.css";
 
-const COLORS = ["#a855f7", "#ff7a1a", "#ec4899", "#f59e0b", "#22d3ee", "#14b8a6", "#ff4d6d"];
+const COLORS = ["#5aa2fa", "#0147a3", "#38bdf8", "#1e70e8", "#ffffff", "#0284c7"];
 const rand = (a, b) => a + Math.random() * (b - a);
 
 const K = 3;           // every node connects to its 3 nearest nodes

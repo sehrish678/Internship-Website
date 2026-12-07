@@ -2,7 +2,7 @@
 .ch-card { display: flex; flex-direction: column; padding: 22px; min-width: 0; }
 .ch-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
 .ch-head h2 { margin: 4px 0 0; font-size: 19px; font-weight: 400; letter-spacing: -.03em; color: #f5f8fc; }
-.ch-kicker { font: 10px/1.5 var(--font-mono, monospace); letter-spacing: .15em; color: #ffb020; }
+.ch-kicker { font: 10px/1.5 var(--font-mono, monospace); letter-spacing: .15em; color: #a855f7; }
 .ch-body { flex: 1; display: grid; align-content: center; min-height: 240px; }
 
 .ch-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }

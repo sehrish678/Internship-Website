@@ -1,0 +1,70 @@
+/* =========================================================================
+   Theme System: NCAI AI Lab (Deep Space × Electric Neon & Light Wave Curves)
+   Rhythm: Hero (Dark) > Mission (Light) > Research (Dark) > Workshops + Community (Light) > Footer (Dark)
+   ========================================================================= */
+
+/* Disable old atmo layers that might conflict */
+section.atmo::before,
+section.atmo::after {
+  display: none !important;
+}
+
+/* Base Body and Home Page Defaults */
+body {
+  background: #060714;
+  color: #F8FAFC;
+  font-family: var(--font-body, "Inter", sans-serif);
+  overflow-x: hidden;
+}
+
+.home-page {
+  background: #060714;
+  color: #F8FAFC;
+  overflow-x: hidden;
+}
+
+/* 1. Hero: Dark Space */
+html body .home-page main > section.hero,
+html body .home-page main > #home {
+  background: #060714 !important;
+}
+
+/* 2. About / Our Mission: Light Section with wave curve */
+html body .home-page main > section.about-lab-section,
+html body .home-page main > section#about {
+  background: linear-gradient(180deg, #F8FAFC 0%, #F0FDF4 50%, #ECFDF5 100%) !important;
+  color: #0F172A !important;
+}
+
+/* 3. Research & Innovation: Dark Space with 4 Cards */
+html body .home-page main > section.research-section,
+html body .home-page main > section#subjects {
+  background: #060814 !important;
+  color: #F8FAFC !important;
+}
+
+/* 4. Workshops & Events: Light Section */
+html body .home-page main > section.workshops-section,
+html body .home-page main > section#programs {
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%) !important;
+  color: #0F172A !important;
+}
+
+/* 5. Contact (Get in touch): Dark Space with organic top & bottom wave curves */
+html body .home-page main > section.contact-section,
+html body .home-page main > section#contact {
+  background: #060814 !important;
+  color: #F8FAFC !important;
+}
+
+/* 6. Community CTA: White / Light Section with bottom curved wave */
+html body .home-page main > section.community-cta-section,
+html body .home-page main > section#community {
+  background: linear-gradient(180deg, #F1F5F9 0%, #F8FAFC 50%, #ECFDF5 100%) !important;
+  color: #F8FAFC !important;
+}
+
+/* 7. Footer: Dark Space */
+html body .home-page footer.spin-footer {
+  background: #05060F !important;
+}

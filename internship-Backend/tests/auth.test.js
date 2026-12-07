@@ -10,11 +10,11 @@ beforeAll(async () => {
 afterAll(() => h.pool.end());
 
 describe('registration', () => {
-  test('GET /api/domains lists the five seeded domains publicly', async () => {
+  test('GET /api/domains lists the seven seeded domains publicly', async () => {
     const res = await request(app).get('/api/domains');
     expect(res.status).toBe(200);
     expect(res.body.data.domains.map((d) => d.name).sort()).toEqual(
-      ['AI Agents', 'Artificial Intelligence', 'Cyber Security', 'Game Development', 'Web Development']);
+      ['AI Agents', 'Artificial Intelligence', 'Cyber Security', 'Digital Marketing', 'Game Development', 'Graphics', 'Web Development']);
   });
 
   test('student registers, password is hashed, application starts pending', async () => {
@@ -72,16 +72,28 @@ describe('registration', () => {
     expect(rows[0].account_status).toBe('pending');
   });
 
-  test('instructor CV is required and must be an allowed, genuine file', async () => {
+  test('instructor CV is optional and must be an allowed, genuine file when provided', async () => {
     const webId = await h.domainId('Web Development');
     // Not async: returns the un-sent supertest request so a file can still be attached.
     const base = (email) => request(app).post('/api/auth/register/instructor')
       .field('fullName', 'Ivy').field('fatherName', 'Father').field('contactNumber', '+923001234567').field('email', email)
       .field('password', h.PASSWORD).field('confirmPassword', h.PASSWORD).field('domainId', webId);
 
-    const missing = await base(h.uniq('nocv'));
-    expect(missing.status).toBe(422);
-    expect(missing.body.code).toBe('CV_REQUIRED');
+    const emailWithoutCv = h.uniq('nocv');
+    const missing = await base(emailWithoutCv);
+    expect(missing.status).toBe(201);
+    const { rows } = await h.query(
+      `SELECT cv_storage_key, cv_original_name, cv_mime_type, cv_size_bytes
+       FROM instructor_profiles ip JOIN users u ON u.id = ip.user_id
+       WHERE u.email = $1`,
+      [emailWithoutCv]
+    );
+    expect(rows[0]).toEqual({
+      cv_storage_key: null,
+      cv_original_name: null,
+      cv_mime_type: null,
+      cv_size_bytes: null,
+    });
 
     const exe = await base(h.uniq('exe')).attach('cv', Buffer.from('MZ'), { filename: 'cv.exe', contentType: 'application/octet-stream' });
     expect(exe.status).toBe(422);

@@ -9,3 +9,10 @@ storage/*
 coverage/
 *.log
 .DS_Store
+
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+ims-backup.sql

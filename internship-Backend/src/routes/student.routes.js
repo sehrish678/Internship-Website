@@ -14,6 +14,8 @@ router.use(authenticate, authorizeRole('student'));
 // Available while the application is pending, rejected or the student is blocked:
 router.get('/dashboard', ctrl.dashboard);
 router.get('/application', ctrl.application);
+router.get('/leave-requests', ctrl.listLeaveRequests);
+router.post('/leave-requests', validate(v.leaveRequest), ctrl.requestLeave);
 
 // Require an accepted, unblocked enrollment:
 router.get('/classes', requireEnrolledStudent, validate(av.classesQuery, 'query'), ctrl.classes);

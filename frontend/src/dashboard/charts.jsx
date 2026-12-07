@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const R = 70;
 const C = 2 * Math.PI * R;
-export const PALETTE = ["#ff6a00", "#a78bfa", "#34d399", "#ffb020", "#ff4d6d", "#22d3ee"];
+export const PALETTE = ["#a855f7", "#a78bfa", "#34d399", "#22c55e", "#ff4d6d", "#4ade80"];
 
 /* ---------- Card wrapper (gets the panel theme automatically) ---------- */
 export function ChartCard({ kicker, title, right, children, className = "" }) {
@@ -111,7 +111,7 @@ export function BarChart({ data, unit = "", max }) {
     >
       <defs>
         <linearGradient id="ch-bar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ff6a00" />
+          <stop offset="0%" stopColor="#a855f7" />
           <stop offset="100%" stopColor="#a78bfa" />
         </linearGradient>
       </defs>
@@ -187,11 +187,11 @@ export function AreaChart({ data, unit = "" }) {
     >
       <defs>
         <linearGradient id="ch-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ff6a00" stopOpacity=".38" />
+          <stop offset="0%" stopColor="#a855f7" stopOpacity=".38" />
           <stop offset="100%" stopColor="#a78bfa" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="ch-line" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#ff6a00" />
+          <stop offset="0%" stopColor="#a855f7" />
           <stop offset="100%" stopColor="#a78bfa" />
         </linearGradient>
       </defs>
@@ -215,7 +215,7 @@ export function AreaChart({ data, unit = "" }) {
       {act !== null && pts[act] && (
         <g>
           <line x1={pts[act][0]} x2={pts[act][0]} y1={T} y2={T + ph} stroke="rgba(255,255,255,.35)" strokeDasharray="3 5" />
-          <circle cx={pts[act][0]} cy={pts[act][1]} r="5" fill="#fff" stroke="#ff6a00" strokeWidth="2" />
+          <circle cx={pts[act][0]} cy={pts[act][1]} r="5" fill="#fff" stroke="#a855f7" strokeWidth="2" />
           <text x={pts[act][0]} y={pts[act][1] - 12} textAnchor="middle" className="ch-val">
             {data[act].value}{unit}
           </text>

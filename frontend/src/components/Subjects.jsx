@@ -1,145 +1,207 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FiArrowRight, FiX, FiCpu, FiUser, FiChevronDown } from "react-icons/fi";
 import { subjects } from "../content";
-import TiltedCard, { TiltedCardLayer } from "./TiltedCard";
-import useReducedMotion from "../hooks/useReducedMotion";
 import "./Subjects.css";
 
-const domains = [
-  { name: "Machine Learning", color: "#ff9c45", x: 50, y: 13 },
-  { name: "Computer Vision", color: "#4b9fff", x: 83, y: 31 },
-  { name: "Natural Language Processing", color: "#b68aff", x: 84, y: 72 },
-  { name: "Robotics", color: "#48d8c2", x: 57, y: 91 },
-  { name: "Data Science", color: "#ff777d", x: 18, y: 72 },
-  { name: "Intelligent Systems", color: "#ffc05c", x: 20, y: 32 },
+const INITIAL_COUNT = 4;
+
+const themes = [
+  { rgb: "59, 130, 246", color: "#60A5FA", from: "rgba(14, 28, 55, 0.9)", to: "rgba(6, 12, 28, 0.95)" },
+  { rgb: "168, 85, 247", color: "#C084FC", from: "rgba(38, 16, 56, 0.9)", to: "rgba(14, 8, 26, 0.95)" },
+  { rgb: "34, 197, 94", color: "#4ADE80", from: "rgba(14, 40, 24, 0.9)", to: "rgba(6, 18, 12, 0.95)" },
+  { rgb: "99, 102, 241", color: "#818CF8", from: "rgba(18, 22, 54, 0.9)", to: "rgba(8, 10, 26, 0.95)" },
+  { rgb: "6, 182, 212", color: "#22D3EE", from: "rgba(8, 36, 46, 0.9)", to: "rgba(5, 14, 24, 0.95)" },
 ];
 
-export function ResearchMap() {
-  const brainRef = useRef(null);
-  const [modelState, setModelState] = useState("loading");
-  const reduced = useReducedMotion();
+const cards = subjects.items.map((item, i) => ({
+  ...item,
+  icon: item.icon || FiCpu,
+  ...themes[i % themes.length],
+}));
+
+/* ---------- Detail modal ---------- */
+function LabModal({ card, onClose }) {
+  const closeRef = useRef(null);
+  const modalRef = useRef(null);
+  const Icon = card.icon;
+
   useEffect(() => {
-    const brain = brainRef.current;
-    if (!brain) return undefined;
-    const timer = window.setTimeout(() => setModelState((state) => state === "loading" ? "unavailable" : state), 15000);
-    const onLoad = () => { window.clearTimeout(timer); setModelState("ready"); };
-    const onError = () => { window.clearTimeout(timer); setModelState("unavailable"); };
-    brain.addEventListener("load", onLoad);
-    brain.addEventListener("error", onError);
-    return () => {
-      brain.removeEventListener("load", onLoad);
-      brain.removeEventListener("error", onError);
-      window.clearTimeout(timer);
+    const previous = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab" || !modalRef.current) return;
+
+      const focusable = modalRef.current.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-  }, []);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
+  }, [onClose]);
+
   return (
-    <div className="research-map" aria-label="Research areas connected to a central neural intelligence core">
-      <svg className="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {domains.map((domain, index) => <g key={domain.name} style={{ "--pulse-delay": `${index * 0.45}s`, "--node-color": domain.color }}>
-          <path className="map-path" d={`M50 52 Q${(50 + domain.x) / 2 + (index % 2 ? 8 : -8)} ${(52 + domain.y) / 2} ${domain.x} ${domain.y}`} />
-          <circle className="map-pulse" r="0.75"><animateMotion dur={`${3.5 + index * 0.22}s`} repeatCount="indefinite" begin={`${index * 0.45}s`} path={`M50 52 Q${(50 + domain.x) / 2 + (index % 2 ? 8 : -8)} ${(52 + domain.y) / 2} ${domain.x} ${domain.y}`} /></circle>
-        </g>)}
-      </svg>
-      <div className="brain-core">
-        <span className="brain-aura" />
-        <model-viewer
-          ref={brainRef}
-          className="brain-model"
-          src="https://www.innerscene.com/api/library/brain-10d8f88f/download"
-          alt="Three-dimensional human brain with folded cerebral hemispheres"
-          camera-orbit="28deg 72deg 112%"
-          field-of-view="30deg"
-          auto-rotate={!reduced ? true : undefined}
-          rotation-per-second="1deg"
-          interaction-prompt="none"
-          disable-zoom
-          shadow-intensity="0.8"
-          exposure="1.15"
-          environment-image="neutral"
-          aria-hidden="false"
-        />
-        {modelState !== "ready" && <span className={`brain-model-status ${modelState}`} role="status">{modelState === "loading" ? "Loading 3D brain model" : "3D brain model unavailable"}</span>}
-      </div>
-      {domains.map((domain, index) => (
-        <a key={domain.name} className={`map-node map-node-${index}`} href="#subjects-cards" style={{ "--node-color": domain.color, "--node-x": `${domain.x}%`, "--node-y": `${domain.y}%`, "--pulse-delay": `${index * 0.45}s` }} aria-label={`Explore ${domain.name}`}>
-          <span className="map-node-dot" />{domain.name}
+    <div className="rs-modal" onClick={onClose}>
+      <div
+        ref={modalRef}
+        className="rs-modal-box"
+        style={{ "--rgb": card.rgb, "--accent": card.color }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rs-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button ref={closeRef} type="button" className="rs-modal-close" aria-label="Close" onClick={onClose}>
+          <FiX aria-hidden="true" />
+        </button>
+
+        <div className="rs-modal-icon" aria-hidden="true"><Icon /></div>
+        <h3 id="rs-modal-title" className="rs-modal-title">{card.name}</h3>
+        <p className="rs-modal-text">{card.text}</p>
+
+        {card.lead && (
+          <p className="rs-lead">
+            <FiUser aria-hidden="true" /> Lab Lead: <strong>{card.lead}</strong>
+          </p>
+        )}
+
+        <a href="#contact" className="btn btn-explore-research" onClick={onClose}>
+          Contact this lab <FiArrowRight className="btn-explore-arrow" aria-hidden="true" />
         </a>
-      ))}
+      </div>
     </div>
   );
 }
 
-// TiltedCard needs an image, so each card gets a white-to-pale-blue gradient with a soft glow, made as an SVG
-// TiltedCard needs an image, so each card gets a dark gradient with a coloured tint in the corner and a thin coloured border
-const cardBg = () =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='400'>
-       <defs>
-         <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
-           <stop offset='0' stop-color='#15151d'/><stop offset='1' stop-color='#15151d'/>
-         </linearGradient>
-       </defs>
-       <rect width='640' height='400' fill='url(#g)'/>
-       <rect x='1' y='1' width='638' height='398' rx='15' fill='none' stroke='#ffffff' stroke-opacity='0.08' stroke-width='2'/>
-     </svg>`
-  )}`;
-
-// One contrast colour per card, in the same order as the items in content.js:
-const glows = ["#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa", "#ff6a00", "#a78bfa", "#ff6a00"];
-
 export default function Subjects() {
-  const reduced = useReducedMotion();
-  const [showAllLabs, setShowAllLabs] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+
+  const close = useCallback(() => setSelected(null), []);
+  const hasMore = cards.length > INITIAL_COUNT;
+  const visible = expanded ? cards : cards.slice(0, INITIAL_COUNT);
+
+  const toggle = () => {
+    if (expanded) {
+      document.getElementById("subjects")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    setExpanded((v) => !v);
+  };
 
   return (
-    <section className="section subjects atmo atmo-ember flip" id="subjects">
-      <div className="container">
-        <div className="section-head reveal">
-          <span className="eyebrow">{subjects.eyebrow}</span>
-          <h2>{subjects.title} <span className="sub-accent">{subjects.gradient}</span></h2>
-          <p>{subjects.sub}</p>
+    <section className="research-section" id="subjects" aria-labelledby="research-title">
+      <div className="research-glow-purple" aria-hidden="true" />
+      <div className="research-glow-green" aria-hidden="true" />
+
+      <div className="container research-container">
+        <div className="research-header reveal">
+          <div className="research-header-copy">
+            <div className="research-badge">
+              <span className="research-badge-dot" aria-hidden="true" />
+              <span>Our Research</span>
+            </div>
+            <h2 className="research-title" id="research-title">
+              Research &amp; <span className="hl-research-green">Innovation</span>
+            </h2>
+            <p className="research-sub">{subjects.sub}</p>
+          </div>
+
+          <a href="#programs" className="btn btn-explore-research">
+            Explore Labs <FiArrowRight className="btn-explore-arrow" aria-hidden="true" />
+          </a>
         </div>
 
-        <div className="tiles" id="subjects-cards">
-          {(showAllLabs ? subjects.items : subjects.items.slice(0, 3)).map(({ name, icon: Icon, text }, i) => (
-            <div key={name} className={`tile reveal ${i < 3 || showAllLabs ? "in" : ""}`} style={{ "--d": `${i * 0.08}s`, "--glow": glows[i % glows.length] }}>
-              <TiltedCard
-                imageSrc={cardBg(glows[i % glows.length])}
-                altText=""
-                containerHeight="290px"
-                containerWidth="100%"
-                imageHeight="290px"
-                imageWidth="100%"
-                rotateAmplitude={0}
-                scaleOnHover={1}
-                glare={0}
-                shadow={0}
+        <div className="research-grid" id="research-grid">
+          {visible.map((card, i) => {
+            const Icon = card.icon;
+            const isExtra = i >= INITIAL_COUNT;
+            return (
+              <article
+                key={card.name}
+                className={`research-card ${isExtra ? "in rs-extra" : "reveal"}`}
+                style={{
+                  "--d": isExtra ? `${(i - INITIAL_COUNT) * 0.06}s` : `${i * 0.1}s`,
+                  "--rgb": card.rgb,
+                  "--card-from": card.from,
+                  "--card-to": card.to,
+                  "--card-color": card.color,
+                }}
               >
-                <TiltedCardLayer depth={45}>
-                  <span className="tc-ic"><Icon /></span>
-                </TiltedCardLayer>
-                <TiltedCardLayer depth={35}>
-                  <div className="tc-body">
-                    <h3 className="tc-name">{name}</h3>
-                    <p className="tc-text">{text}</p>
-                  </div>
-                </TiltedCardLayer>
-                <TiltedCardLayer depth={20}>
-                  <div className="tc-foot">
-                    <span className="tc-more">Lab focus</span>
-                  </div>
-                </TiltedCardLayer>
-              </TiltedCard>
-            </div>
-          ))}
+                <div className="research-card-icon" aria-hidden="true"><Icon /></div>
+
+                <div className="research-card-body">
+                  <h3 className="research-card-title">{card.name}</h3>
+                  <p className="research-card-desc">{card.text}</p>
+                  {card.lead && (
+                    <p className="rs-card-lead">
+                      <FiUser aria-hidden="true" /> {card.lead}
+                    </p>
+                  )}
+                </div>
+
+                <div className="research-card-action">
+                  <button
+                    type="button"
+                    className="research-circle-arrow"
+                    aria-label={`Learn more about ${card.name}`}
+                    aria-haspopup="dialog"
+                    onClick={() => setSelected(card)}
+                  >
+                    <FiArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
-        {subjects.items.length > 3 && (
-          <div className="subjects-more-wrap">
-            <button className="subjects-more" type="button" onClick={() => setShowAllLabs((shown) => !shown)} aria-expanded={showAllLabs}>
-              {showAllLabs ? "Show less" : "See more labs"}
+
+        {hasMore && (
+          <div className="rs-more-wrap">
+            <button
+              type="button"
+              className="rs-more-btn"
+              onClick={toggle}
+              aria-expanded={expanded}
+              aria-controls="research-grid"
+            >
+              {expanded ? "Show less" : "See more labs"}
+              <FiChevronDown className={`rs-more-icon ${expanded ? "up" : ""}`} aria-hidden="true" />
             </button>
           </div>
         )}
       </div>
+
+      <div className="research-wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 180" preserveAspectRatio="none" className="research-wave-svg">
+          <path
+            d="M0,80 C320,160 560,20 860,110 C1140,180 1340,60 1440,75 L1440,180 L0,180 Z"
+            fill="#F8FAFC"
+          />
+        </svg>
+      </div>
+
+      {selected && <LabModal card={selected} onClose={close} />}
     </section>
   );
 }

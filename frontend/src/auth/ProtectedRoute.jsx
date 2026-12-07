@@ -12,7 +12,7 @@ export default function ProtectedRoute({ role, children, preview = false }) {
 
     async function verifyAccount() {
       try {
-        if (preview) {
+        if (preview || user?.preview) {
           return;
         }
         if (user) {
@@ -30,7 +30,7 @@ export default function ProtectedRoute({ role, children, preview = false }) {
     };
   }, [user?.id, preview]);
 
-  if (preview) {
+  if (preview || user?.preview) {
     return children;
   }
 
